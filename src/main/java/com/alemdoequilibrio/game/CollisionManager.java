@@ -193,7 +193,10 @@ public class CollisionManager {
                 boolean isEastWall = (col >= columns - 2) && (!hasEastExit || (row < 36 || row > 41));
                 boolean isWestWall = (col <= 1) && (!hasWestReturn || (row < 36 || row > 41));
 
-                if (isNorthWall || isSouthWall || isEastWall || isWestWall) {
+                boolean isWall = zone == ExplorationZone.FACTION_CROSSROADS
+                        ? FactionCrossroadsLayout.isWallTile(col, row, columns, rows)
+                        : isNorthWall || isSouthWall || isEastWall || isWestWall;
+                if (isWall) {
                     addObstacle(
                             col * 40,
                             row * 40,
