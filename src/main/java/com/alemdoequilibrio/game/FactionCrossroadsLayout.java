@@ -10,12 +10,15 @@ final class FactionCrossroadsLayout {
     static final int CENTRAL_FIRST_COL = 38;
     static final int CENTRAL_LAST_COL = CENTRAL_FIRST_COL + PATH_WIDTH_TILES - 1;
     static final int CENTRAL_FIRST_ROW = 3;
-    static final int SOLDIER_SIZE = 32;
-    static final int SOLDIER_COUNT = GATE_FIRST_ROW - CENTRAL_FIRST_ROW;
+    static final int SOLDIER_SIZE = 50;
+    static final int SOLDIER_SPACING = 60;
+    static final int SOLDIER_LINE_LENGTH = (GATE_FIRST_ROW - CENTRAL_FIRST_ROW) * TILE_SIZE;
+    static final int SOLDIER_COUNT = SOLDIER_LINE_LENGTH / SOLDIER_SPACING;
+    static final int SOLDIER_LINE_OFFSET = (SOLDIER_LINE_LENGTH
+            - ((SOLDIER_COUNT - 1) * SOLDIER_SPACING + SOLDIER_SIZE)) / 2;
     static final int PROTON_SOLDIER_X = CENTRAL_FIRST_COL * TILE_SIZE
-            - (TILE_SIZE + SOLDIER_SIZE) / 2;
-    static final int ELECTRON_SOLDIER_X = (CENTRAL_LAST_COL + 1) * TILE_SIZE
-            + (TILE_SIZE - SOLDIER_SIZE) / 2;
+            - SOLDIER_SIZE - 4;
+    static final int ELECTRON_SOLDIER_X = (CENTRAL_LAST_COL + 1) * TILE_SIZE + 4;
     static final int GATE_Y = GATE_FIRST_ROW * TILE_SIZE;
     static final int GATE_HEIGHT = (GATE_LAST_ROW - GATE_FIRST_ROW + 1) * TILE_SIZE;
 
@@ -37,8 +40,8 @@ final class FactionCrossroadsLayout {
     private FactionCrossroadsLayout() {}
 
     static int soldierY(int index) {
-        return (CENTRAL_FIRST_ROW + index) * TILE_SIZE
-                + (TILE_SIZE - SOLDIER_SIZE) / 2;
+        return CENTRAL_FIRST_ROW * TILE_SIZE + SOLDIER_LINE_OFFSET
+                + index * SOLDIER_SPACING;
     }
 
     static boolean isWallTile(int col, int row, int columns, int rows) {
