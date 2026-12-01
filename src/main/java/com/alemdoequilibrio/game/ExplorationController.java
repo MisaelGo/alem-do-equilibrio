@@ -529,7 +529,7 @@ public class ExplorationController {
             case FACTION_CROSSROADS ->
                 hero.setPosition(
                         60,
-                        1560
+                        FactionCrossroadsLayout.HERO_SPAWN_Y
                 );
 
             case COULOMB_VALLEY ->
@@ -1667,7 +1667,7 @@ public class ExplorationController {
                 hero.setPosition(3130, 420);
 
             case FACTION_CROSSROADS ->
-                hero.setPosition(2940, 1560);
+                hero.setPosition(2940, FactionCrossroadsLayout.HERO_SPAWN_Y);
 
             case COULOMB_VALLEY ->
                 hero.setPosition(2940, 1560);
