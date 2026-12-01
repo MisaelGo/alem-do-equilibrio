@@ -292,9 +292,9 @@ public class Merchant extends NPC
                     AbilityRegistry
                             .EQUIPOTENTIAL_SHIELD_ID;
 
-            case KNOW_FACTION_CONFLICT ->
+            case KNOW_FACTION_CONFLICT, KNOW_CHARGE_CONSERVATION ->
                     throw new IllegalArgumentException(
-                            "O quiz das facções ainda não possui recompensa definida."
+                            "Este conceito não possui recompensa de habilidade por quiz."
                     );
         };
     }
