@@ -107,6 +107,8 @@ public class ExplorationController {
     private final QuizController
             quizController;
 
+    private final ChargeBalanceController chargeBalanceController;
+
     private final MediaPlayer
             neutralBorderMusicPlayer;
 
@@ -290,6 +292,8 @@ public class ExplorationController {
                         hudLayer,
                         resourceManager
                 );
+
+        chargeBalanceController = new ChargeBalanceController(hudLayer, resourceManager);
 
         neutralBorderMusicPlayer =
                 new MediaPlayer(
@@ -559,7 +563,8 @@ public class ExplorationController {
         scene.setOnKeyPressed(
                 event -> {
 
-            if (quizController.handleKeyPressed(event.getCode())) {
+            if (chargeBalanceController.handleKeyPressed(event.getCode())
+                    || quizController.handleKeyPressed(event.getCode())) {
                 event.consume();
                 return;
             }
@@ -642,7 +647,7 @@ public class ExplorationController {
 
     private void handleInteraction() {
 
-        if (quizController
+        if (chargeBalanceController.isOpen() || quizController
                 .isOpen()) {
 
             return;
@@ -683,7 +688,8 @@ public class ExplorationController {
             return;
         }
 
-        if (handleCeramicInteraction(interactable)) {
+        if (handleChargeBalanceInteraction(interactable)
+                || handleCeramicInteraction(interactable)) {
             return;
         }
 
@@ -705,6 +711,26 @@ public class ExplorationController {
      * Ações imediatas na pilha e na entrada da ponte, sem abrir diálogo.
      * Retorna true quando a tecla E foi consumida pela construção.
      */
+    private boolean handleChargeBalanceInteraction(Interactable interactable) {
+        if (zoneManager.getCurrentZone() != ExplorationZone.FACTION_CROSSROADS
+                || !ChargeBalancePuzzle.INTERACTION_ID.equals(interactable.getDialogueId())) {
+            return false;
+        }
+        if (!chapterProgress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
+            hud.showCeramicAction("Converse com Mara antes de mexer nos dispositivos.");
+            return true;
+        }
+        hud.hideInteractionPrompt();
+        chargeBalanceController.open(() -> {
+            if (recordNewKnowledge(chapterProgress, KnowledgeTopic.KNOW_CHARGE_CONSERVATION)) {
+                hud.showConceptLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+                onProgressChanged.run();
+            }
+        }, onQuizFinished);
+        onQuizStarted.run();
+        return true;
+    }
+
     private boolean handleCeramicInteraction(Interactable interactable) {
         if (zoneManager.getCurrentZone() != ExplorationZone.INSULATOR_TRAIL
                 || !(interactable instanceof SceneryInteractable)) {
@@ -1854,7 +1880,8 @@ public class ExplorationController {
         if (dialogueController
                 .isOpen()
                 || quizController
-                        .isOpen()) {
+                        .isOpen()
+                || chargeBalanceController.isOpen()) {
 
             hud.hideInteractionPrompt();
 
@@ -2036,6 +2063,7 @@ public class ExplorationController {
 
         quizController
                 .closeQuiz();
+        chargeBalanceController.close();
 
         updateInteractionPrompt();
     }
