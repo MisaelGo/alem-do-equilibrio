@@ -522,6 +522,7 @@ public class ZoneManager {
                 Color.LIGHTCORAL
         );
 
+        addFactionVillages();
         addChargeBalanceDevices();
         addFactionSoldiers();
 
@@ -572,28 +573,92 @@ public class ZoneManager {
         );
     }
 
-    /** Fileiras de guerreiros das facções, sem interações ou colisões. */
+    /** Casas e quartéis sólidos, com diálogos de inspeção. */
+    static List<SceneryInteractable> createFactionBuildings() {
+        List<SceneryInteractable> buildings = new ArrayList<>();
+        for (boolean proton : new boolean[]{true, false}) {
+            String faction = proton ? "Prótons" : "Elétrons";
+            String prefix = proton ? "PROTON" : "ELECTRON";
+            for (int i = 0; i < FactionCrossroadsLayout.HOUSE_COUNT; i++) {
+                double x = FactionCrossroadsLayout.HOUSE_FIRST_X
+                        + i * FactionCrossroadsLayout.HOUSE_SPACING;
+                if (!proton) {
+                    x = WORLD_WIDTH - x - FactionCrossroadsLayout.HOUSE_SIZE;
+                }
+                buildings.add(new SceneryInteractable("a casa dos " + faction,
+                        prefix + "_HOUSE", x, FactionCrossroadsLayout.HOUSE_Y,
+                        FactionCrossroadsLayout.HOUSE_SIZE,
+                        FactionCrossroadsLayout.HOUSE_SIZE));
+            }
+            double x = FactionCrossroadsLayout.BARRACKS_X;
+            if (!proton) {
+                x = WORLD_WIDTH - x - FactionCrossroadsLayout.BARRACKS_WIDTH;
+            }
+            buildings.add(new SceneryInteractable("o quartel dos " + faction,
+                    prefix + "_BARRACKS", x, FactionCrossroadsLayout.BARRACKS_Y,
+                    FactionCrossroadsLayout.BARRACKS_WIDTH,
+                    FactionCrossroadsLayout.BARRACKS_HEIGHT));
+        }
+        return List.copyOf(buildings);
+    }
+
+    private void addFactionVillages() {
+        for (SceneryInteractable building : createFactionBuildings()) {
+            String path = switch (building.getDialogueId()) {
+                case "PROTON_HOUSE" -> "/images/proton_house.png";
+                case "ELECTRON_HOUSE" -> "/images/electron_house.png";
+                case "PROTON_BARRACKS" -> "/images/proton_barracks.png";
+                case "ELECTRON_BARRACKS" -> "/images/electron_barracks.png";
+                default -> throw new IllegalArgumentException("Construção desconhecida.");
+            };
+            ImageView image = new ImageView(resourceManager.getImage(path));
+            image.setFitWidth(building.getWidth());
+            image.setFitHeight(building.getHeight());
+            image.setPreserveRatio(false);
+            image.setSmooth(false);
+            image.setX(building.getX());
+            image.setY(building.getY());
+            image.setMouseTransparent(true);
+            worldLayer.getChildren().add(image);
+            // CollisionManager registra automaticamente a área de cada interagível.
+            interactables.add(building);
+        }
+    }
+
+    /** Guardas estáticos, sólidos e interagíveis, sem iniciar combate. */
     private void addFactionSoldiers() {
         Image protonSprite = resourceManager.getImage("/images/npc_proton_warrior.png");
         Image electronSprite = resourceManager.getImage("/images/npc_electron_warrior.png");
         for (int i = 0; i < FactionCrossroadsLayout.SOLDIER_COUNT; i++) {
             double y = FactionCrossroadsLayout.soldierY(i);
-            addFactionSoldier(protonSprite, FactionCrossroadsLayout.PROTON_SOLDIER_X, y);
-            addFactionSoldier(electronSprite, FactionCrossroadsLayout.ELECTRON_SOLDIER_X, y);
+            addFactionSoldier(protonSprite, true, y);
+            addFactionSoldier(electronSprite, false, y);
         }
     }
 
-    private void addFactionSoldier(Image sprite, double x, double y) {
+    static NPC createFactionSoldier(boolean proton, double y, double width) {
+        double x = proton ? FactionCrossroadsLayout.PROTON_SOLDIER_X
+                : FactionCrossroadsLayout.ELECTRON_SOLDIER_X;
+        double height = FactionCrossroadsLayout.SOLDIER_SIZE;
+        return new NPC(proton ? "Soldado Próton" : "Soldado Elétron",
+                x + (height - width) / 2.0, y, width, height,
+                proton ? "PROTON_SOLDIER" : "ELECTRON_SOLDIER");
+    }
+
+    private void addFactionSoldier(Image sprite, boolean proton, double y) {
         double height = FactionCrossroadsLayout.SOLDIER_SIZE;
         double width = height * sprite.getWidth() / sprite.getHeight();
+        NPC npc = createFactionSoldier(proton, y, width);
         ImageView soldier = new ImageView(sprite);
         soldier.setFitHeight(height);
         soldier.setPreserveRatio(true);
         soldier.setSmooth(false);
-        soldier.setX(x + (FactionCrossroadsLayout.SOLDIER_SIZE - width) / 2.0);
-        soldier.setY(y);
+        soldier.setX(npc.getX());
+        soldier.setY(npc.getY());
         soldier.setMouseTransparent(true);
         worldLayer.getChildren().add(soldier);
+        // Sem nomes sobre as fileiras; a identificação aparece no diálogo.
+        interactables.add(npc);
     }
 
     /** Três dispositivos na parte superior direita, na área dos Elétrons. */

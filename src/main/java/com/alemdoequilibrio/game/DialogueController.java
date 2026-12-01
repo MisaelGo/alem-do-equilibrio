@@ -504,6 +504,12 @@ public class DialogueController {
             case "mara" ->
                     MARA_PORTRAIT;
 
+            case "soldado próton" ->
+                    "/images/npc_proton_warrior.png";
+
+            case "soldado elétron" ->
+                    "/images/npc_electron_warrior.png";
+
             default ->
                     null;
         };

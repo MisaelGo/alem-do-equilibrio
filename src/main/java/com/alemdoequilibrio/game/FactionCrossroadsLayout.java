@@ -1,6 +1,6 @@
 package com.alemdoequilibrio.game;
 
-/** Coordenadas compartilhadas da Encruzilhada; as aldeias serão adicionadas depois. */
+/** Coordenadas compartilhadas do caminho, facções e aldeias da Encruzilhada. */
 final class FactionCrossroadsLayout {
     static final int TILE_SIZE = 40;
     static final int PATH_WIDTH_TILES = InsulatorTrailLayout.EAST_GATE_LAST_ROW
@@ -21,6 +21,16 @@ final class FactionCrossroadsLayout {
     static final int ELECTRON_SOLDIER_X = (CENTRAL_LAST_COL + 1) * TILE_SIZE + 4;
     static final int GATE_Y = GATE_FIRST_ROW * TILE_SIZE;
     static final int GATE_HEIGHT = (GATE_LAST_ROW - GATE_FIRST_ROW + 1) * TILE_SIZE;
+
+    static final int HOUSE_COUNT = 3;
+    static final int HOUSE_FIRST_X = 240;
+    static final int HOUSE_SPACING = 380;
+    static final int HOUSE_Y = 820;
+    static final int HOUSE_SIZE = 240;
+    static final int BARRACKS_X = 560;
+    static final int BARRACKS_Y = 380;
+    static final int BARRACKS_WIDTH = 360;
+    static final int BARRACKS_HEIGHT = 266;
 
     static final int MARA_X = 1340;
     static final int ELIA_X = 1820;

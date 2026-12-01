@@ -102,6 +102,47 @@ final class FactionCrossroadsLayoutChecks {
                 + FactionCrossroadsLayout.SOLDIER_SIZE) >= 80);
     }
 
+    @Test
+    void villagesHaveThreeHousesAndOneBarracksEach() {
+        var buildings = ZoneManager.createFactionBuildings();
+        assertEquals(8, buildings.size());
+        for (String prefix : new String[]{"PROTON", "ELECTRON"}) {
+            assertEquals(3, buildings.stream()
+                    .filter(b -> b.getDialogueId().equals(prefix + "_HOUSE")).count());
+            assertEquals(1, buildings.stream()
+                    .filter(b -> b.getDialogueId().equals(prefix + "_BARRACKS")).count());
+        }
+        for (var b : buildings) {
+            assertTrue(b.getY() + b.getHeight() < FactionCrossroadsLayout.GATE_Y);
+            assertTrue(b.getX() + b.getWidth() < FactionCrossroadsLayout.PROTON_SOLDIER_X
+                    || b.getX() > FactionCrossroadsLayout.ELECTRON_SOLDIER_X
+                            + FactionCrossroadsLayout.SOLDIER_SIZE);
+        }
+    }
+
+    @Test
+    void structuresAndSoldiersAreSolidAndHaveShortDialogues() {
+        var interactables = new java.util.ArrayList<Interactable>(
+                ZoneManager.createFactionBuildings());
+        for (int i = 0; i < FactionCrossroadsLayout.SOLDIER_COUNT; i++) {
+            double y = FactionCrossroadsLayout.soldierY(i);
+            interactables.add(ZoneManager.createFactionSoldier(true, y, 46));
+            interactables.add(ZoneManager.createFactionSoldier(false, y, 41));
+        }
+        assertEquals(8 + 2 * FactionCrossroadsLayout.SOLDIER_COUNT,
+                interactables.size());
+        var collision = new CollisionManager();
+        collision.loadZone(ExplorationZone.FACTION_CROSSROADS, interactables);
+        var dialogues = new DialogueRepository();
+        for (var item : interactables) {
+            assertTrue(collision.collides(item.getX() + 1, item.getY() + 1, 1, 1));
+            assertEquals(1, dialogues.getDialogue(item.getDialogueId()).size());
+        }
+        assertFalse(collision.collides(1580, 900, 40, 40));
+        assertFalse(collision.collides(1000, FactionCrossroadsLayout.HERO_SPAWN_Y, 40, 40));
+        assertFalse(collision.collides(2200, FactionCrossroadsLayout.HERO_SPAWN_Y, 40, 40));
+    }
+
     private static void assertOnRoad(int x, int y) {
         int tile = FactionCrossroadsLayout.TILE_SIZE;
         assertTrue(FactionCrossroadsLayout.isPathTile(x / tile, y / tile));

@@ -312,3 +312,10 @@ COULOMB_MARKER_3D;Herói;O mostrador registra F = F₀ / 9 (~11%). Na distância
 COULOMB_PYLON_POS;Herói;Um obelisco concentrador de carga positiva (+). O ar em volta chia com ozônio e repele cargas do mesmo sinal.
 
 COULOMB_PYLON_NEG;Herói;Um obelisco concentrador de carga negativa (−). As linhas de força convergem em direção à sua base.
+
+PROTON_HOUSE;Herói;Uma casa dos Prótons. Parece estar fechada.
+ELECTRON_HOUSE;Herói;Uma casa dos Elétrons. Parece estar fechada.
+PROTON_BARRACKS;Herói;O quartel dos Prótons. Eles estão se preparando para lutar.
+ELECTRON_BARRACKS;Herói;O quartel dos Elétrons. Eles estão se preparando para lutar.
+PROTON_SOLDIER;Soldado Próton;A culpa é dos Elétrons! Matem os Elétrons!
+ELECTRON_SOLDIER;Soldado Elétron;A culpa é dos Prótons! Matem os Prótons!
