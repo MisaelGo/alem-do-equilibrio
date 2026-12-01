@@ -107,6 +107,8 @@ public final class TileMapRenderer {
                     isWall = InsulatorTrailLayout.isWallTile(col, row, columns, rows);
                 } else if (zone == ExplorationZone.COULOMB_VALLEY) {
                     isWall = CoulombValleyLayout.isWallTile(col, row, columns, rows);
+                } else if (zone == ExplorationZone.FACTION_CROSSROADS) {
+                    isWall = FactionCrossroadsLayout.isWallTile(col, row, columns, rows);
                 } else {
                     boolean isNorthWall = row <= 2;
                     boolean isSouthWall = row >= rows - 2;
@@ -235,9 +237,7 @@ public final class TileMapRenderer {
                 InsulatorTrailLayout.isCeramicTile(col, row);
 
             case FACTION_CROSSROADS ->
-                // Encruzilhada: via horizontal principal e grande avenida perpendicular
-                (row >= 39 && row <= 42 && col >= 2 && col <= 77)
-                || (col >= 38 && col <= 42 && row >= 4 && row <= 42);
+                FactionCrossroadsLayout.isPathTile(col, row);
 
             case COULOMB_VALLEY ->
                 CoulombValleyLayout.isPathTile(col, row);
