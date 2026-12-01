@@ -53,8 +53,20 @@ public final class FactionCrossroadsScenarioChecks {
                 "ELIA_CROSSROADS_AFTER_MARA")) {
             List<DialogueLine> lines = dialogues.getDialogue(id);
             assertFalse(lines.isEmpty(), id + " não pode estar vazio.");
-            assertTrue(lines.size() <= 9, id + " deve ser direto ao ponto.");
+            int maxLines = "MARA_CROSSROADS".equals(id) ? 15 : 3;
+            assertTrue(lines.size() <= maxLines, id + " deve ser direto ao ponto.");
         }
+
+        assertTrue(dialogues.getDialogue("MARA_CROSSROADS").stream()
+                .anyMatch(line -> line.getText().contains("Nilo e Élia")),
+                "O Herói deve mencionar o que aprendeu antes de entrar na Encruzilhada.");
+        assertTrue(dialogues.getDialogue("MARA_CROSSROADS").stream()
+                .anyMatch(line -> line.getSpeaker().equals("Mara")
+                        && line.getText().contains("Mara, dos Prótons")),
+                "Mara deve se apresentar ao Herói.");
+        assertFalse(dialogues.getDialogue("MARA_CROSSROADS").stream()
+                .anyMatch(line -> line.getText().contains("esta região está tão instável")),
+                "O Herói não deve afirmar conhecer previamente o estado específico da Encruzilhada.");
 
         assertTrue(dialogues.getDialogue("MARA_CROSSROADS").stream()
                 .anyMatch(line -> line.getText().contains("sistema isolado")),

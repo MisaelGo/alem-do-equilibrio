@@ -138,15 +138,21 @@ INSULATOR_MONOLITH_REPEAT;Herói;O monólito já me fortaleceu uma vez. Sua luz 
 
 INSULATOR_EXIT_NEED_ELIA;Herói;Antes de deixar esta trilha, preciso conversar com Élia. Ela deve entender melhor as anomalias elétricas.
 
-MARA_CROSSROADS;Mara;Ei, viajante! Veio a mando dos Elétrons?
-MARA_CROSSROADS;Herói;Não. Quero entender por que esta região está tão instável.
-MARA_CROSSROADS;Mara;Eles culpam os Prótons, nós culpamos os Elétrons. E ninguém olha para os fatos.
-MARA_CROSSROADS;Herói;Que fatos?
-MARA_CROSSROADS;Mara;Num sistema isolado, a carga elétrica total se conserva. Ela não aparece nem desaparece; pode ser transferida entre corpos.
-MARA_CROSSROADS;Herói;Então, quando um corpo ganha carga, outro pode ter perdido?
-MARA_CROSSROADS;Mara;Isso. Precisamos rastrear as transferências, não apontar culpados sem provas.
-MARA_CROSSROADS;Herói;Será que a Ruptura tem relação com isso?
-MARA_CROSSROADS;Mara;Talvez. As medições do Vale de Coulomb podem nos dar uma pista.
+MARA_CROSSROADS;Mara;Alto lá! Não reconheço você. Veio com os Elétrons?
+MARA_CROSSROADS;Herói;Não faço parte de nenhuma facção. Quem é você?
+MARA_CROSSROADS;Mara;Mara, dos Prótons. E você? Parece perdido.
+MARA_CROSSROADS;Herói;Cheguei a Eletéria há pouco tempo. Estou procurando um Fragmento desaparecido.
+MARA_CROSSROADS;Mara;O Fragmento? Então já ouviu falar das anomalias.
+MARA_CROSSROADS;Herói;Nilo e Élia me contaram das descargas. E vi o perigo na Trilha dos Isolantes.
+MARA_CROSSROADS;Mara;Aqui temos outro problema: Prótons e Elétrons se acusam de causar o desequilíbrio.
+MARA_CROSSROADS;Herói;E você também culpa os Elétrons?
+MARA_CROSSROADS;Mara;Já desconfiei deles. Mas desconfiança não é prova.
+MARA_CROSSROADS;Herói;O que vocês descobriram?
+MARA_CROSSROADS;Mara;Em um sistema isolado, a carga elétrica total se conserva. Ela não é criada nem destruída; pode ser transferida entre corpos.
+MARA_CROSSROADS;Herói;Então, se um corpo ganha elétrons, outro precisa perdê-los?
+MARA_CROSSROADS;Mara;Exato. Precisamos entender essas transferências antes de apontar culpados.
+MARA_CROSSROADS;Herói;Será que o Fragmento tem relação com as anomalias?
+MARA_CROSSROADS;Mara;Talvez. No Vale de Coulomb há instrumentos que podem nos dar uma pista.
 
 MARA_CROSSROADS_REPEAT;Mara;Lembre-se: a carga total se conserva em um sistema isolado.
 MARA_CROSSROADS_REPEAT;Herói;Vou investigar as transferências no Vale de Coulomb.
