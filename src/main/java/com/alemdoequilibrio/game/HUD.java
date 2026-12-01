@@ -694,6 +694,9 @@ public class HUD {
             case KNOW_FACTION_CONFLICT ->
                     "Conflito das Facções e Propriedades da Carga";
 
+            case KNOW_CHARGE_CONSERVATION ->
+                    "Conservação da carga elétrica";
+
             case KNOW_COULOMB ->
                     "Lei de Coulomb e Força Eletrostática";
 
