@@ -523,7 +523,7 @@ public class ZoneManager {
         );
 
         addChargeBalanceDevices();
-        addFactionSoldierPlaceholders();
+        addFactionSoldiers();
 
         addNpc(
                 elia,
@@ -572,36 +572,28 @@ public class ZoneManager {
         );
     }
 
-    /** Fileiras de soldados decorativos; elétrons ainda usam marcadores. */
-    private void addFactionSoldierPlaceholders() {
+    /** Fileiras de guerreiros das facções, sem interações ou colisões. */
+    private void addFactionSoldiers() {
         Image protonSprite = resourceManager.getImage("/images/npc_proton_warrior.png");
-        double height = FactionCrossroadsLayout.SOLDIER_SIZE;
-        double width = height * protonSprite.getWidth() / protonSprite.getHeight();
-
+        Image electronSprite = resourceManager.getImage("/images/npc_electron_warrior.png");
         for (int i = 0; i < FactionCrossroadsLayout.SOLDIER_COUNT; i++) {
             double y = FactionCrossroadsLayout.soldierY(i);
-            ImageView proton = new ImageView(protonSprite);
-            proton.setFitHeight(height);
-            proton.setPreserveRatio(true);
-            proton.setSmooth(false);
-            proton.setX(FactionCrossroadsLayout.PROTON_SOLDIER_X
-                    + (FactionCrossroadsLayout.SOLDIER_SIZE - width) / 2.0);
-            proton.setY(y);
-            proton.setMouseTransparent(true);
-            worldLayer.getChildren().add(proton);
-
-            addFactionSoldierPlaceholder(FactionCrossroadsLayout.ELECTRON_SOLDIER_X,
-                    y, Color.web("#5287D6"));
+            addFactionSoldier(protonSprite, FactionCrossroadsLayout.PROTON_SOLDIER_X, y);
+            addFactionSoldier(electronSprite, FactionCrossroadsLayout.ELECTRON_SOLDIER_X, y);
         }
     }
 
-    private void addFactionSoldierPlaceholder(double x, double y, Color color) {
-        Rectangle square = new Rectangle(FactionCrossroadsLayout.SOLDIER_SIZE,
-                FactionCrossroadsLayout.SOLDIER_SIZE, color);
-        square.setX(x);
-        square.setY(y);
-        square.setMouseTransparent(true);
-        worldLayer.getChildren().add(square);
+    private void addFactionSoldier(Image sprite, double x, double y) {
+        double height = FactionCrossroadsLayout.SOLDIER_SIZE;
+        double width = height * sprite.getWidth() / sprite.getHeight();
+        ImageView soldier = new ImageView(sprite);
+        soldier.setFitHeight(height);
+        soldier.setPreserveRatio(true);
+        soldier.setSmooth(false);
+        soldier.setX(x + (FactionCrossroadsLayout.SOLDIER_SIZE - width) / 2.0);
+        soldier.setY(y);
+        soldier.setMouseTransparent(true);
+        worldLayer.getChildren().add(soldier);
     }
 
     /** Três dispositivos na parte superior direita, na área dos Elétrons. */

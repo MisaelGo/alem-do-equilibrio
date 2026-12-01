@@ -93,6 +93,15 @@ final class FactionCrossroadsLayoutChecks {
         }
     }
 
+    @Test
+    void factionLeadersHaveClearSpaceFromSoldiers() {
+        assertTrue(FactionCrossroadsLayout.PROTON_SOLDIER_X
+                - (FactionCrossroadsLayout.MARA_X + 40) >= 80);
+        assertTrue(FactionCrossroadsLayout.ELIA_X
+                - (FactionCrossroadsLayout.ELECTRON_SOLDIER_X
+                + FactionCrossroadsLayout.SOLDIER_SIZE) >= 80);
+    }
+
     private static void assertOnRoad(int x, int y) {
         int tile = FactionCrossroadsLayout.TILE_SIZE;
         assertTrue(FactionCrossroadsLayout.isPathTile(x / tile, y / tile));

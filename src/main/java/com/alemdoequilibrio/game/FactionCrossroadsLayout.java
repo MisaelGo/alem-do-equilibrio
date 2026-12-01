@@ -22,8 +22,8 @@ final class FactionCrossroadsLayout {
     static final int GATE_Y = GATE_FIRST_ROW * TILE_SIZE;
     static final int GATE_HEIGHT = (GATE_LAST_ROW - GATE_FIRST_ROW + 1) * TILE_SIZE;
 
-    static final int MARA_X = 1420;
-    static final int ELIA_X = 1740;
+    static final int MARA_X = 1340;
+    static final int ELIA_X = 1820;
     static final int NPC_Y = 1500;
     static final int ION_X = 2860;
     static final int ION_Y = 1570;
