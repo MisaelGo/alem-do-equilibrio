@@ -5,8 +5,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.IntConsumer;
 
+import javafx.application.Platform;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -14,6 +17,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -41,7 +45,7 @@ public class QuizController {
             + "-fx-alignment: center-left;"
             + "-fx-background-radius: 0px;"
             + "-fx-border-radius: 0px;"
-            + "-fx-padding: 6px 9px;"
+            + "-fx-padding: 2px 9px;"
             + "-fx-cursor: hand;";
 
     private final StackPane quizBox;
@@ -49,6 +53,8 @@ public class QuizController {
     private final Label progressLabel;
     private final Label questionLabel;
     private final Button[] optionButtons;
+    private final VBox optionsBox;
+    private final ScrollPane contentScroll;
     private final Label feedbackLabel;
     private final Button continueButton;
     private final Label controlHint;
@@ -97,7 +103,7 @@ public class QuizController {
                 + "-fx-font-weight: bold; -fx-text-fill: #000000;");
 
         optionButtons = new Button[4];
-        VBox optionsBox = new VBox(4);
+        optionsBox = new VBox(2);
         optionsBox.setFillWidth(true);
 
         for (int i = 0; i < optionButtons.length; i++) {
@@ -123,6 +129,8 @@ public class QuizController {
 
         feedbackLabel = new Label("");
         feedbackLabel.setWrapText(true);
+        feedbackLabel.setVisible(false);
+        feedbackLabel.setManaged(false);
         feedbackLabel.setMaxWidth(Double.MAX_VALUE);
         feedbackLabel.setMinHeight(Region.USE_PREF_SIZE);
         feedbackLabel.setStyle(FONT + "-fx-font-size: 15px;"
@@ -138,24 +146,25 @@ public class QuizController {
                 + "-fx-background-color: #E7EDF0;"
                 + "-fx-border-color: #000000;"
                 + "-fx-border-width: 2px;"
-                + "-fx-padding: 6px 12px;"
+                + "-fx-padding: 2px 12px;"
                 + "-fx-cursor: hand;");
         continueButton.setOnAction(event -> goToNextQuestion());
 
-        VBox textArea = new VBox(8,
+        VBox textArea = new VBox(2,
                 titleLabel, progressLabel, questionLabel,
                 optionsBox, feedbackLabel, continueButton);
         textArea.setFillWidth(true);
-        textArea.setPadding(new Insets(0, 8, 8, 0));
+        textArea.setPadding(new Insets(0, 8, 0, 0));
 
-        ScrollPane contentScroll = new ScrollPane(textArea);
+        contentScroll = new ScrollPane(textArea);
         contentScroll.setFitToWidth(true);
         contentScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         contentScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         contentScroll.setPannable(false);
         contentScroll.setFocusTraversable(false);
         contentScroll.setPrefViewportWidth(830);
-        contentScroll.setPrefViewportHeight(405);
+        contentScroll.setMinHeight(0);
+        HBox.setHgrow(contentScroll, Priority.ALWAYS);
         contentScroll.setStyle(
                 "-fx-background: #F8F8F8;"
                 + "-fx-background-color: #F8F8F8;"
@@ -164,6 +173,8 @@ public class QuizController {
         HBox content = new HBox(18, portraitFrame, contentScroll);
         content.setAlignment(Pos.TOP_LEFT);
         StackPane.setAlignment(content, Pos.TOP_LEFT);
+        // Reserva espaço para a instrução inferior sem sobrepor o conteúdo.
+        StackPane.setMargin(content, new Insets(0, 0, 18, 0));
 
         controlHint = new Label("↑/↓ escolher  •  E ou Enter confirmar");
         controlHint.setStyle(FONT + "-fx-font-size: 13px;"
@@ -171,12 +182,13 @@ public class QuizController {
         StackPane.setAlignment(controlHint, Pos.BOTTOM_RIGHT);
 
         quizBox = new StackPane(content, controlHint);
-        quizBox.setPadding(new Insets(15, 24, 16, 20));
-        quizBox.setPrefSize(1050, 495);
-        quizBox.setMinSize(1050, 495);
-        quizBox.setMaxSize(1050, 495);
+        quizBox.setPadding(new Insets(15, 24, 15, 20));
+        // Mesmas dimensões e posição da caixa de DialogueController.
+        quizBox.setPrefSize(1050, 195);
+        quizBox.setMinSize(1050, 195);
+        quizBox.setMaxSize(1050, 195);
         quizBox.setStyle(FRAME_STYLE);
-        quizBox.relocate(115, 205);
+        quizBox.relocate(115, 505);
         quizBox.setFocusTraversable(true);
         quizBox.setVisible(false);
 
@@ -212,6 +224,8 @@ public class QuizController {
                 + " de " + currentQuestions.size());
         questionLabel.setText(question.getPrompt());
 
+        optionsBox.setVisible(true);
+        optionsBox.setManaged(true);
         String[] options = question.getOptions();
         for (int i = 0; i < optionButtons.length; i++) {
             optionButtons[i].setText((char) ('A' + i) + ") " + options[i]);
@@ -222,6 +236,9 @@ public class QuizController {
         updateOptionStyles();
 
         feedbackLabel.setText("");
+        feedbackLabel.setVisible(false);
+        feedbackLabel.setManaged(false);
+        contentScroll.setVvalue(0);
         continueButton.setVisible(false);
         continueButton.setManaged(false);
         controlHint.setText("↑/↓ escolher  •  E ou Enter confirmar");
@@ -237,9 +254,11 @@ public class QuizController {
             if (key == KeyCode.UP || key == KeyCode.W) {
                 selectOption(nextSelection(selectedOptionIndex, -1,
                         optionButtons.length));
+                revealOption();
             } else if (key == KeyCode.DOWN || key == KeyCode.S) {
                 selectOption(nextSelection(selectedOptionIndex, 1,
                         optionButtons.length));
+                revealOption();
             } else if (isConfirmKey(key)) {
                 answerQuestion(selectedOptionIndex);
             }
@@ -268,6 +287,33 @@ public class QuizController {
         }
         selectedOptionIndex = index;
         updateOptionStyles();
+    }
+
+    private void revealOption() {
+        Platform.runLater(() -> {
+            if (!isOpen() || answered || showingResult) {
+                return;
+            }
+            quizBox.applyCss();
+            quizBox.layout();
+            Node target = optionButtons[selectedOptionIndex];
+            Node scrollContent = contentScroll.getContent();
+            Bounds bounds = scrollContent.sceneToLocal(
+                    target.localToScene(target.getBoundsInLocal()));
+            double viewportHeight = contentScroll.getViewportBounds().getHeight();
+            double overflow = scrollContent.getLayoutBounds().getHeight()
+                    - viewportHeight;
+            if (overflow <= 0) {
+                return;
+            }
+            double offset = contentScroll.getVvalue() * overflow;
+            if (bounds.getMinY() < offset) {
+                offset = bounds.getMinY();
+            } else if (bounds.getMaxY() > offset + viewportHeight) {
+                offset = bounds.getMaxY() - viewportHeight;
+            }
+            contentScroll.setVvalue(Math.max(0, Math.min(1, offset / overflow)));
+        });
     }
 
     private void updateOptionStyles() {
@@ -299,6 +345,8 @@ public class QuizController {
             option.setDisable(true);
         }
 
+        feedbackLabel.setVisible(true);
+        feedbackLabel.setManaged(true);
         feedbackLabel.setText((correct ? "✓ Correto! " : "✗ Incorreto. ")
                 + question.getFeedbackForOption(selectedIndex));
         feedbackLabel.setStyle(FONT + "-fx-font-size: 15px;"
@@ -311,6 +359,11 @@ public class QuizController {
         continueButton.setVisible(true);
         continueButton.setManaged(true);
         controlHint.setText("Pressione E ou Enter para continuar");
+        Platform.runLater(() -> {
+            if (isOpen() && answered && !showingResult) {
+                contentScroll.setVvalue(1);
+            }
+        });
         quizBox.requestFocus();
     }
 
@@ -344,6 +397,11 @@ public class QuizController {
             button.setVisible(false);
             button.setManaged(false);
         }
+        optionsBox.setVisible(false);
+        optionsBox.setManaged(false);
+        feedbackLabel.setVisible(true);
+        feedbackLabel.setManaged(true);
+        contentScroll.setVvalue(0);
         feedbackLabel.setText(correctAnswers >= 3
                 ? "Você atingiu a pontuação necessária."
                 : "Você precisa acertar pelo menos 3 perguntas. "
