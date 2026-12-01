@@ -490,8 +490,8 @@ public class ZoneManager {
     static NPC createFactionCrossroadsMara() {
         return new NPC(
                 "Mara",
-                600,
-                1650,
+                FactionCrossroadsLayout.MARA_X,
+                FactionCrossroadsLayout.NPC_Y,
                 40,
                 50,
                 KnowledgeTopic.KNOW_FACTION_CONFLICT,
@@ -510,8 +510,8 @@ public class ZoneManager {
         NPC elia =
                 new NPC(
                         "Élia",
-                        950,
-                        1650,
+                        FactionCrossroadsLayout.ELIA_X,
+                        FactionCrossroadsLayout.NPC_Y,
                         40,
                         50,
                         "ELIA_CROSSROADS"
@@ -557,25 +557,26 @@ public class ZoneManager {
 
         createReturnArea(
                 0,
-                1450,
+                FactionCrossroadsLayout.GATE_Y,
                 15,
-                300
+                FactionCrossroadsLayout.GATE_HEIGHT
         );
 
         createExitArea(
                 "Vale de Coulomb",
                 WORLD_WIDTH - 15,
-                1450,
+                FactionCrossroadsLayout.GATE_Y,
                 15,
-                300
+                FactionCrossroadsLayout.GATE_HEIGHT
         );
     }
 
     /** Três dispositivos próximos a Mara, acessíveis pelo lado sul. */
     private void addChargeBalanceDevices() {
         for (int i = 0; i < ChargeBalancePuzzle.DEVICE_COUNT; i++) {
-            double x = 500 + 75 * i;
-            double y = 1530;
+            double x = FactionCrossroadsLayout.DEVICES_X
+                    + FactionCrossroadsLayout.DEVICE_SPACING * i;
+            double y = FactionCrossroadsLayout.DEVICES_Y;
             String name = String.valueOf((char) ('A' + i));
             Rectangle body = new Rectangle(52, 58, Color.web("#34434B"));
             body.setStroke(Color.web("#171C21"));
