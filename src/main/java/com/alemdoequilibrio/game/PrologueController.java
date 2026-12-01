@@ -10,7 +10,6 @@ import javafx.animation.SequentialTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -174,25 +173,24 @@ public class PrologueController {
                 "-fx-background-color: #000000;"
         );
 
-        Button skipButton = new Button("PULAR PRÓLOGO [ESC]");
-        skipButton.setFocusTraversable(false);
-        skipButton.setStyle(
-                "-fx-background-color: rgba(17, 25, 28, 0.90);"
-                + "-fx-text-fill: #F5DA93;"
-                + "-fx-font-family: 'Consolas', monospace;"
-                + "-fx-font-weight: bold;"
-                + "-fx-font-size: 15px;"
-                + "-fx-border-color: #D9A441;"
-                + "-fx-border-width: 1px;"
-                + "-fx-background-radius: 5px;"
-                + "-fx-border-radius: 5px;"
-                + "-fx-padding: 10px 16px;"
-                + "-fx-cursor: hand;"
-        );
-        skipButton.setOnAction(event -> completePrologue());
-        StackPane.setAlignment(skipButton, Pos.BOTTOM_RIGHT);
-        StackPane.setMargin(skipButton, new Insets(0, 28, 24, 0));
-        root.getChildren().add(skipButton);
+        // Mesmo estilo do aviso de interação com NPCs (tecla + instrução).
+        // A arte original tem a letra E gravada: aqui usamos a versão
+        // flexível do HUD para que a tecla correta seja ESC.
+        Label skipKey = new Label("ESC");
+        skipKey.getStyleClass().add("hud-interaction-key");
+        Label skipText = new Label("Pressione ESC para pular");
+        skipText.getStyleClass().add("hud-interaction-text");
+        javafx.scene.layout.HBox skipPrompt = new javafx.scene.layout.HBox(
+                10, skipKey, skipText);
+        skipPrompt.getStyleClass().add("hud-interaction-prompt");
+        skipPrompt.setMaxSize(
+                javafx.scene.layout.Region.USE_PREF_SIZE,
+                javafx.scene.layout.Region.USE_PREF_SIZE);
+        skipPrompt.setOnMouseClicked(event -> completePrologue());
+        skipPrompt.setCursor(javafx.scene.Cursor.HAND);
+        StackPane.setAlignment(skipPrompt, Pos.BOTTOM_CENTER);
+        StackPane.setMargin(skipPrompt, new Insets(0, 0, 28, 0));
+        root.getChildren().add(skipPrompt);
 
         scene =
                 new Scene(
@@ -201,6 +199,10 @@ public class PrologueController {
                         HEIGHT,
                         Color.BLACK
                 );
+        scene.getStylesheets().add(
+                Objects.requireNonNull(
+                        PrologueController.class.getResource("/css/hud.css"))
+                        .toExternalForm());
 
         scene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == KeyCode.ESCAPE) {

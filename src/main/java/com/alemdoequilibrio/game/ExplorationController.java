@@ -287,7 +287,8 @@ public class ExplorationController {
 
         quizController =
                 new QuizController(
-                        hudLayer
+                        hudLayer,
+                        resourceManager
                 );
 
         neutralBorderMusicPlayer =
@@ -557,6 +558,11 @@ public class ExplorationController {
 
         scene.setOnKeyPressed(
                 event -> {
+
+            if (quizController.handleKeyPressed(event.getCode())) {
+                event.consume();
+                return;
+            }
 
             if (event.getCode()
                     == KeyCode.W
