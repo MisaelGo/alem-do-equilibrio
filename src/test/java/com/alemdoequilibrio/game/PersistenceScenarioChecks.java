@@ -137,10 +137,6 @@ public final class PersistenceScenarioChecks {
         );
     }
 
-    /**
-     * Confere a cura parcial (double para float) e o teto de HP.
-     * Garante que o exemplo POO 7.2 também seja regra utilizada no jogo.
-     */
     /** Confere os pré-requisitos variáveis realmente exigidos pelo quiz. */
     private static void checkMerchantPrerequisites() {
         Merchant merchant = new Merchant(
