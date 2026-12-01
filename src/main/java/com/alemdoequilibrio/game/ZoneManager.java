@@ -572,12 +572,24 @@ public class ZoneManager {
         );
     }
 
-    /** Fileiras provisórias de soldados; são apenas elementos visuais. */
+    /** Fileiras de soldados decorativos; elétrons ainda usam marcadores. */
     private void addFactionSoldierPlaceholders() {
+        Image protonSprite = resourceManager.getImage("/images/npc_proton_warrior.png");
+        double height = FactionCrossroadsLayout.SOLDIER_SIZE;
+        double width = height * protonSprite.getWidth() / protonSprite.getHeight();
+
         for (int i = 0; i < FactionCrossroadsLayout.SOLDIER_COUNT; i++) {
             double y = FactionCrossroadsLayout.soldierY(i);
-            addFactionSoldierPlaceholder(FactionCrossroadsLayout.PROTON_SOLDIER_X,
-                    y, Color.web("#D95B50"));
+            ImageView proton = new ImageView(protonSprite);
+            proton.setFitHeight(height);
+            proton.setPreserveRatio(true);
+            proton.setSmooth(false);
+            proton.setX(FactionCrossroadsLayout.PROTON_SOLDIER_X
+                    + (FactionCrossroadsLayout.SOLDIER_SIZE - width) / 2.0);
+            proton.setY(y);
+            proton.setMouseTransparent(true);
+            worldLayer.getChildren().add(proton);
+
             addFactionSoldierPlaceholder(FactionCrossroadsLayout.ELECTRON_SOLDIER_X,
                     y, Color.web("#5287D6"));
         }
