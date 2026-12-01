@@ -20,7 +20,13 @@ final class FactionCrossroadsLayoutChecks {
                 }
             }
         }
-        assertEquals(360, FactionCrossroadsLayout.GATE_HEIGHT);
+        assertEquals(160, FactionCrossroadsLayout.GATE_HEIGHT);
+        assertEquals(InsulatorTrailLayout.EAST_GATE_LAST_ROW
+                - InsulatorTrailLayout.EAST_GATE_FIRST_ROW + 1,
+                FactionCrossroadsLayout.PATH_WIDTH_TILES);
+        assertEquals(FactionCrossroadsLayout.PATH_WIDTH_TILES,
+                FactionCrossroadsLayout.CENTRAL_LAST_COL
+                    - FactionCrossroadsLayout.CENTRAL_FIRST_COL + 1);
     }
 
     @Test
@@ -36,7 +42,8 @@ final class FactionCrossroadsLayoutChecks {
         for (int i = 0; i < ChargeBalancePuzzle.DEVICE_COUNT; i++) {
             int x = FactionCrossroadsLayout.DEVICES_X
                     + i * FactionCrossroadsLayout.DEVICE_SPACING;
-            assertTrue(x + 52 < FactionCrossroadsLayout.MARA_X);
+            assertTrue(x > (FactionCrossroadsLayout.CENTRAL_LAST_COL + 1) * tile);
+            assertTrue(FactionCrossroadsLayout.DEVICES_Y < FactionCrossroadsLayout.NPC_Y);
             assertFalse(FactionCrossroadsLayout.isPathTile(
                     x / tile, FactionCrossroadsLayout.DEVICES_Y / tile));
         }
@@ -50,8 +57,31 @@ final class FactionCrossroadsLayoutChecks {
                 FactionCrossroadsLayout.CENTRAL_ENEMY_Y);
         assertOnRoad(FactionCrossroadsLayout.EXIT_ENEMY_X,
                 FactionCrossroadsLayout.MAIN_ENEMY_Y);
-        assertOnRoad(60, 1560);
-        assertOnRoad(2940, 1560);
+        assertOnRoad(60, FactionCrossroadsLayout.HERO_SPAWN_Y);
+        assertOnRoad(2940, FactionCrossroadsLayout.HERO_SPAWN_Y);
+        assertOnRoad(FactionCrossroadsLayout.ION_X, FactionCrossroadsLayout.ION_Y);
+    }
+
+    @Test
+    void soldierRowsCoverBothSidesWithoutInvadingTheRoad() {
+        int tile = FactionCrossroadsLayout.TILE_SIZE;
+        int size = FactionCrossroadsLayout.SOLDIER_SIZE;
+        assertEquals(FactionCrossroadsLayout.GATE_FIRST_ROW
+                - FactionCrossroadsLayout.CENTRAL_FIRST_ROW,
+                FactionCrossroadsLayout.SOLDIER_COUNT);
+        assertTrue(FactionCrossroadsLayout.PROTON_SOLDIER_X + size
+                <= FactionCrossroadsLayout.CENTRAL_FIRST_COL * tile);
+        assertTrue(FactionCrossroadsLayout.ELECTRON_SOLDIER_X
+                >= (FactionCrossroadsLayout.CENTRAL_LAST_COL + 1) * tile);
+        for (int i = 0; i < FactionCrossroadsLayout.SOLDIER_COUNT; i++) {
+            int y = FactionCrossroadsLayout.soldierY(i);
+            assertEquals(FactionCrossroadsLayout.CENTRAL_FIRST_ROW + i, y / tile);
+            assertTrue(y + size <= FactionCrossroadsLayout.GATE_Y);
+            assertFalse(FactionCrossroadsLayout.isPathTile(
+                    FactionCrossroadsLayout.PROTON_SOLDIER_X / tile, y / tile));
+            assertFalse(FactionCrossroadsLayout.isPathTile(
+                    FactionCrossroadsLayout.ELECTRON_SOLDIER_X / tile, y / tile));
+        }
     }
 
     private static void assertOnRoad(int x, int y) {
