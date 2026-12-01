@@ -169,6 +169,7 @@ public final class PersistenceScenarioChecks {
                     "A primeira ativação deve registrar checkpoint.");
             check(!original.activateMonolithCheckpoint(),
                     "A segunda ativação não pode dar outra cura.");
+            original.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
             original.markEnemyDefeated(201);
             original.markEnemyDefeated(204);
             Hero hero = new Hero(0, 0, 200);
@@ -180,6 +181,8 @@ public final class PersistenceScenarioChecks {
             manager.load(loaded, loadedHero);
             check(loaded.isMonolithActivated(),
                     "A ativação do monólito deve persistir.");
+            check(loaded.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT),
+                    "O aprendizado de Mara deve persistir.");
             check(loaded.getCheckpoint() == ExplorationZone.INSULATOR_TRAIL,
                     "O último checkpoint deve ser o monólito.");
             check(loaded.getDefeatedEnemyIds().containsAll(

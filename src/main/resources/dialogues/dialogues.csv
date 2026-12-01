@@ -138,22 +138,26 @@ INSULATOR_MONOLITH_REPEAT;Herói;O monólito já me fortaleceu uma vez. Sua luz 
 
 INSULATOR_EXIT_NEED_ELIA;Herói;Antes de deixar esta trilha, preciso conversar com Élia. Ela deve entender melhor as anomalias elétricas.
 
-MARA_CROSSROADS;Mara;Alto lá, viajante. Se foram os Elétrons que te enviaram, pode dar meia-volta.
-MARA_CROSSROADS;Herói;Calma, ninguém me enviou. Sou de fora. Só estou tentando descobrir o que está causando essa instabilidade toda e onde está o Fragmento.
-MARA_CROSSROADS;Mara;Os Elétrons se movem rápido demais, e adoram culpar a nossa natureza pesada. Dizem que o nosso núcleo positivo que causou o desequilíbrio.
-MARA_CROSSROADS;Herói;A técnica Élia me disse que as anomalias estão afetando os condutores em toda parte.
-MARA_CROSSROADS;Mara;Élia é observadora, mas os Elétrons não enxergam a verdade. Eles ignoram o princípio mais sagrado da nossa estrutura...
-MARA_CROSSROADS;Herói;Que princípio?
-MARA_CROSSROADS;Mara;A conservação da carga. A carga elétrica total de um sistema isolado não pode ser criada do nada, e nem destruída. Ela só é transferida de um corpo para outro.
-MARA_CROSSROADS;Herói;Então... toda essa energia selvagem corrompendo as criaturas não surgiu espontaneamente?
-MARA_CROSSROADS;Mara;Exato! A matemática é inegável. A soma de todas as cargas tem que permanecer constante. Se há excesso aqui, alguém, ou alguma coisa, injetou carga de fora.
-MARA_CROSSROADS;Herói;Isso significa que nenhuma das facções é a culpada... O epicentro é essa tal Ruptura.
-MARA_CROSSROADS;Mara;Sim. E quando for lutar contra as criaturas corrompidas, não esqueça da conservação: se um inimigo perder a sua carga subitamente, a energia não sumiu!
-MARA_CROSSROADS;Mara;Ela certamente foi transferida para outra criatura ao lado. Adapte a sua estratégia ou será engolido pela energia que subestimou.
+MARA_CROSSROADS;Mara;Ei, viajante! Veio a mando dos Elétrons?
+MARA_CROSSROADS;Herói;Não. Quero entender por que esta região está tão instável.
+MARA_CROSSROADS;Mara;Eles culpam os Prótons, nós culpamos os Elétrons. E ninguém olha para os fatos.
+MARA_CROSSROADS;Herói;Que fatos?
+MARA_CROSSROADS;Mara;Num sistema isolado, a carga elétrica total se conserva. Ela não aparece nem desaparece; pode ser transferida entre corpos.
+MARA_CROSSROADS;Herói;Então, quando um corpo ganha carga, outro pode ter perdido?
+MARA_CROSSROADS;Mara;Isso. Precisamos rastrear as transferências, não apontar culpados sem provas.
+MARA_CROSSROADS;Herói;Será que a Ruptura tem relação com isso?
+MARA_CROSSROADS;Mara;Talvez. As medições do Vale de Coulomb podem nos dar uma pista.
 
-ELIA_CROSSROADS;Élia;A Mara pode ser teimosa, mas os cálculos dela batem com os meus. O princípio da conservação não mente.
-ELIA_CROSSROADS;Herói;A anomalia realmente vem de uma fonte externa, então.
-ELIA_CROSSROADS;Élia;Sim. A carga total da região está mudando. Explore as próximas áreas. A origem do distúrbio e o Fragmento devem estar por lá.
+MARA_CROSSROADS_REPEAT;Mara;Lembre-se: a carga total se conserva em um sistema isolado.
+MARA_CROSSROADS_REPEAT;Herói;Vou investigar as transferências no Vale de Coulomb.
+
+ELIA_CROSSROADS;Élia;Mara desconfia dos Elétrons, mas ainda faltam provas. Você já falou com ela?
+ELIA_CROSSROADS;Herói;Ainda não. O que devo observar?
+ELIA_CROSSROADS;Élia;As cargas estão sendo redistribuídas. Pergunte a Mara sobre conservação da carga.
+
+ELIA_CROSSROADS_AFTER_MARA;Élia;Mara tem razão sobre a conservação da carga. Isso ajuda a entender os registros.
+ELIA_CROSSROADS_AFTER_MARA;Herói;Então precisamos descobrir onde essas cargas estão sendo transferidas.
+ELIA_CROSSROADS_AFTER_MARA;Élia;Exato. O Vale de Coulomb pode trazer respostas.
 
 ION_FIRST_MEETING;Íon;Ora, ora... não é todo dia que alguém aparece por aqui com essa cara de quem caiu no lugar errado.
 ION_FIRST_MEETING;Herói;Dá para perceber tão fácil assim?

@@ -870,6 +870,18 @@ public class ExplorationController {
         }
 
         if (zoneManager.getCurrentZone()
+                == ExplorationZone.FACTION_CROSSROADS
+                && interactable instanceof NPC npc) {
+
+            String alternateDialogue =
+                    factionCrossroadsAlternateDialogue(npc, chapterProgress);
+            if (alternateDialogue != null) {
+                dialogueController.startDialogue(alternateDialogue);
+                return;
+            }
+        }
+
+        if (zoneManager.getCurrentZone()
                 == ExplorationZone.NEUTRAL_BORDER
                 && interactable
                         instanceof NPC npc) {
@@ -916,6 +928,26 @@ public class ExplorationController {
                 .startDialogue(
                         interactable
                 );
+    }
+
+    /**
+     * Após o aprendizado de Mara, ativa as falas curtas de retorno
+     * e faz Élia comentar a descoberta. Antes disso, usa os diálogos iniciais.
+     */
+    static String factionCrossroadsAlternateDialogue(
+            NPC npc, ChapterProgress progress) {
+
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
+            return null;
+        }
+
+        if ("Mara".equalsIgnoreCase(npc.getName())) {
+            return "MARA_CROSSROADS_REPEAT";
+        }
+        if ("Élia".equalsIgnoreCase(npc.getName())) {
+            return "ELIA_CROSSROADS_AFTER_MARA";
+        }
+        return null;
     }
 
     private void startMerchantQuiz(
@@ -1230,22 +1262,10 @@ public class ExplorationController {
                     .run();
         }
 
-        KnowledgeTopic topic =
-                npc.getKnowledgeTopic();
+        KnowledgeTopic topic = npc.getKnowledgeTopic();
 
-        if (topic == null) {
-
-            return;
-        }
-
-        if (!chapterProgress
-                .hasLearned(
-                        topic
-                )) {
-
-            chapterProgress.learn(
-                    topic
-            );
+        // Só o primeiro diálogo concluído registra e notifica o conceito.
+        if (recordNewKnowledge(chapterProgress, topic)) {
 
             hud.showConceptLearned(
                     topic
@@ -1259,6 +1279,16 @@ public class ExplorationController {
             onProgressChanged
                     .run();
         }
+    }
+
+    /** Retorna true somente quando o conceito foi aprendido agora. */
+    static boolean recordNewKnowledge(
+            ChapterProgress progress, KnowledgeTopic topic) {
+        if (topic == null || progress.hasLearned(topic)) {
+            return false;
+        }
+        progress.learn(topic);
+        return true;
     }
 
     private AnimationTimer

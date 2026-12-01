@@ -486,21 +486,26 @@ public class ZoneManager {
         );
     }
 
+    /** Associa a conversa de Mara ao conhecimento desta região. */
+    static NPC createFactionCrossroadsMara() {
+        return new NPC(
+                "Mara",
+                600,
+                1650,
+                40,
+                50,
+                KnowledgeTopic.KNOW_FACTION_CONFLICT,
+                "MARA_CROSSROADS"
+        );
+    }
+
     private void buildFactionCrossroads() {
 
         addZoneTitle(
                 "ENCRUZILHADA DAS FACÇÕES"
         );
 
-        NPC mara =
-                new NPC(
-                        "Mara",
-                        600,
-                        1650,
-                        40,
-                        50,
-                        "MARA_CROSSROADS"
-                );
+        NPC mara = createFactionCrossroadsMara();
 
         NPC elia =
                 new NPC(
