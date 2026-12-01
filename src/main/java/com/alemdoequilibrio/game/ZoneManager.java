@@ -523,6 +523,7 @@ public class ZoneManager {
         );
 
         addChargeBalanceDevices();
+        addFactionSoldierPlaceholders();
 
         addNpc(
                 elia,
@@ -532,8 +533,8 @@ public class ZoneManager {
         Merchant ion =
                 new Merchant(
                         "Íon",
-                        1250,
-                        1650,
+                        FactionCrossroadsLayout.ION_X,
+                        FactionCrossroadsLayout.ION_Y,
                         40,
                         50,
                         "ION_QUIZ_I",
@@ -571,7 +572,27 @@ public class ZoneManager {
         );
     }
 
-    /** Três dispositivos próximos a Mara, acessíveis pelo lado sul. */
+    /** Fileiras provisórias de soldados; são apenas elementos visuais. */
+    private void addFactionSoldierPlaceholders() {
+        for (int i = 0; i < FactionCrossroadsLayout.SOLDIER_COUNT; i++) {
+            double y = FactionCrossroadsLayout.soldierY(i);
+            addFactionSoldierPlaceholder(FactionCrossroadsLayout.PROTON_SOLDIER_X,
+                    y, Color.web("#D95B50"));
+            addFactionSoldierPlaceholder(FactionCrossroadsLayout.ELECTRON_SOLDIER_X,
+                    y, Color.web("#5287D6"));
+        }
+    }
+
+    private void addFactionSoldierPlaceholder(double x, double y, Color color) {
+        Rectangle square = new Rectangle(FactionCrossroadsLayout.SOLDIER_SIZE,
+                FactionCrossroadsLayout.SOLDIER_SIZE, color);
+        square.setX(x);
+        square.setY(y);
+        square.setMouseTransparent(true);
+        worldLayer.getChildren().add(square);
+    }
+
+    /** Três dispositivos na parte superior direita, na área dos Elétrons. */
     private void addChargeBalanceDevices() {
         for (int i = 0; i < ChargeBalancePuzzle.DEVICE_COUNT; i++) {
             double x = FactionCrossroadsLayout.DEVICES_X
