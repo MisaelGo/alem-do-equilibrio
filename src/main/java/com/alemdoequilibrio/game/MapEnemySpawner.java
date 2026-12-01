@@ -121,16 +121,23 @@ public class MapEnemySpawner {
              * em uma região afetada pela instabilidade.
              */
             case FACTION_CROSSROADS -> {
+                // IDs existentes preservados para não invalidar saves.
                 spawnEnemy(
-                        new UncontrolledCharge(301, ChargeType.POSITIVE),
-                        1350,
-                        1250
+                        new WanderingSpark(302),
+                        FactionCrossroadsLayout.ENTRY_ENEMY_X,
+                        FactionCrossroadsLayout.MAIN_ENEMY_Y
                 );
 
                 spawnEnemy(
-                        new WanderingSpark(302),
-                        2350,
-                        950
+                        new UncontrolledCharge(301, ChargeType.POSITIVE),
+                        FactionCrossroadsLayout.CENTRAL_ENEMY_X,
+                        FactionCrossroadsLayout.CENTRAL_ENEMY_Y
+                );
+
+                spawnEnemy(
+                        new UncontrolledCharge(303, ChargeType.NEGATIVE),
+                        FactionCrossroadsLayout.EXIT_ENEMY_X,
+                        FactionCrossroadsLayout.MAIN_ENEMY_Y
                 );
             }
 
