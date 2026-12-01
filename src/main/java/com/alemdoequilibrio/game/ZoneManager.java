@@ -522,6 +522,8 @@ public class ZoneManager {
                 Color.LIGHTCORAL
         );
 
+        addChargeBalanceDevices();
+
         addNpc(
                 elia,
                 Color.LIGHTBLUE
@@ -567,6 +569,38 @@ public class ZoneManager {
                 15,
                 300
         );
+    }
+
+    /** Três dispositivos próximos a Mara, acessíveis pelo lado sul. */
+    private void addChargeBalanceDevices() {
+        for (int i = 0; i < ChargeBalancePuzzle.DEVICE_COUNT; i++) {
+            double x = 500 + 75 * i;
+            double y = 1530;
+            String name = String.valueOf((char) ('A' + i));
+            Rectangle body = new Rectangle(52, 58, Color.web("#34434B"));
+            body.setStroke(Color.web("#171C21"));
+            body.setStrokeWidth(3);
+            Rectangle screen = new Rectangle(36, 25, Color.web("#15262E"));
+            screen.setX(8);
+            screen.setY(8);
+            screen.setStroke(Color.web("#82969C"));
+            Label letter = new Label(name);
+            letter.setLayoutX(20);
+            letter.setLayoutY(10);
+            letter.setStyle("-fx-font-family: 'Courier New'; -fx-font-weight: bold;"
+                    + "-fx-font-size: 16px; -fx-text-fill: #9DE8F2;");
+            Rectangle led = new Rectangle(12, 7, Color.web("#D5AE58"));
+            led.setX(9);
+            led.setY(40);
+            Rectangle led2 = new Rectangle(12, 7, Color.web("#79B9C7"));
+            led2.setX(31);
+            led2.setY(40);
+            Group device = new Group(body, screen, letter, led, led2);
+            device.relocate(x, y);
+            worldLayer.getChildren().add(device);
+            interactables.add(new SceneryInteractable("Dispositivo " + name,
+                    ChargeBalancePuzzle.INTERACTION_ID, x, y, 52, 58));
+        }
     }
 
     /*
