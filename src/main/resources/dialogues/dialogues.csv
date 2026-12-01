@@ -152,10 +152,10 @@ MARA_CROSSROADS;Mara;Em um sistema isolado, a carga elétrica total se conserva.
 MARA_CROSSROADS;Herói;Então, se um corpo ganha elétrons, outro precisa perdê-los?
 MARA_CROSSROADS;Mara;Exato. Precisamos entender essas transferências antes de apontar culpados.
 MARA_CROSSROADS;Herói;Será que o Fragmento tem relação com as anomalias?
-MARA_CROSSROADS;Mara;Talvez. No Vale de Coulomb há instrumentos que podem nos dar uma pista.
+MARA_CROSSROADS;Mara;Talvez. Antes de seguir ao Vale de Coulomb, tente neutralizar os três dispositivos ao meu lado, transferindo elétrons entre eles.
 
 MARA_CROSSROADS_REPEAT;Mara;Lembre-se: a carga total se conserva em um sistema isolado.
-MARA_CROSSROADS_REPEAT;Herói;Vou investigar as transferências no Vale de Coulomb.
+MARA_CROSSROADS_REPEAT;Mara;Nos três dispositivos ao meu lado, você pode mover um elétron por vez. Tente deixá-los neutros.
 
 ELIA_CROSSROADS;Élia;Viajante! Vejo que conseguiu atravessar a trilha. Encontrou alguma pista sobre as anomalias?
 ELIA_CROSSROADS;Herói;Sim. Conversei com Mara sobre o conflito entre Prótons e Elétrons.
