@@ -157,13 +157,14 @@ MARA_CROSSROADS;Mara;Talvez. No Vale de Coulomb há instrumentos que podem nos d
 MARA_CROSSROADS_REPEAT;Mara;Lembre-se: a carga total se conserva em um sistema isolado.
 MARA_CROSSROADS_REPEAT;Herói;Vou investigar as transferências no Vale de Coulomb.
 
-ELIA_CROSSROADS;Élia;Mara desconfia dos Elétrons, mas ainda faltam provas. Você já falou com ela?
-ELIA_CROSSROADS;Herói;Ainda não. O que devo observar?
-ELIA_CROSSROADS;Élia;As cargas estão sendo redistribuídas. Pergunte a Mara sobre conservação da carga.
-
-ELIA_CROSSROADS_AFTER_MARA;Élia;Mara tem razão sobre a conservação da carga. Isso ajuda a entender os registros.
-ELIA_CROSSROADS_AFTER_MARA;Herói;Então precisamos descobrir onde essas cargas estão sendo transferidas.
-ELIA_CROSSROADS_AFTER_MARA;Élia;Exato. O Vale de Coulomb pode trazer respostas.
+ELIA_CROSSROADS;Élia;Viajante! Vejo que conseguiu atravessar a trilha. Encontrou alguma pista sobre as anomalias?
+ELIA_CROSSROADS;Herói;Sim. Conversei com Mara sobre o conflito entre Prótons e Elétrons.
+ELIA_CROSSROADS;Élia;Mara pode ser teimosa, mas os cálculos dela costumam estar certos. O que ela descobriu?
+ELIA_CROSSROADS;Herói;Ela explicou que a carga elétrica total de um sistema isolado se conserva. Precisamos descobrir como essas cargas estão sendo transferidas.
+ELIA_CROSSROADS;Élia;Isso confirma parte das nossas suspeitas. Os registros mostram alterações incomuns na distribuição das cargas. Talvez a origem do distúrbio esteja além desta região.
+ELIA_CROSSROADS;Herói;Então nenhuma das facções é necessariamente culpada?
+ELIA_CROSSROADS;Élia;Exatamente. Ainda precisamos de provas. No Vale de Coulomb existem instrumentos que podem nos ajudar a entender o que está acontecendo e talvez encontrar uma pista do Fragmento.
+ELIA_CROSSROADS;Herói;Então é para lá que vou. Preciso descobrir o que está causando tudo isso.
 
 ION_FIRST_MEETING;Íon;Ora, ora... não é todo dia que alguém aparece por aqui com essa cara de quem caiu no lugar errado.
 ION_FIRST_MEETING;Herói;Dá para perceber tão fácil assim?

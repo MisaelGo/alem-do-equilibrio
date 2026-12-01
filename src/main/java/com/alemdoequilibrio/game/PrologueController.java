@@ -7,9 +7,13 @@ import com.alemdoequilibrio.core.ResourceManager;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.animation.SequentialTransition;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.media.AudioClip;
 import javafx.scene.media.MediaPlayer;
@@ -96,6 +100,8 @@ public class PrologueController {
 
     private SequentialTransition sequence;
 
+    private boolean finished;
+
     public PrologueController(
             ResourceManager resourceManager,
             Runnable onFinished) {
@@ -168,6 +174,26 @@ public class PrologueController {
                 "-fx-background-color: #000000;"
         );
 
+        Button skipButton = new Button("PULAR PRÓLOGO [ESC]");
+        skipButton.setFocusTraversable(false);
+        skipButton.setStyle(
+                "-fx-background-color: rgba(17, 25, 28, 0.90);"
+                + "-fx-text-fill: #F5DA93;"
+                + "-fx-font-family: 'Consolas', monospace;"
+                + "-fx-font-weight: bold;"
+                + "-fx-font-size: 15px;"
+                + "-fx-border-color: #D9A441;"
+                + "-fx-border-width: 1px;"
+                + "-fx-background-radius: 5px;"
+                + "-fx-border-radius: 5px;"
+                + "-fx-padding: 10px 16px;"
+                + "-fx-cursor: hand;"
+        );
+        skipButton.setOnAction(event -> completePrologue());
+        StackPane.setAlignment(skipButton, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(skipButton, new Insets(0, 28, 24, 0));
+        root.getChildren().add(skipButton);
+
         scene =
                 new Scene(
                         root,
@@ -175,6 +201,13 @@ public class PrologueController {
                         HEIGHT,
                         Color.BLACK
                 );
+
+        scene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                completePrologue();
+                event.consume();
+            }
+        });
 
         rainPlayer =
                 new MediaPlayer(
@@ -221,6 +254,7 @@ public class PrologueController {
     public void start() {
 
         stop();
+        finished = false;
 
         textLabel.setText(
                 ""
@@ -238,6 +272,16 @@ public class PrologueController {
                 createSequence();
 
         sequence.playFromStart();
+    }
+
+    /** Evita mais de uma transição e interrompe chuva e efeitos sonoros. */
+    private void completePrologue() {
+        if (finished) {
+            return;
+        }
+        finished = true;
+        stop();
+        onFinished.run();
     }
 
     public void stop() {
@@ -355,14 +399,7 @@ public class PrologueController {
                 new PauseTransition(Duration.seconds(1.0))
         );
 
-        result.setOnFinished(
-                event -> {
-
-                    stop();
-
-                    onFinished.run();
-                }
-        );
+        result.setOnFinished(event -> completePrologue());
 
         return result;
     }

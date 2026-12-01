@@ -36,11 +36,12 @@ public final class FactionCrossroadsScenarioChecks {
         NPC elia = new NPC("Élia", 950, 1650, 40, 50, "ELIA_CROSSROADS");
         ChapterProgress progress = new ChapterProgress();
 
+        assertTrue(ExplorationController.shouldBlockCrossroadsElia(elia, progress));
         assertNull(ExplorationController.factionCrossroadsAlternateDialogue(elia, progress));
         assertTrue(ExplorationController.recordNewKnowledge(
                 progress, mara.getKnowledgeTopic()));
-        assertEquals("ELIA_CROSSROADS_AFTER_MARA",
-                ExplorationController.factionCrossroadsAlternateDialogue(elia, progress));
+        assertFalse(ExplorationController.shouldBlockCrossroadsElia(elia, progress));
+        assertNull(ExplorationController.factionCrossroadsAlternateDialogue(elia, progress));
     }
 
     @Test
@@ -49,13 +50,18 @@ public final class FactionCrossroadsScenarioChecks {
         for (String id : List.of(
                 "MARA_CROSSROADS",
                 "MARA_CROSSROADS_REPEAT",
-                "ELIA_CROSSROADS",
-                "ELIA_CROSSROADS_AFTER_MARA")) {
+                "ELIA_CROSSROADS")) {
             List<DialogueLine> lines = dialogues.getDialogue(id);
             assertFalse(lines.isEmpty(), id + " não pode estar vazio.");
-            int maxLines = "MARA_CROSSROADS".equals(id) ? 15 : 3;
+            int maxLines = "MARA_CROSSROADS".equals(id) ? 15
+                    : "ELIA_CROSSROADS".equals(id) ? 8 : 3;
             assertTrue(lines.size() <= maxLines, id + " deve ser direto ao ponto.");
         }
+
+        assertEquals(8, dialogues.getDialogue("ELIA_CROSSROADS").size());
+        assertThrows(IllegalArgumentException.class,
+                () -> dialogues.getDialogue("ELIA_CROSSROADS_AFTER_MARA"),
+                "A região não deve ter uma segunda versão da conversa com Élia.");
 
         assertTrue(dialogues.getDialogue("MARA_CROSSROADS").stream()
                 .anyMatch(line -> line.getText().contains("Nilo e Élia")),

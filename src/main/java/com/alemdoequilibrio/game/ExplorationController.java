@@ -873,6 +873,12 @@ public class ExplorationController {
                 == ExplorationZone.FACTION_CROSSROADS
                 && interactable instanceof NPC npc) {
 
+            // Élia só tem um diálogo nesta região, após a conversa com Mara.
+            if (shouldBlockCrossroadsElia(npc, chapterProgress)) {
+                hud.showCeramicAction("Converse com Mara primeiro.");
+                return;
+            }
+
             String alternateDialogue =
                     factionCrossroadsAlternateDialogue(npc, chapterProgress);
             if (alternateDialogue != null) {
@@ -930,22 +936,19 @@ public class ExplorationController {
                 );
     }
 
-    /**
-     * Após o aprendizado de Mara, ativa as falas curtas de retorno
-     * e faz Élia comentar a descoberta. Antes disso, usa os diálogos iniciais.
-     */
+    /** Élia só conversa depois de o jogador aprender com Mara. */
+    static boolean shouldBlockCrossroadsElia(
+            NPC npc, ChapterProgress progress) {
+        return "Élia".equalsIgnoreCase(npc.getName())
+                && !progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT);
+    }
+
+    /** As próximas conversas com Mara usam a versão reduzida. */
     static String factionCrossroadsAlternateDialogue(
             NPC npc, ChapterProgress progress) {
-
-        if (!progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
-            return null;
-        }
-
-        if ("Mara".equalsIgnoreCase(npc.getName())) {
+        if (progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)
+                && "Mara".equalsIgnoreCase(npc.getName())) {
             return "MARA_CROSSROADS_REPEAT";
-        }
-        if ("Élia".equalsIgnoreCase(npc.getName())) {
-            return "ELIA_CROSSROADS_AFTER_MARA";
         }
         return null;
     }
