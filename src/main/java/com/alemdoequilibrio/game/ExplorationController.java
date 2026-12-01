@@ -1875,6 +1875,19 @@ public class ExplorationController {
         }
     }
 
+    private boolean showFactionInteractionPrompt(Interactable target) {
+        switch (target.getDialogueId()) {
+            case "PROTON_HOUSE", "ELECTRON_HOUSE" ->
+                    hud.showInteractionPrompt("Examinar", "casa");
+            case "PROTON_BARRACKS", "ELECTRON_BARRACKS" ->
+                    hud.showInteractionPrompt("Examinar", "quartel");
+            case "PROTON_SOLDIER", "ELECTRON_SOLDIER" ->
+                    hud.showInteractionPrompt("Falar com", "soldado");
+            default -> { return false; }
+        }
+        return true;
+    }
+
     private void updateInteractionPrompt() {
 
         if (dialogueController
@@ -1917,6 +1930,9 @@ public class ExplorationController {
                         nearest.getInteractionName()
                 );
 
+            } else if (zoneManager.getCurrentZone() == ExplorationZone.FACTION_CROSSROADS
+                    && showFactionInteractionPrompt(nearest)) {
+                // O aviso curto já foi exibido para esta construção ou soldado.
             } else if (nearest
                     instanceof SceneryInteractable) {
 

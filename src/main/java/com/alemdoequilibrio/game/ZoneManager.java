@@ -580,13 +580,13 @@ public class ZoneManager {
             String faction = proton ? "Prótons" : "Elétrons";
             String prefix = proton ? "PROTON" : "ELECTRON";
             for (int i = 0; i < FactionCrossroadsLayout.HOUSE_COUNT; i++) {
-                double x = FactionCrossroadsLayout.HOUSE_FIRST_X
-                        + i * FactionCrossroadsLayout.HOUSE_SPACING;
+                double x = FactionCrossroadsLayout.houseX(i);
+                double y = FactionCrossroadsLayout.houseY(i);
                 if (!proton) {
                     x = WORLD_WIDTH - x - FactionCrossroadsLayout.HOUSE_SIZE;
                 }
                 buildings.add(new SceneryInteractable("a casa dos " + faction,
-                        prefix + "_HOUSE", x, FactionCrossroadsLayout.HOUSE_Y,
+                        prefix + "_HOUSE", x, y,
                         FactionCrossroadsLayout.HOUSE_SIZE,
                         FactionCrossroadsLayout.HOUSE_SIZE));
             }
@@ -614,10 +614,15 @@ public class ZoneManager {
             ImageView image = new ImageView(resourceManager.getImage(path));
             image.setFitWidth(building.getWidth());
             image.setFitHeight(building.getHeight());
-            image.setPreserveRatio(false);
+            image.setPreserveRatio(true);
             image.setSmooth(false);
-            image.setX(building.getX());
-            image.setY(building.getY());
+            // Centraliza a imagem no retângulo sólido, sem deformar a arte.
+            double scale = Math.min(building.getWidth() / image.getImage().getWidth(),
+                    building.getHeight() / image.getImage().getHeight());
+            double renderedWidth = image.getImage().getWidth() * scale;
+            double renderedHeight = image.getImage().getHeight() * scale;
+            image.setX(building.getX() + (building.getWidth() - renderedWidth) / 2);
+            image.setY(building.getY() + building.getHeight() - renderedHeight);
             image.setMouseTransparent(true);
             worldLayer.getChildren().add(image);
             // CollisionManager registra automaticamente a área de cada interagível.

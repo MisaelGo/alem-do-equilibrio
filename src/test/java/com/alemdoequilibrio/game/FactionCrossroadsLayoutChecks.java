@@ -103,11 +103,11 @@ final class FactionCrossroadsLayoutChecks {
     }
 
     @Test
-    void villagesHaveThreeHousesAndOneBarracksEach() {
+    void villagesHaveSixHousesAndOneBarracksEach() {
         var buildings = ZoneManager.createFactionBuildings();
-        assertEquals(8, buildings.size());
+        assertEquals(14, buildings.size());
         for (String prefix : new String[]{"PROTON", "ELECTRON"}) {
-            assertEquals(3, buildings.stream()
+            assertEquals(6, buildings.stream()
                     .filter(b -> b.getDialogueId().equals(prefix + "_HOUSE")).count());
             assertEquals(1, buildings.stream()
                     .filter(b -> b.getDialogueId().equals(prefix + "_BARRACKS")).count());
@@ -121,6 +121,39 @@ final class FactionCrossroadsLayoutChecks {
     }
 
     @Test
+    void villageBuildingsAreStaggeredAndLeaveRoomForWalking() {
+        var buildings = ZoneManager.createFactionBuildings();
+        for (String prefix : new String[]{"PROTON", "ELECTRON"}) {
+            assertTrue(buildings.stream()
+                    .filter(b -> b.getDialogueId().equals(prefix + "_HOUSE"))
+                    .map(Interactable::getY).distinct().count() >= 4);
+        }
+        for (int i = 0; i < buildings.size(); i++) {
+            var a = buildings.get(i);
+            assertTrue(a.getX() >= 80 && a.getY() >= 120);
+            assertTrue(a.getX() + a.getWidth() <= ZoneManager.WORLD_WIDTH - 80);
+            for (int j = i + 1; j < buildings.size(); j++) {
+                var b = buildings.get(j);
+                assertTrue(a.getX() + a.getWidth() + 40 <= b.getX()
+                        || b.getX() + b.getWidth() + 40 <= a.getX()
+                        || a.getY() + a.getHeight() + 40 <= b.getY()
+                        || b.getY() + b.getHeight() + 40 <= a.getY());
+            }
+            if (a.getDialogueId().startsWith("ELECTRON")) {
+                for (int j = 0; j < ChargeBalancePuzzle.DEVICE_COUNT; j++) {
+                    double x = FactionCrossroadsLayout.DEVICES_X
+                            + j * FactionCrossroadsLayout.DEVICE_SPACING;
+                    double y = FactionCrossroadsLayout.DEVICES_Y;
+                    assertTrue(a.getX() + a.getWidth() + 40 <= x
+                            || x + 52 + 40 <= a.getX()
+                            || a.getY() + a.getHeight() + 40 <= y
+                            || y + 58 + 40 <= a.getY());
+                }
+            }
+        }
+    }
+
+    @Test
     void structuresAndSoldiersAreSolidAndHaveShortDialogues() {
         var interactables = new java.util.ArrayList<Interactable>(
                 ZoneManager.createFactionBuildings());
@@ -129,7 +162,7 @@ final class FactionCrossroadsLayoutChecks {
             interactables.add(ZoneManager.createFactionSoldier(true, y, 46));
             interactables.add(ZoneManager.createFactionSoldier(false, y, 41));
         }
-        assertEquals(8 + 2 * FactionCrossroadsLayout.SOLDIER_COUNT,
+        assertEquals(14 + 2 * FactionCrossroadsLayout.SOLDIER_COUNT,
                 interactables.size());
         var collision = new CollisionManager();
         collision.loadZone(ExplorationZone.FACTION_CROSSROADS, interactables);

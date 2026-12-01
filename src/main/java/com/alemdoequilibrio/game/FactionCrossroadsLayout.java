@@ -22,13 +22,16 @@ final class FactionCrossroadsLayout {
     static final int GATE_Y = GATE_FIRST_ROW * TILE_SIZE;
     static final int GATE_HEIGHT = (GATE_LAST_ROW - GATE_FIRST_ROW + 1) * TILE_SIZE;
 
-    static final int HOUSE_COUNT = 3;
-    static final int HOUSE_FIRST_X = 240;
-    static final int HOUSE_SPACING = 380;
-    static final int HOUSE_Y = 820;
+    // Seis casas ao redor do quartel: alturas e colunas desencontradas,
+    // com corredores de circulação entre as construções.
+    private static final int[][] HOUSE_POSITIONS = {
+            {200, 440}, {600, 190}, {1110, 310},
+            {230, 950}, {630, 1200}, {1110, 1020}
+    };
+    static final int HOUSE_COUNT = HOUSE_POSITIONS.length;
     static final int HOUSE_SIZE = 240;
     static final int BARRACKS_X = 560;
-    static final int BARRACKS_Y = 380;
+    static final int BARRACKS_Y = 620;
     static final int BARRACKS_WIDTH = 360;
     static final int BARRACKS_HEIGHT = 266;
 
@@ -48,6 +51,14 @@ final class FactionCrossroadsLayout {
     static final int HERO_SPAWN_Y = MAIN_ENEMY_Y;
 
     private FactionCrossroadsLayout() {}
+
+    static int houseX(int index) {
+        return HOUSE_POSITIONS[index][0];
+    }
+
+    static int houseY(int index) {
+        return HOUSE_POSITIONS[index][1];
+    }
 
     static int soldierY(int index) {
         return CENTRAL_FIRST_ROW * TILE_SIZE + SOLDIER_LINE_OFFSET
