@@ -2,19 +2,17 @@ package com.alemdoequilibrio.game;
 
 import java.util.EnumSet;
 
+import org.junit.jupiter.api.Test;
+
 /**
- * Verificacao executavel do combate sem dependencias de teste adicionais.
+ * Verificações automatizadas de combate usando JUnit.
  *
- * Executar apos mvn test-compile com:
- * java -cp "target/classes;target/test-classes"
- *     com.alemdoequilibrio.game.CombatScenarioChecks
+ * Executados automaticamente pelo Maven com JUnit.
  */
 public final class CombatScenarioChecks {
 
-    private CombatScenarioChecks() {
-    }
-
-    public static void main(String[] args) {
+    @Test
+    public void runAll() {
         checkBossIsWinnableWithoutAbilities();
         checkRepulsionAndTurnOrder();
         checkChargeSelectionDuringBattle();
