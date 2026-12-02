@@ -703,6 +703,8 @@ public class HUD {
             case KNOW_FIELD ->
                     "Campo Elétrico e Linhas de Força";
 
+            case KNOW_SUPERPOSITION -> "Superposição dos campos elétricos";
+
             case KNOW_POTENTIAL ->
                     "Potencial Elétrico e Superfícies Equipotenciais";
         };

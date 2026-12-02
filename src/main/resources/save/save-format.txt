@@ -1,7 +1,7 @@
 # Formato de save - Além do Equilíbrio
-# Versão 1
+# Versão 3
 
-saveVersion=1
+saveVersion=3
 chapter=1
 checkpoint=NEUTRAL_BORDER
 health=100.0
@@ -10,3 +10,8 @@ abilities=
 completedQuizzes=
 bossDefeated=false
 fragmentObtained=false
+coulombVectorMet=false
+coulombPositiveDistance=1
+coulombNegativeDistance=1
+# Última margem concluída em ordem: NONE, FIELD_1, FIELD_2 ou FIELD_3
+plateauLastSector=NONE

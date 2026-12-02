@@ -23,6 +23,7 @@ import com.alemdoequilibrio.game.CoulombCorridorPuzzle;
 import com.alemdoequilibrio.game.ExplorationZone;
 import com.alemdoequilibrio.game.Hero;
 import com.alemdoequilibrio.game.KnowledgeTopic;
+import com.alemdoequilibrio.game.PlanaltoFieldMechanics.Id;
 
 /**
  * C1-054 - Gerenciador de persistencia.
@@ -33,7 +34,7 @@ import com.alemdoequilibrio.game.KnowledgeTopic;
 public class SaveManager {
 
     private static final int
-            SAVE_VERSION = 2;
+            SAVE_VERSION = 3;
 
     private static final int
             CHAPTER = 1;
@@ -169,6 +170,8 @@ public class SaveManager {
                 + progress.hasSeenInsulatorTrailIntro()
         );
 
+        int crossed = progress.getFieldSectorsCompleted();
+        lines.add("plateauLastSector=" + (crossed == 0 ? "NONE" : Id.values()[crossed - 1].name()));
         CoulombCorridorPuzzle corridor = progress.getCorridor();
         lines.add("coulombVectorMet=" + corridor.briefed());
         lines.add("coulombPositiveDistance=" + corridor.positiveDistance());
@@ -256,7 +259,7 @@ public class SaveManager {
                         "saveVersion"
                 );
 
-        if (saveVersion != 1 && saveVersion != SAVE_VERSION) {
+        if (saveVersion < 1 || saveVersion > SAVE_VERSION) {
 
             throw new SaveFormatException(
                     "Versao de save incompatível: "
@@ -449,6 +452,24 @@ public class SaveManager {
                 throw new SaveFormatException(invalid.getMessage(), invalid);
             }
         }
+        int crossed = 0;
+        if (saveVersion >= 3) {
+            String last = required(values, "plateauLastSector");
+            if (!"NONE".equals(last)) {
+                try {
+                    crossed = Id.valueOf(last).ordinal() + 1;
+                } catch (IllegalArgumentException invalid) {
+                    throw new SaveFormatException("Setor do Planalto desconhecido: " + last, invalid);
+                }
+                if (!learnedTopics.contains(KnowledgeTopic.KNOW_FIELD)) {
+                    throw new SaveFormatException("A travessia exige a orientação de Vetor.");
+                }
+            }
+        } else if (checkpoint.compareTo(ExplorationZone.FIELD_PLATEAU) > 0 || bossDefeated
+                || completedQuizzes.contains(KnowledgeTopic.KNOW_FIELD)) {
+            learnedTopics.add(KnowledgeTopic.KNOW_FIELD);
+            crossed = Id.values().length;
+        }
         progress.restoreFromSave(
                 checkpoint,
                 learnedTopics,
@@ -465,6 +486,7 @@ public class SaveManager {
         );
 
         progress.restoreCorridor(corridor);
+        for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
         if (crossroadsEliaConsulted) {
             progress.markCrossroadsEliaConsulted();
         }

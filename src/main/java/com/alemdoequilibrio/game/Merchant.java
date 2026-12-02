@@ -294,7 +294,7 @@ public class Merchant extends NPC
                     AbilityRegistry
                             .EQUIPOTENTIAL_SHIELD_ID;
 
-            case KNOW_FACTION_CONFLICT, KNOW_CHARGE_CONSERVATION ->
+            case KNOW_FACTION_CONFLICT, KNOW_CHARGE_CONSERVATION, KNOW_SUPERPOSITION ->
                     throw new IllegalArgumentException(
                             "Este conceito não possui recompensa de habilidade por quiz."
                     );

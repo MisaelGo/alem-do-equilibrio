@@ -44,6 +44,7 @@ public class ChapterProgress {
     public boolean completeFieldSector(PlanaltoFieldMechanics.Id id) {
         if (!hasLearned(KnowledgeTopic.KNOW_FIELD) || id.ordinal() != fieldSectorsCompleted) return false;
         fieldSectorsCompleted++;
+        if (crossedPlateau()) learn(KnowledgeTopic.KNOW_SUPERPOSITION);
         return true;
     }
 
@@ -458,6 +459,7 @@ public class ChapterProgress {
             );
         }
 
+        fieldSectorsCompleted = 0;
         corridor = CoulombCorridorPuzzle.initial();
         this.crossroadsEliaConsulted = false;
         this.learnedTopics.clear();

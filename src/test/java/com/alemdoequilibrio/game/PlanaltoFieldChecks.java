@@ -21,6 +21,34 @@ final class PlanaltoFieldChecks {
                 .force(ChargeType.POSITIVE).y());
     }
 
+    @Test void playableBanksFollowTheChargeSequenceAndHaveSafeCheckpoints() {
+        var collision = new CollisionManager();
+        collision.loadZone(ExplorationZone.FIELD_PLATEAU, List.of());
+        for (var sector : PlanaltoSectors.ALL) {
+            var start = sector.entry().center();
+            var goal = sector.arrival().center();
+            assertFalse(collision.collides(sector.safeCenter().x() - 20, sector.safeCenter().y() - 20, 40, 40));
+            assertFalse(sector.active().contains(sector.safeCenter().x(), sector.safeCenter().y()));
+            for (var charge : ChargeType.values()) {
+                var attempt = new PlanaltoFieldMechanics();
+                boolean crossed = false;
+                for (double x = start.x(); x < goal.x(); x += 2) {
+                    assertFalse(collision.collides(x - 20, start.y() - 20, 40, 40));
+                    if (attempt.advance(sector, charge, x, start.y(), x + 2, start.y())) {
+                        crossed = true;
+                        break;
+                    }
+                }
+                boolean expected = switch (sector.id()) {
+                    case FIELD_1 -> charge == ChargeType.POSITIVE;
+                    case FIELD_2 -> charge == ChargeType.NEGATIVE;
+                    case FIELD_3 -> true; // A trajetória observada já compensou qualquer desvio.
+                };
+                assertEquals(expected, crossed, sector.id() + " " + charge);
+            }
+        }
+    }
+
     @Test void lateSwitchBypassAndPushingAgainstWallDoNotCount() {
         var s = sector(Id.FIELD_2, new Vector(-1, 0));
         var attempt = new PlanaltoFieldMechanics();

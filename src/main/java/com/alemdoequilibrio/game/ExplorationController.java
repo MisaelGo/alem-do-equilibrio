@@ -1503,7 +1503,8 @@ public class ExplorationController {
      */
     private void moveOnPlateau(double dx, double dy, double dt) {
         if (!chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD) || chapterProgress.crossedPlateau()) {
-            fieldStatus.setText(chapterProgress.crossedPlateau() ? "Travessia concluída · procure Íon"
+            fieldStatus.setText(chapterProgress.crossedPlateau() ? (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)
+                    ? "Passagem livre · siga a leste para as Ruínas" : "Travessia concluída · procure Íon no posto")
                     : "Posto do Planalto · procure Vetor");
             moveHeroWithCollisions(dx, dy, dt);
             return;
@@ -1522,7 +1523,7 @@ public class ExplorationController {
         if (sector.arrival().contains(x, y)) effect = "Volte à entrada e use o impulso";
         fieldStatus.setText("Setor " + (index + 1) + "/3 · " + effect + " " + horizontal + vertical
                 + "   |   1 (+)  2 (−)  3 (0)   Carga: " + charge.getDescription()
-                + (inside ? "   E " + arrow(sector.force(ChargeType.POSITIVE)) + "   F " + arrow(force) : ""));
+                + (inside ? "   " + fieldDescription(sector) + "   F " + arrow(force) : ""));
         if (inside) {
             // Mobilidade constante sob atrito: a deriva é proporcional à força qE.
             double walk = Math.max(1, Math.hypot(dx, dy));
@@ -1534,10 +1535,17 @@ public class ExplorationController {
         if (fieldAttempt.advance(sector, charge, x, y, hero.getX() + TILE_SIZE / 2,
                 hero.getY() + TILE_SIZE / 2) && chapterProgress.completeFieldSector(sector.id())) {
             fieldAttempt.reset();
+            if (chapterProgress.crossedPlateau()) hud.showConceptLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
             chapterProgress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
             hud.playCompletionSound();
             onProgressChanged.run();
         }
+    }
+
+    private static String fieldDescription(PlanaltoFieldMechanics.Sector sector) {
+        var fields = sector.fields();
+        String sum = fields.size() == 2 ? arrow(fields.get(0)) + " + " + arrow(fields.get(1)) + " = " : "";
+        return "E " + sum + arrow(sector.force(ChargeType.POSITIVE));
     }
 
     private static String arrow(PlanaltoFieldMechanics.Vector v) {
@@ -2358,6 +2366,14 @@ public class ExplorationController {
 
     /** Reaparece ao lado do monólito ativado, não no início da zona. */
     private void positionHeroAtCheckpoint() {
+        if (chapterProgress.getCheckpoint() == ExplorationZone.FIELD_PLATEAU
+                && chapterProgress.getFieldSectorsCompleted() > 0) {
+            var last = PlanaltoSectors.ALL.get(chapterProgress.getFieldSectorsCompleted() - 1);
+            hero.setPosition(last.safeCenter().x() - TILE_SIZE / 2, last.safeCenter().y() - TILE_SIZE / 2);
+            heroView.setPosition(hero.getX(), hero.getY());
+            updateCamera();
+            return;
+        }
         if (chapterProgress.getCheckpoint() == ExplorationZone.INSULATOR_TRAIL
                 && chapterProgress.isMonolithActivated()) {
             hero.setPosition(
