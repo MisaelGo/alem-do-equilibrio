@@ -90,6 +90,7 @@ public class PrologueController {
     private final Rectangle flashOverlay;
 
     private final MediaPlayer rainPlayer;
+    private final Soundtrack soundtrack;
 
     private final AudioClip thunderSound;
 
@@ -211,6 +212,7 @@ public class PrologueController {
             }
         });
 
+        soundtrack = new Soundtrack(resourceManager);
         rainPlayer =
                 new MediaPlayer(
                         resourceManager.getMedia(
@@ -269,6 +271,7 @@ public class PrologueController {
         flashOverlay.setOpacity(0.0);
         rainPlayer.setVolume(0.22);
         rainPlayer.play();
+        soundtrack.play(Soundtrack.PROLOGUE, null, 0.20, true);
 
         sequence =
                 createSequence();
@@ -287,6 +290,7 @@ public class PrologueController {
     }
 
     public void stop() {
+        soundtrack.stop();
 
         if (sequence != null) {
 
