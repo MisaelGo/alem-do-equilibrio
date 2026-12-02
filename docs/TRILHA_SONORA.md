@@ -1,11 +1,15 @@
 # Trilha sonora — Capítulo 1
 
-Seleção aprovada para Além do Equilíbrio. Os arquivos devem ser importados em
-`src/main/resources/audio/`. A integração JavaFX é local: o jogo não acessa a internet.
-A importação dos binários está pendente; o código usa as faixas antigas disponíveis
-nas duas primeiras regiões e no combate, ou silêncio quando não há fallback.
+Seleção aprovada para Além do Equilíbrio. **Importação concluída:** os 13 arquivos
+MP3 estão versionados em `src/main/resources/audio/`, junto de
+`soundtrack-sources.json`, que registra as fontes, as licenças declaradas e os hashes SHA-256.
+A integração JavaFX é local: o jogo não acessa a internet para reproduzir as músicas.
+O código mantém faixas anteriores como fallback quando disponíveis.
+Não é necessário baixar novamente os arquivos para executar o projeto.
 
-## Fontes para importação
+A conferência auditiva de volumes, loops e transições deve ser feita dentro do jogo.
+
+## Faixas incluídas e fontes originais
 
 | Arquivo MP3 | Faixa | Página original |
 | --- | --- | --- |
@@ -30,9 +34,9 @@ gera um manifesto de URLs e hashes e interrompe a importação de cada faixa
 quando não consegue confirmar a licença. Verifique o autor e a variante de áudio
 na página antes de distribuir, especialmente se houver múltiplas versões.
 
-## Importação em um computador com internet
+## Reimportação opcional em um computador com internet
 
-Instale Python 3 e FFmpeg (no PATH). Na raiz do repositório:
+Somente se for necessário substituir ou regenerar as faixas, instale Python 3 e FFmpeg (no PATH). Na raiz do repositório:
 
 ```sh
 python scripts/importar_trilha.py

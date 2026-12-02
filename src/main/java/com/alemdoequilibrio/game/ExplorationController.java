@@ -1575,6 +1575,11 @@ public class ExplorationController {
             return false;
         }
 
+        if (enemy instanceof BossEnemy && !canFaceBoss(chapterProgress, hero)) {
+            return returnToRequiredZone(firstBlockedZoneBefore(
+                    ExplorationZone.FRAGMENT_CHAMBER, chapterProgress, hero));
+        }
+
         onEnemyEncounter.accept(
                 enemy
         );
@@ -1716,11 +1721,16 @@ public class ExplorationController {
             }
         }
 
-        if (zoneManager.getCurrentZone() == ExplorationZone.FACTION_CROSSROADS) {
-            String blocker = crossroadsExitBlocker(chapterProgress);
-            if (blocker != null) {
-                return blockCrossroadsExit(blocker);
-            }
+        String blocker = progressionExitBlocker(zoneManager.getCurrentZone(), chapterProgress, hero);
+        if (blocker != null) {
+            return blockProgressionExit(blocker);
+        }
+
+        // Também protege a progressão de partidas antigas, que podiam pular etapas.
+        ExplorationZone missing = firstBlockedZoneBefore(zoneManager.getCurrentZone(),
+                chapterProgress, hero);
+        if (missing != null) {
+            return returnToRequiredZone(missing);
         }
 
         ExplorationZone nextZone =
@@ -1763,12 +1773,83 @@ public class ExplorationController {
         return null;
     }
 
-    private boolean blockCrossroadsExit(String dialogueId) {
+    /** Pré-requisitos locais; as três provas precisam conceder suas habilidades. */
+    static String progressionExitBlocker(ExplorationZone zone, ChapterProgress progress, Hero hero) {
+        return switch (zone) {
+            case NEUTRAL_BORDER -> !progress.hasLearned(KnowledgeTopic.KNOW_CHARGE_SIGNS)
+                    ? "NEUTRAL_EXIT_NEED_NILO" : !progress.hasMetNeutralIon()
+                    ? "NEUTRAL_EXIT_NEED_ION" : null;
+            case INSULATOR_TRAIL -> !progress.hasLearned(KnowledgeTopic.KNOW_ELECTRIZATION)
+                    ? "INSULATOR_EXIT_NEED_ELIA" : null;
+            case FACTION_CROSSROADS -> {
+                String blocker = crossroadsExitBlocker(progress);
+                yield blocker != null ? blocker : hasQuizAndReward(progress, hero,
+                        KnowledgeTopic.KNOW_CHARGE_SIGNS, AbilityRegistry.REPULSION_PULSE_ID)
+                        ? null : "CROSSROADS_EXIT_NEED_ION";
+            }
+            case COULOMB_VALLEY -> progress.hasLearned(KnowledgeTopic.KNOW_COULOMB)
+                    ? null : "COULOMB_EXIT_NEED_CONCEPT";
+            case FIELD_PLATEAU -> !progress.hasLearned(KnowledgeTopic.KNOW_FIELD)
+                    ? "FIELD_EXIT_NEED_VETOR" : hasQuizAndReward(progress, hero,
+                            KnowledgeTopic.KNOW_FIELD, AbilityRegistry.FIELD_IMPULSE_ID)
+                    ? null : "FIELD_EXIT_NEED_ION";
+            case EQUIPOTENTIAL_RUINS -> !progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)
+                    ? "RUINS_EXIT_NEED_SERA" : hasQuizAndReward(progress, hero,
+                            KnowledgeTopic.KNOW_POTENTIAL, AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID)
+                    ? null : "RUINS_EXIT_NEED_ION";
+            case FRAGMENT_CHAMBER -> null;
+        };
+    }
+
+    private static boolean hasQuizAndReward(ChapterProgress progress, Hero hero,
+            KnowledgeTopic topic, String rewardId) {
+        return progress.hasCompletedQuiz(topic) && hero.getAbilityBook().getAbilities().stream()
+                .anyMatch(ability -> rewardId.equals(AbilityRegistry.getId(ability)));
+    }
+
+    /** Retorna a primeira região anterior cuja etapa ainda não foi cumprida. */
+    static ExplorationZone firstBlockedZoneBefore(ExplorationZone target,
+            ChapterProgress progress, Hero hero) {
+        for (ExplorationZone zone = ExplorationZone.NEUTRAL_BORDER;
+                zone != null && zone != target; zone = zone.next()) {
+            if (progressionExitBlocker(zone, progress, hero) != null) {
+                return zone;
+            }
+        }
+        return null;
+    }
+
+    static boolean canFaceBoss(ChapterProgress progress, Hero hero) {
+        return firstBlockedZoneBefore(ExplorationZone.FRAGMENT_CHAMBER, progress, hero) == null;
+    }
+
+    /** Compatibilidade com saves antigos: mantém conhecimentos, itens, vida e vitórias. */
+    static ExplorationZone accessibleCheckpoint(ChapterProgress progress, Hero hero) {
+        ExplorationZone checkpoint = progress.getCheckpoint();
+        if (progress.isBossDefeated()) return checkpoint;
+        ExplorationZone missing = firstBlockedZoneBefore(checkpoint, progress, hero);
+        return missing == null ? checkpoint : missing;
+    }
+
+    private boolean returnToRequiredZone(ExplorationZone zone) {
+        String blocker = progressionExitBlocker(zone, chapterProgress, hero);
+        chapterProgress.reachCheckpoint(zone);
+        loadZone(zone);
+        updateZoneMusic(zone);
+        onProgressChanged.run();
+        return showProgressionBlocker(blocker);
+    }
+
+    private boolean blockProgressionExit(String dialogueId) {
         // Recuar além do gatilho leste evita reabrir a fala a cada frame.
         hero.setPosition(ZoneManager.WORLD_WIDTH - 65, hero.getY());
         heroView.setPosition(hero.getX(), hero.getY());
-        resetKeys();
         updateCamera();
+        return showProgressionBlocker(dialogueId);
+    }
+
+    private boolean showProgressionBlocker(String dialogueId) {
+        resetKeys();
         hud.hideInteractionPrompt();
         dialogueController.startDialogue(dialogueId);
         if (dialogueController.isOpen()) {
@@ -2128,11 +2209,7 @@ public class ExplorationController {
 
         hero.restoreHealth();
 
-        loadZone(
-                chapterProgress
-                        .getCheckpoint()
-        );
-        positionHeroAtCheckpoint();
+        loadAccessibleCheckpoint();
 
         hud.updateHealth(
                 hero.getHealth(),
@@ -2145,16 +2222,27 @@ public class ExplorationController {
      */
     public void restoreAtCheckpoint() {
 
-        loadZone(
-                chapterProgress
-                        .getCheckpoint()
-        );
-        positionHeroAtCheckpoint();
+        // Recupera recompensas comprovadamente conquistadas por saves anteriores.
+        Merchant.restoreEarnedRewards(hero, chapterProgress);
+        loadAccessibleCheckpoint();
 
         hud.updateHealth(
                 hero.getHealth(),
                 hero.getMaxHealth()
         );
+    }
+
+    private void loadAccessibleCheckpoint() {
+        ExplorationZone requested = chapterProgress.getCheckpoint();
+        ExplorationZone accessible = accessibleCheckpoint(chapterProgress, hero);
+        if (accessible != requested) {
+            chapterProgress.reachCheckpoint(accessible);
+        }
+        loadZone(accessible);
+        // Ao retroceder para completar uma etapa antiga, reapareça na entrada.
+        if (accessible == requested) {
+            positionHeroAtCheckpoint();
+        }
     }
 
     public Hero getHero() {

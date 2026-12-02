@@ -24,6 +24,84 @@ final class NavigationScenarioChecks {
     }
 
     @Test
+    void progressionRequiresAllConceptsAndThreeQuizRewardsBeforeBoss() {
+        ChapterProgress progress = new ChapterProgress();
+        Hero hero = new Hero(0, 0, 200);
+        assertFalse(ExplorationController.canFaceBoss(progress, hero));
+        progress.learn(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        progress.markNeutralIonMet();
+        progress.learn(KnowledgeTopic.KNOW_ELECTRIZATION);
+        progress.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
+        progress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+        assertTrue(progress.markCrossroadsEliaConsulted());
+        assertEquals("CROSSROADS_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
+                ExplorationZone.FACTION_CROSSROADS, progress, hero));
+        hero.learnAbility(AbilityRegistry.get(AbilityRegistry.REPULSION_PULSE_ID));
+        assertFalse(ExplorationController.canFaceBoss(progress, hero)); // Habilidade sem prova.
+        progress.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        assertNull(ExplorationController.progressionExitBlocker(
+                ExplorationZone.FACTION_CROSSROADS, progress, hero));
+        assertEquals("COULOMB_EXIT_NEED_CONCEPT", ExplorationController.progressionExitBlocker(
+                ExplorationZone.COULOMB_VALLEY, progress, hero));
+        progress.learn(KnowledgeTopic.KNOW_COULOMB);
+        assertNull(ExplorationController.progressionExitBlocker(
+                ExplorationZone.COULOMB_VALLEY, progress, hero));
+        assertEquals("FIELD_EXIT_NEED_VETOR", ExplorationController.progressionExitBlocker(
+                ExplorationZone.FIELD_PLATEAU, progress, hero));
+        progress.learn(KnowledgeTopic.KNOW_FIELD);
+        assertEquals("FIELD_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
+                ExplorationZone.FIELD_PLATEAU, progress, hero));
+        progress.completeQuiz(KnowledgeTopic.KNOW_FIELD);
+        assertEquals("FIELD_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
+                ExplorationZone.FIELD_PLATEAU, progress, hero)); // Prova sem habilidade.
+        Merchant.restoreEarnedRewards(hero, progress);
+        assertNull(ExplorationController.progressionExitBlocker(
+                ExplorationZone.FIELD_PLATEAU, progress, hero));
+        assertEquals("RUINS_EXIT_NEED_SERA", ExplorationController.progressionExitBlocker(
+                ExplorationZone.EQUIPOTENTIAL_RUINS, progress, hero));
+        progress.learn(KnowledgeTopic.KNOW_POTENTIAL);
+        assertEquals("RUINS_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
+                ExplorationZone.EQUIPOTENTIAL_RUINS, progress, hero));
+        progress.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL);
+        assertFalse(ExplorationController.canFaceBoss(progress, hero));
+        Merchant.restoreEarnedRewards(hero, progress);
+        assertTrue(ExplorationController.canFaceBoss(progress, hero));
+        assertEquals(3, hero.getAbilityBook().getAbilities().size());
+        Merchant.restoreEarnedRewards(hero, progress);
+        assertEquals(3, hero.getAbilityBook().getAbilities().size());
+    }
+
+    @Test
+    void oldCheckpointCannotSkipRequiredStages() {
+        ChapterProgress progress = new ChapterProgress();
+        Hero hero = new Hero(0, 0, 200);
+        progress.reachCheckpoint(ExplorationZone.EQUIPOTENTIAL_RUINS);
+        assertEquals(ExplorationZone.NEUTRAL_BORDER,
+                ExplorationController.accessibleCheckpoint(progress, hero));
+        progress.learn(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        progress.markNeutralIonMet();
+        progress.learn(KnowledgeTopic.KNOW_ELECTRIZATION);
+        assertEquals(ExplorationZone.FACTION_CROSSROADS,
+                ExplorationController.accessibleCheckpoint(progress, hero));
+        // O método de verificação não apaga o save nem altera as conquistas.
+        assertEquals(ExplorationZone.EQUIPOTENTIAL_RUINS, progress.getCheckpoint());
+        progress.markBossDefeated();
+        progress.markFragmentObtained();
+        assertEquals(ExplorationZone.EQUIPOTENTIAL_RUINS,
+                ExplorationController.accessibleCheckpoint(progress, hero));
+    }
+
+    @Test
+    void everyNewExitBlockerHasDialogue() {
+        DialogueRepository repository = new DialogueRepository();
+        for (String id : new String[]{"CROSSROADS_EXIT_NEED_ION", "COULOMB_EXIT_NEED_CONCEPT",
+                "FIELD_EXIT_NEED_VETOR", "FIELD_EXIT_NEED_ION", "RUINS_EXIT_NEED_SERA",
+                "RUINS_EXIT_NEED_ION"}) {
+            assertFalse(repository.getDialogue(id).isEmpty(), id);
+        }
+    }
+
+    @Test
     void coulombValleyHasOpenEntrancesAndSolidCliffs() {
         int columns = (int) (ZoneManager.WORLD_WIDTH / CoulombValleyLayout.TILE_SIZE);
         int rows = (int) (ZoneManager.WORLD_HEIGHT / CoulombValleyLayout.TILE_SIZE);

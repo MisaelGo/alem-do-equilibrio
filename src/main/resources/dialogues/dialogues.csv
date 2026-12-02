@@ -329,3 +329,10 @@ PROTON_BARRACKS;Herói;O quartel dos Prótons. Eles estão se preparando para lu
 ELECTRON_BARRACKS;Herói;O quartel dos Elétrons. Eles estão se preparando para lutar.
 PROTON_SOLDIER;Soldado Próton;A culpa é dos Elétrons! Matem os Elétrons!
 ELECTRON_SOLDIER;Soldado Elétron;A culpa é dos Prótons! Matem os Prótons!
+
+CROSSROADS_EXIT_NEED_ION;Herói;Antes de seguir ao Vale de Coulomb, preciso passar no teste do Íon e aprender o Pulso de Repulsão.
+COULOMB_EXIT_NEED_CONCEPT;Herói;Preciso compreender a Lei de Coulomb antes de seguir. Posso conversar com Vetor ou estudar o monólito do vale.
+FIELD_EXIT_NEED_VETOR;Herói;Antes de seguir às ruínas, preciso conversar com Vetor e compreender o campo elétrico.
+FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e aprender o Impulso de Campo.
+RUINS_EXIT_NEED_SERA;Herói;Antes de enfrentar o Guardião, preciso conversar com Sera e compreender o potencial elétrico.
+RUINS_EXIT_NEED_ION;Herói;Preciso passar no último teste do Íon e aprender o Escudo Equipotencial antes de enfrentar o Guardião.

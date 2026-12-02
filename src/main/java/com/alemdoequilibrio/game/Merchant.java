@@ -187,42 +187,44 @@ public class Merchant extends NPC
             return false;
         }
 
-        if (progress.hasCompletedQuiz(
-                quizTopic
-        )) {
-
+        if (progress.hasCompletedQuiz(quizTopic)) {
+            grantRewardIfMissing(hero, rewardAbilityId);
             return true;
         }
 
-        Ability reward =
-                AbilityRegistry.get(
-                        rewardAbilityId
-                );
-
-        boolean equipNow =
-                hero.getAbilityBook()
-                        .getEquippedAbility()
-                == null;
-
-        if (equipNow) {
-
-            hero.learnAbility(
-                    reward,
-                    true
-            );
-
-        } else {
-
-            hero.learnAbility(
-                    reward
-            );
+        if (!canStartQuiz(progress)) {
+            return false;
         }
+
+        grantRewardIfMissing(hero, rewardAbilityId);
 
         progress.completeQuiz(
                 quizTopic
         );
 
         return true;
+    }
+
+    /** Concede a recompensa sem duplicá-la, inclusive em saves antigos. */
+    private static void grantRewardIfMissing(Hero hero, String rewardId) {
+        boolean learned = hero.getAbilityBook().getAbilities().stream()
+                .anyMatch(ability -> rewardId.equals(AbilityRegistry.getId(ability)));
+        if (!learned) {
+            hero.learnAbility(AbilityRegistry.get(rewardId),
+                    hero.getAbilityBook().getEquippedAbility() == null);
+        }
+    }
+
+    static void restoreEarnedRewards(Hero hero, ChapterProgress progress) {
+        if (progress.hasCompletedQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS)) {
+            grantRewardIfMissing(hero, AbilityRegistry.REPULSION_PULSE_ID);
+        }
+        if (progress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)) {
+            grantRewardIfMissing(hero, AbilityRegistry.FIELD_IMPULSE_ID);
+        }
+        if (progress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL)) {
+            grantRewardIfMissing(hero, AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID);
+        }
     }
 
     public boolean isQuizCompleted(
