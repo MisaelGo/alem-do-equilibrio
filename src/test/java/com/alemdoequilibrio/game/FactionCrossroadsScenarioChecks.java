@@ -120,6 +120,63 @@ public final class FactionCrossroadsScenarioChecks {
     }
 
     @Test
+    void exitRequiresMaraThenMachineThenFinalEliaDialogue() {
+        ChapterProgress progress = new ChapterProgress();
+        DialogueRepository dialogues = new DialogueRepository();
+
+        assertEquals("CROSSROADS_EXIT_NEED_MARA",
+                ExplorationController.crossroadsExitBlocker(progress));
+        assertFalse(progress.markCrossroadsEliaConsulted());
+        progress.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
+        assertEquals("CROSSROADS_EXIT_NEED_MACHINE",
+                ExplorationController.crossroadsExitBlocker(progress));
+        assertFalse(progress.markCrossroadsEliaConsulted());
+
+        progress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+        assertEquals("CROSSROADS_EXIT_NEED_ELIA",
+                ExplorationController.crossroadsExitBlocker(progress));
+        assertTrue(progress.markCrossroadsEliaConsulted());
+        assertFalse(progress.markCrossroadsEliaConsulted());
+        assertNull(ExplorationController.crossroadsExitBlocker(progress));
+
+        for (String id : List.of("CROSSROADS_EXIT_NEED_MARA",
+                "CROSSROADS_EXIT_NEED_MACHINE", "CROSSROADS_EXIT_NEED_ELIA")) {
+            assertFalse(dialogues.getDialogue(id).isEmpty());
+        }
+    }
+
+    @Test
+    void exitUnlockSurvivesSaveAndLoadAndOldSavesRemainCompatible() throws Exception {
+        Path file = Files.createTempFile("crossroads-exit-", ".txt");
+        try {
+            ChapterProgress progress = new ChapterProgress();
+            progress.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
+            progress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+            assertTrue(progress.markCrossroadsEliaConsulted());
+            SaveManager manager = new SaveManager(file);
+            Hero hero = new Hero(0, 0, 200);
+            manager.save(progress, hero);
+
+            ChapterProgress restored = new ChapterProgress();
+            manager.load(restored, hero);
+            assertTrue(restored.hasConsultedCrossroadsElia());
+            assertNull(ExplorationController.crossroadsExitBlocker(restored));
+
+            // Saves anteriores não continham a confirmação final de Élia.
+            List<String> legacy = Files.readAllLines(file).stream()
+                    .filter(line -> !line.startsWith("crossroadsEliaConsulted="))
+                    .toList();
+            Files.write(file, legacy);
+            manager.load(restored, hero);
+            assertFalse(restored.hasConsultedCrossroadsElia());
+            assertEquals("CROSSROADS_EXIT_NEED_ELIA",
+                    ExplorationController.crossroadsExitBlocker(restored));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
     void completedMaraDialogueRemainsCompletedAfterSaveAndLoad() throws Exception {
         Path file = Files.createTempFile("crossroads-learning-", ".txt");
         try {
