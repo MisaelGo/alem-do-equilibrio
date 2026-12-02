@@ -17,6 +17,15 @@ public final class ChargeBalancePuzzle {
         electrons[2] = 3;
     }
 
+    /** Reconstitui o estado final a partir da conclusão persistida no save. */
+    void prepareForInspection(boolean alreadyCompleted) {
+        if (alreadyCompleted) {
+            java.util.Arrays.fill(electrons, PROTONS);
+        } else {
+            reset();
+        }
+    }
+
     public int charge(int device) {
         return PROTONS - electrons[device];
     }
