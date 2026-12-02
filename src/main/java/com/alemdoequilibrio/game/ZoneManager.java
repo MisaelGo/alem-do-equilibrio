@@ -851,6 +851,9 @@ public class ZoneManager {
         bench.setPreserveRatio(false);
         bench.relocate(CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y);
         floor.getChildren().add(bench);
+        interactables.add(new SceneryInteractable("a bancada de pesquisa", "COULOMB_RESEARCH_BENCH",
+                CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y,
+                CoulombValleyLayout.BENCH_WIDTH, CoulombValleyLayout.BENCH_HEIGHT));
         worldLayer.getChildren().add(floor);
 
         coulombArc = new Group();
@@ -1405,7 +1408,7 @@ public class ZoneManager {
             visualNode = body;
         }
 
-        if (shouldShowNpcName(
+        if (!"VECTOR_COULOMB".equals(npc.getDialogueId()) && shouldShowNpcName(
                 npc.getName()
         )) {
 

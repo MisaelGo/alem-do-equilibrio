@@ -227,15 +227,21 @@ ION_FAILURE_I;Íon;Conhecer uma regra é diferente de entendê-la.
 ION_FAILURE_I;Íon;Volte quando estiver mais preparado. Eu estarei por aqui.
 ION_FAILURE_I;Herói;Certo. Vou tentar de novo.
 
-VECTOR_COULOMB;Vetor;Espere! Viu o clarão na passagem leste? Desde o tremor, os obeliscos escorregam pelos trilhos e a barreira dispara.
-VECTOR_COULOMB;Herói;Na Encruzilhada aprendi a contar as cargas. Alguma escapou?
-VECTOR_COULOMB;Vetor;Contei duas vezes. As cargas continuam iguais. Foi a distância entre cada obelisco e seu par fixo que mudou.
-VECTOR_COULOMB;Herói;Então posso enfraquecer a força sem tirar carga nenhuma. Onde ficam os freios?
-VECTOR_COULOMB;Vetor;Nos dois trilhos a nordeste daqui. Chegue à borda de cada plataforma. E afasta o obelisco um encaixe. Shift+E traz de volta.
-VECTOR_COULOMB;Vetor;Experimente dobrar a distância e observe a força. O obelisco negativo tem o dobro da carga em módulo. Veja se o mesmo ajuste basta para ele.
-VECTOR_COULOMB;Vetor;Quando os dois trechos pararem de faiscar, os freios vão segurar os obeliscos e a passagem leste ficará segura.
-VECTOR_CORRIDOR_HINT;Vetor;A força cai com o quadrado da distância. Se um trecho ainda faisca, afaste mais o obelisco daquele trilho.
-VECTOR_CORRIDOR_COMPLETE;Vetor;Ouça... os freios seguraram. Já pode atravessar para o Planalto do Campo.
+VECTOR_COULOMB;Herói;Com licença. Vim da Encruzilhada. É você quem trabalha aqui?
+VECTOR_COULOMB;Vetor;Sou eu. Me chamo Vetor. Cuido dos instrumentos deste posto.
+VECTOR_COULOMB;Herói;Élia falou de um vale com instrumentos de medição. Foi aqui que eu vim parar?
+VECTOR_COULOMB;Vetor;Foi, sim. Este é o Vale de Coulomb. Usamos aqueles trilhos para medir com que força duas peças carregadas se puxam ou se empurram.
+VECTOR_COULOMB;Herói;E aquele clarão no fim da estrada? Dá para passar por ali?
+VECTOR_COULOMB;Vetor;Ainda não. É uma descarga elétrica entre as pontas da barreira. Depois do tremor, as torres saíram do lugar e o circuito de segurança fechou a passagem.
+VECTOR_COULOMB;Herói;O que eu preciso ajustar?
+VECTOR_COULOMB;Vetor;Veja o quadradinho com um + no trilho de cima. Ele fica preso. A torre laranja também tem um +. Como as cargas têm o mesmo sinal, uma empurra a outra.
+VECTOR_COULOMB;Herói;E lá embaixo? A torre azul tem um menos e o quadradinho tem um mais. Então um puxa o outro?
+VECTOR_COULOMB;Vetor;Isso. Nos dois casos, a força fica menor quando você afasta a torre do quadradinho. Experimente passar da primeira marca para a segunda. O dobro da distância deixa só um quarto da força.
+VECTOR_COULOMB;Herói;Como vou saber se já afastei o bastante?
+VECTOR_COULOMB;Vetor;Olhe a luz de cada trilho. Ela fica verde quando a força cai até o limite seguro. Com as duas verdes, os freios seguram as torres e o circuito desliga a barreira.
+VECTOR_CORRIDOR_HINT;Vetor;Qual luz ainda está laranja? Afaste a torre daquele trilho mais um encaixe.
+VECTOR_CORRIDOR_HINT;Vetor;Olhe as cargas das torres: +1 na laranja e −2 na azul, na mesma unidade. O menos indica atração pelo quadradinho positivo. O 2 explica por que a azul sente o dobro da força à mesma distância.
+VECTOR_CORRIDOR_COMPLETE;Vetor;Ouviu o clique? Os freios prenderam as torres e o circuito desligou a barreira. O caminho para o Planalto está livre.
 
 VECTOR_FIELD;Vetor;Viajante, olhe para o chão! Olhe para o ar!
 VECTOR_FIELD;Herói;Eu estou vendo essas correntes brilhantes. É como se houvesse uma 'correnteza' invisível puxando a energia.
@@ -292,28 +298,30 @@ POST_BOSS_ENDING;Herói;Salvei apenas a Fronteira. A luz que me trouxe aqui eman
 POST_BOSS_ENDING;Mara;Isso significa que há outros espalhados pelo mundo?
 POST_BOSS_ENDING;Herói;Provavelmente. E eu vou guardá-lo comigo até encontrar o próximo. Há muito mais a ser descoberto... e consertado, se eu quiser voltar para casa.
 
-COULOMB_MONOLITH_INTERACTION;Herói;Um monólito ancestral ressoando com energia eletrostática!
-COULOMB_MONOLITH_INTERACTION;Herói;As inscrições na pedra revelam a fórmula da Lei de Coulomb: F = k · (|q₁·q₂| / d²).
-COULOMB_MONOLITH_INTERACTION;Herói;A força é diretamente proporcional ao produto das cargas e inversamente proporcional ao quadrado da distância.
-COULOMB_MONOLITH_INTERACTION;Herói;Ao sintonizar o monólito, minhas forças são restauradas e este local é salvo como meu novo checkpoint!
-COULOMB_MONOLITH_REPEAT;Herói;O Monólito de Coulomb pulsa suavemente, mantendo o checkpoint do vale seguro.
+COULOMB_MONOLITH_INTERACTION;Herói;Tem um desenho dos trilhos na pedra. Cada torre e seu quadradinho formam um par. O desenho trata as cargas como pontos e despreza a influência do outro trilho.
+COULOMB_MONOLITH_INTERACTION;Herói;Aqui está a conta do sensor: F = k · |q₁q₂| / r². O r é a distância entre as cargas do par. Se eu dobrar essa distância, a força cai para um quarto.
+COULOMB_MONOLITH_INTERACTION;Herói;Reconheço esse símbolo. Posso registrar aqui o caminho que percorri.
+COULOMB_MONOLITH_REPEAT;Herói;Reconheço a inscrição. Vou registrar meu progresso aqui.
 
-COULOMB_TORSION_BALANCE;Herói;Uma autêntica Balança de Torção de Coulomb!
-COULOMB_TORSION_BALANCE;Herói;O instrumento usa duas esferas metálicas suspensas por uma fibra de torção para medir forças elétricas minúsculas.
-COULOMB_TORSION_BALANCE;Herói;Foi com este dispositivo histórico que Charles-Augustin de Coulomb comprovou que a força elétrica decai com o quadrado da distância.
+COULOMB_RESEARCH_BENCH;Herói;Tem um caderno aberto na mesa. Alguém desenhou a torre laranja em duas posições no trilho.
+COULOMB_RESEARCH_BENCH;Herói;A um metro do quadradinho, anotaram 9 mN. A dois metros, 2,25 mN. A legenda diz que mN significa milinewton, uma unidade usada para medir forças pequenas.
+COULOMB_RESEARCH_BENCH;Herói;Agora entendi o desenho. A torre tem a mesma carga nas duas medidas. Só mudaram a distância e o empurrão ficou quatro vezes mais fraco.
 
-COULOMB_MARKER_D;Herói;Estação de Medição d: Distância inicial de referência.
-COULOMB_MARKER_D;Herói;A força de interação entre as cargas aqui é máxima (F = F₀). A proximidade eleva a repulsão ou atração ao ápice!
+COULOMB_TORSION_BALANCE;Herói;Uma das esferas está presa. A outra fica na ponta de uma haste pendurada por um fio fino.
+COULOMB_TORSION_BALANCE;Herói;Quando as esferas se repelem, a haste gira e torce o fio. Pelo ângulo de equilíbrio, dá para medir até uma força elétrica bem pequena. É uma balança de torção!
 
-COULOMB_MARKER_2D;Herói;Estação de Medição 2d: O dobro da distância de referência.
-COULOMB_MARKER_2D;Herói;O mostrador registra F = F₀ / 4 (25%). Como a força cai com o quadrado da distância (2²), ela despenca para um quarto!
+COULOMB_MARKER_D;Herói;A placa chama de d a distância de um metro entre os centros das cargas. É o encaixe mais próximo do quadradinho.
+COULOMB_MARKER_D;Herói;Aqui a torre laranja sentiria 9 mN de repulsão. A azul sentiria 18 mN de atração no primeiro encaixe do trilho dela.
 
-COULOMB_MARKER_3D;Herói;Estação de Medição 3d: O triplo da distância de referência.
-COULOMB_MARKER_3D;Herói;O mostrador registra F = F₀ / 9 (~11%). Na distância tripla (3²), a força é reduzida em nove vezes.
+COULOMB_MARKER_2D;Herói;Dois metros. Se eu trouxer a torre laranja até aqui, a distância dobra. A repulsão cai de 9 para 2,25 mN.
+COULOMB_MARKER_2D;Herói;Entendi. A dois metros do quadradinho, o campo elétrico dele tem um quarto da intensidade que tinha a um metro.
+COULOMB_MARKER_2D;Herói;Na mesma distância, o quadradinho do outro trilho produz um campo de mesma intensidade. Mas a torre azul tem o dobro da carga em módulo. Ela sente 4,5 mN de atração.
 
-COULOMB_PYLON_POS;Herói;Um obelisco concentrador de carga positiva (+). O ar em volta chia com ozônio e repele cargas do mesmo sinal.
+COULOMB_MARKER_3D;Herói;Três metros. Aqui a torre sente um nono da força que sentiria no primeiro encaixe. Para a laranja dá 1 mN. Para a azul, no trilho dela, dá 2 mN.
 
-COULOMB_PYLON_NEG;Herói;Um obelisco concentrador de carga negativa (−). As linhas de força convergem em direção à sua base.
+COULOMB_PYLON_POS;Herói;A torre laranja leva +1 µC. O quadrado fixo também. A força elétrica empurra a torre para longe dele.
+
+COULOMB_PYLON_NEG;Herói;A torre azul leva −2 µC. O quadrado fixo tem +1 µC e atrai a torre.
 
 PROTON_HOUSE;Herói;Uma casa dos Prótons. Parece estar fechada.
 ELECTRON_HOUSE;Herói;Uma casa dos Elétrons. Parece estar fechada.
@@ -323,8 +331,8 @@ PROTON_SOLDIER;Soldado Próton;A culpa é dos Elétrons! Matem os Elétrons!
 ELECTRON_SOLDIER;Soldado Elétron;A culpa é dos Prótons! Matem os Prótons!
 
 CROSSROADS_EXIT_NEED_ION;Herói;Antes de seguir ao Vale de Coulomb, preciso passar no teste do Íon e aprender o Pulso de Repulsão.
-COULOMB_EXIT_NEED_CONCEPT;Herói;O arco elétrico cobre a saída. Vetor está no acampamento a oeste. Ele deve saber o que aconteceu.
-COULOMB_EXIT_NEED_CORRIDOR;Herói;Ainda há faíscas na passagem. Preciso regular os dois pares nos trilhos até os freios travarem.
+COULOMB_EXIT_NEED_CONCEPT;Herói;Tem uma descarga atravessando a passagem. Vi um acampamento a oeste. Talvez alguém lá saiba como desligar isso.
+COULOMB_EXIT_NEED_CORRIDOR;Herói;O arco continua ligado. Preciso conferir os sensores dos dois trilhos.
 FIELD_EXIT_NEED_VETOR;Herói;Antes de seguir às ruínas, preciso conversar com Vetor e compreender o campo elétrico.
 FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e aprender o Impulso de Campo.
 RUINS_EXIT_NEED_SERA;Herói;Antes de enfrentar o Guardião, preciso conversar com Sera e compreender o potencial elétrico.

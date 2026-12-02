@@ -674,7 +674,7 @@ public class ExplorationController {
         if (rail == null) return false;
         var before = chapterProgress.getCorridor();
         if (!before.briefed()) {
-            hud.showCeramicAction("O trilho está travado. Procure Vetor no acampamento a oeste.");
+            hud.showCeramicAction("O trilho está travado. Há alguém no acampamento a oeste.");
             return true;
         }
         if (before.stabilized()) {
@@ -684,7 +684,7 @@ public class ExplorationController {
         chapterProgress.moveCoulombPylon(rail, approach ? -1 : 1);
         var after = chapterProgress.getCorridor();
         if (before.equals(after)) {
-            hud.showCeramicAction("Fim do trilho. E afasta; Shift+E aproxima.");
+            hud.showCeramicAction("Último encaixe nessa direção. E afasta · Shift+E aproxima.");
             return true;
         }
         zoneManager.refreshCoulombCorridor();
@@ -694,9 +694,13 @@ public class ExplorationController {
             case 3 -> "⅑";
             default -> "100%";
         };
-        String status = after.isSafe(rail) ? "Trecho seguro." : "O trecho ainda faisca.";
-        if (after.stabilized()) status = "Corredor estável! Siga a leste para o Planalto.";
-        hud.showCeramicAction(distance + "d · " + force + " da força inicial. " + status);
+        String status = after.isSafe(rail) ? "Sensor dentro do limite." : "Acima de 2,25 mN.";
+        if (after.stabilized()) {
+            status = "Freios travados. Barreira desligada.";
+        } else if (after.positiveDistance() == 2 && after.negativeDistance() == 2) {
+            status = "A azul tem o dobro da carga em módulo e sente o dobro da força.";
+        }
+        hud.showCeramicAction(distance + " m · " + force + " da força inicial deste par. " + status);
         onProgressChanged.run();
         return true;
     }
@@ -2053,10 +2057,14 @@ public class ExplorationController {
                 findNearestInteractable();
 
         if (nearest != null) {
+            if ("VECTOR_COULOMB".equals(nearest.getDialogueId()) && !chapterProgress.getCorridor().briefed()) {
+                hud.showInteractionPrompt("o pesquisador");
+                return;
+            }
             if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
                     && coulombRail(nearest) != null && chapterProgress.getCorridor().briefed()
                     && !chapterProgress.getCorridor().stabilized()) {
-                hud.showInteractionPrompt("Afastar", nearest.getInteractionName() + " · Shift+E aproxima");
+                hud.showInteractionPrompt("Afastar", "a torre · Shift+E aproxima");
                 return;
             }
 
@@ -2300,6 +2308,22 @@ public class ExplorationController {
                 hero.getHealth(),
                 hero.getMaxHealth()
         );
+    }
+
+    /** Reproduz a chegada pela Encruzilhada, antes da primeira conversa com Vetor. */
+    public void prepareCoulombPreview() {
+        chapterProgress.markNeutralBorderIntroSeen();
+        chapterProgress.markNeutralIonMet();
+        chapterProgress.markInsulatorTrailIntroSeen();
+        chapterProgress.learn(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        chapterProgress.learn(KnowledgeTopic.KNOW_ELECTRIZATION);
+        chapterProgress.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
+        chapterProgress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+        chapterProgress.markCrossroadsEliaConsulted();
+        chapterProgress.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        Merchant.restoreEarnedRewards(hero, chapterProgress);
+        chapterProgress.reachCheckpoint(ExplorationZone.FACTION_CROSSROADS);
+        loadZone(ExplorationZone.COULOMB_VALLEY);
     }
 
     private void loadAccessibleCheckpoint() {

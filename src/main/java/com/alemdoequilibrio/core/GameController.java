@@ -63,6 +63,7 @@ public class GameController {
             currentBattleView;
 
     private boolean battleResultTransitionScheduled;
+    private boolean coulombPreview;
     private final Soundtrack endingSoundtrack;
 
     public GameController(
@@ -140,14 +141,16 @@ public class GameController {
                 );
     }
 
-    /** Abre sempre o menu antes de iniciar a partida. */
+    /** Nesta branch, cada execução abre uma sessão de teste do Vale. */
     public void startGame() {
         sceneRouter.setTitle("Além do Equilíbrio");
         try {
             sceneRouter.setIcon(resourceManager.getImage("/images/game_icon.png"));
         } catch (Exception ignored) {
         }
-        sceneRouter.show(mainMenuController.getScene());
+        coulombPreview = true;
+        explorationController.prepareCoulombPreview();
+        changeState(GameState.EXPLORATION);
     }
 
     /** Continua o progresso salvo ou inicia o prólogo na primeira partida. */
@@ -561,6 +564,7 @@ public class GameController {
      * estado incompativel com o formato.
      */
     private void saveProgress() {
+        if (coulombPreview) return;
 
         try {
 
