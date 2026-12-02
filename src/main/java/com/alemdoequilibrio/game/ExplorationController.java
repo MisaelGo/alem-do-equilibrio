@@ -680,8 +680,7 @@ public class ExplorationController {
                 onProgressChanged.run();
             }
         }, onQuizFinished);
-        soundtrack.play(Soundtrack.MACHINE, Soundtrack.fallbackForZone(
-                ExplorationZone.FACTION_CROSSROADS), 0.23, true);
+        soundtrack.play(Soundtrack.MACHINE, Soundtrack.CROSSROADS, 0.23, true);
         onQuizStarted.run();
         return true;
     }
