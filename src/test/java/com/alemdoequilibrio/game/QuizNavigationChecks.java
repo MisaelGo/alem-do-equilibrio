@@ -19,6 +19,14 @@ public final class QuizNavigationChecks {
     }
 
     @Test
+    void boxGrowsForLongQuestionsAndFeedbackWithoutChangingResultMinimum() {
+        assertEquals(285.0, QuizController.heightForContent(240, false));
+        assertEquals(362.0, QuizController.heightForContent(361.2, false));
+        assertEquals(195.0, QuizController.heightForContent(170, true));
+        assertEquals(210.0, QuizController.heightForContent(210, true));
+    }
+
+    @Test
     void onlyConfirmationKeysConfirmAnswer() {
         assertTrue(QuizController.isConfirmKey(KeyCode.E));
         assertTrue(QuizController.isConfirmKey(KeyCode.ENTER));
