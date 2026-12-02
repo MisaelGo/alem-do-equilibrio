@@ -721,7 +721,8 @@ public class ExplorationController {
             return true;
         }
         hud.hideInteractionPrompt();
-        chargeBalanceController.open(() -> {
+        chargeBalanceController.open(
+                chapterProgress.hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION), () -> {
             if (recordNewKnowledge(chapterProgress, KnowledgeTopic.KNOW_CHARGE_CONSERVATION)) {
                 hud.showConceptLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
                 onProgressChanged.run();
@@ -1303,6 +1304,13 @@ public class ExplorationController {
                     .run();
         }
 
+        // Só o diálogo final completo (não a orientação provisória) libera o Vale.
+        if (zoneManager.getCurrentZone() == ExplorationZone.FACTION_CROSSROADS
+                && "ELIA_CROSSROADS".equals(npc.getDialogueId())
+                && chapterProgress.markCrossroadsEliaConsulted()) {
+            onProgressChanged.run();
+        }
+
         KnowledgeTopic topic = npc.getKnowledgeTopic();
 
         // Só o primeiro diálogo concluído registra e notifica o conceito.
@@ -1755,6 +1763,13 @@ public class ExplorationController {
             }
         }
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FACTION_CROSSROADS) {
+            String blocker = crossroadsExitBlocker(chapterProgress);
+            if (blocker != null) {
+                return blockCrossroadsExit(blocker);
+            }
+        }
+
         ExplorationZone nextZone =
                 zoneManager
                         .getNextZone();
@@ -1778,6 +1793,34 @@ public class ExplorationController {
             startInsulatorTrailIntro();
         }
 
+        return true;
+    }
+
+    /** As três condições são obrigatórias, na ordem da história. */
+    static String crossroadsExitBlocker(ChapterProgress progress) {
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
+            return "CROSSROADS_EXIT_NEED_MARA";
+        }
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION)) {
+            return "CROSSROADS_EXIT_NEED_MACHINE";
+        }
+        if (!progress.hasConsultedCrossroadsElia()) {
+            return "CROSSROADS_EXIT_NEED_ELIA";
+        }
+        return null;
+    }
+
+    private boolean blockCrossroadsExit(String dialogueId) {
+        // Recuar além do gatilho leste evita reabrir a fala a cada frame.
+        hero.setPosition(ZoneManager.WORLD_WIDTH - 65, hero.getY());
+        heroView.setPosition(hero.getX(), hero.getY());
+        resetKeys();
+        updateCamera();
+        hud.hideInteractionPrompt();
+        dialogueController.startDialogue(dialogueId);
+        if (dialogueController.isOpen()) {
+            onDialogueStarted.run();
+        }
         return true;
     }
 
@@ -1888,7 +1931,9 @@ public class ExplorationController {
             case "PROTON_BARRACKS", "ELECTRON_BARRACKS" ->
                     hud.showInteractionPrompt("Examinar", "quartel");
             case ChargeBalancePuzzle.INTERACTION_ID ->
-                    hud.showInteractionPrompt("Usar", "máquina");
+                    hud.showInteractionPrompt(
+                            chapterProgress.hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION)
+                                    ? "Inspecionar" : "Usar", "máquina");
             case "PROTON_SOLDIER", "ELECTRON_SOLDIER" ->
                     hud.showInteractionPrompt("Falar com", "soldado");
             default -> { return false; }
