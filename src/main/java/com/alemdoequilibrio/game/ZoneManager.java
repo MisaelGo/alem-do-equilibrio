@@ -766,52 +766,9 @@ public class ZoneManager {
         double w = CoulombValleyLayout.TORSION_BALANCE_WIDTH;
         double h = CoulombValleyLayout.TORSION_BALANCE_HEIGHT;
 
-        Group balanceVisual = new Group();
-
-        // Pedestal de pedra
-        Rectangle base = new Rectangle(w, 25);
-        base.setFill(Color.web("#5C4033"));
-        base.setStroke(Color.web("#2A1A0E"));
-        base.setStrokeWidth(2);
-        base.relocate(0, h - 25);
-
-        // Cúpula cilíndrica de vidro
-        Rectangle glass = new Rectangle(w - 20, h - 30);
-        glass.setFill(Color.web("#7FE8F0", 0.25));
-        glass.setStroke(Color.web("#D9A441"));
-        glass.setStrokeWidth(2);
-        glass.setArcWidth(10);
-        glass.setArcHeight(10);
-        glass.relocate(10, 5);
-
-        // Fio de torção e haste
-        Line wire = new Line(w / 2.0, 5, w / 2.0, h - 35);
-        wire.setStroke(Color.SILVER);
-        wire.setStrokeWidth(1.5);
-
-        Line rod = new Line(15, h - 35, w - 15, h - 35);
-        rod.setStroke(Color.web("#D9A441"));
-        rod.setStrokeWidth(2);
-
-        // Esferas carregadas suspensas
-        Circle spherePos = new Circle(15, h - 35, 6);
-        spherePos.setFill(Color.web("#FF6B6B"));
-        spherePos.setStroke(Color.web("#B22222"));
-
-        Circle sphereNeg = new Circle(w - 15, h - 35, 6);
-        sphereNeg.setFill(Color.web("#4D96FF"));
-        sphereNeg.setStroke(Color.web("#1E3F66"));
-
-        Label label = new Label("Balança de Torção");
-        label.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #E8D9B0; -fx-background-color: rgba(0,0,0,0.6); -fx-padding: 2px;");
-        label.relocate(0, h + 2);
-
-        balanceVisual.getChildren().addAll(base, glass, wire, rod, spherePos, sphereNeg, label);
-        useCoulombSprite(balanceVisual, "coulomb_torsion_balance.png", w, h);
-        balanceVisual.setLayoutX(x);
-        balanceVisual.setLayoutY(y);
-
-        worldLayer.getChildren().add(balanceVisual);
+        ImageView balance = coulombSprite("coulomb_torsion_balance.png", w);
+        balance.relocate(x, y + h - balance.getBoundsInLocal().getHeight());
+        worldLayer.getChildren().add(balance);
 
         interactables.add(
                 new SceneryInteractable(
@@ -820,6 +777,14 @@ public class ZoneManager {
                         x, y + h - 25, w, 25
                 )
         );
+    }
+
+    private ImageView coulombSprite(String filename, double width) {
+        ImageView sprite = new ImageView(resourceManager.getImage("/images/" + filename));
+        sprite.setFitWidth(width);
+        sprite.setPreserveRatio(true);
+        sprite.setSmooth(false);
+        return sprite;
     }
 
     /** Arte final de peça única, ancorada na mesma base da composição provisória. */
@@ -852,61 +817,24 @@ public class ZoneManager {
                     ? CoulombValleyLayout.PYLON_POS_Y + CoulombValleyLayout.PYLON_POS_HEIGHT - 8
                     : CoulombValleyLayout.PYLON_NEG_Y + CoulombValleyLayout.PYLON_NEG_HEIGHT - 8;
             String copper = positive ? "#e59658" : "#72cccc";
-            double initial = positive ? CoulombValleyLayout.PYLON_POS_X : CoulombValleyLayout.PYLON_NEG_X;
-            int direction = positive ? -1 : 1;
-            double fixed = initial + 40 - direction * CoulombValleyLayout.NOTCH;
             int terminal = positive ? gateY - 8 : gateEnd + 8;
             floor.getChildren().addAll(
                     metal(right, railY - 3, gateX + 9 - right, 6, "#273136"),
                     metal(right, railY - 1, gateX + 9 - right, 2, copper),
                     metal(gateX + 5, Math.min(terminal, railY), 6,
                             Math.abs(terminal - railY), copper));
-            for (int x = left; x <= right; x += 20) {
-                floor.getChildren().add(metal(x, railY - 10, 8, 22, "#493e39"));
-            }
-            for (int offset : new int[]{-7, 6}) {
-                floor.getChildren().addAll(metal(left, railY + offset, right - left, 5, "#29353b"),
-                        metal(left, railY + offset, right - left, 2, "#a6a79a"));
-            }
-            for (int x : new int[]{left, right}) {
-                floor.getChildren().addAll(metal(x - 5, railY - 14, 10, 29, "#39434a"),
-                        metal(x - 3, railY - 10, 6, 6, copper));
-            }
-            floor.getChildren().addAll(metal(fixed-12, railY-26, 24, 24, "#e6a16d"),
-                    metal(fixed-7, railY-16, 14, 4, "#35414b"),
-                    metal(fixed-2, railY-21, 4, 14, "#35414b"));
-            for (int i = 1; i <= 3; i++) {
-                double slot = fixed + direction * i * CoulombValleyLayout.NOTCH;
-                floor.getChildren().add(metal(slot-3, railY+11, 6, 8, copper));
-                if (!positive) {
-                    Label distance = new Label(i == 1 ? "d" : i + "d");
-                    distance.setStyle("-fx-font-weight: bold; -fx-text-fill: #fff0ca; -fx-background-color: #35414b;");
-                    distance.relocate(slot-7, railY+22);
-                    floor.getChildren().add(distance);
-                }
-            }
+            ImageView rail = coulombSprite(positive ? "coulomb_rail_positive.png"
+                    : "coulomb_rail_negative.png", right - left);
+            rail.relocate(left, railY - CoulombValleyLayout.RAIL_CENTER_Y);
+            floor.getChildren().add(rail);
             floor.getChildren().addAll(metal(gateX - 16, terminal - 9, 48, 18, "#29343e"),
                     metal(gateX - 9, terminal - 5, 34, 10, "#848e8d"),
                     metal(gateX + 2, terminal - 5, 12, 10, copper));
         }
-        for (double stationX : new double[]{CoulombValleyLayout.MARKER_D_X,
-                CoulombValleyLayout.MARKER_2D_X, CoulombValleyLayout.MARKER_3D_X}) {
-            double center = stationX + CoulombValleyLayout.MARKER_WIDTH / 2;
-            double rail = CoulombValleyLayout.PYLON_POS_Y + CoulombValleyLayout.PYLON_POS_HEIGHT - 8;
-            for (double y = CoulombValleyLayout.MARKER_D_Y + CoulombValleyLayout.MARKER_HEIGHT;
-                    y < rail - 12; y += 16) {
-                floor.getChildren().add(metal(center - 1, y, 3, 7, "#b8a580"));
-            }
-        }
-        // Bancada com osciloscópio e bobina no recuo do posto de medição.
-        double x = CoulombValleyLayout.BENCH_X, y = CoulombValleyLayout.BENCH_Y;
-        floor.getChildren().addAll(metal(x, y, 108, 22, "#43474a"),
-                metal(x, y, 108, 4, "#ac9673"), metal(x+6, y+22, 8, 12, "#393238"),
-                metal(x+94, y+22, 8, 12, "#393238"), metal(x+10, y-18, 32, 22, "#303941"),
-                metal(x+14, y-14, 20, 12, "#72b5a2"), metal(x+72, y-24, 8, 24, "#454c53"));
-        for (int i = 0; i < 4; i++) {
-            floor.getChildren().add(metal(x+66, y-24+i*6, 20, 3, "#ce9664"));
-        }
+        ImageView bench = coulombSprite("coulomb_research_bench.png", 108);
+        bench.relocate(CoulombValleyLayout.BENCH_X,
+                CoulombValleyLayout.BENCH_Y + 34 - bench.getBoundsInLocal().getHeight());
+        floor.getChildren().add(bench);
         worldLayer.getChildren().add(floor);
 
         coulombArc = new Group();
@@ -981,11 +909,6 @@ public class ZoneManager {
 
     private void addDistanceStation(double x, double y, String mark, String id) {
         double w = CoulombValleyLayout.MARKER_WIDTH, h = CoulombValleyLayout.MARKER_HEIGHT;
-        Label label = new Label(mark);
-        label.setStyle("-fx-font-family: monospace; -fx-font-weight: bold; -fx-text-fill: #ffe2a1;");
-        label.relocate(x + 23, y + 4);
-        worldLayer.getChildren().addAll(metal(x, y, w, h, "#35414b"),
-                metal(x + 4, y + 2, w - 8, 3, "#bc9261"), label);
         interactables.add(new SceneryInteractable("o Marco " + mark, id, x, y, w, h));
     }
 

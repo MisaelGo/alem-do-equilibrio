@@ -41,20 +41,21 @@ final class CoulombValleyLayout {
     static final String PYLON_NEG_INTERACTION = "COULOMB_PYLON_NEG";
 
     static final int NOTCH = 4 * TILE_SIZE;
-    static final double MARKER_D_X = PYLON_POS_X + 5;
-    static final double MARKER_D_Y = 1172;
+    // Coordenadas locais do sprite de trilho exibido a 760 x 87.
+    static final int RAIL_CENTER_Y = 28;
+    static final double MARKER_WIDTH = 44;
+    static final double MARKER_HEIGHT = 28;
+    static final double MARKER_D_X = PYLON_POS_X + (PYLON_POS_WIDTH - MARKER_WIDTH) / 2;
+    static final double MARKER_D_Y = PYLON_POS_Y + PYLON_POS_HEIGHT - 8 - RAIL_CENTER_Y + 58;
     static final String MARKER_D_INTERACTION = "COULOMB_MARKER_D";
 
     static final double MARKER_2D_X = MARKER_D_X - NOTCH;
-    static final double MARKER_2D_Y = 1172;
+    static final double MARKER_2D_Y = MARKER_D_Y;
     static final String MARKER_2D_INTERACTION = "COULOMB_MARKER_2D";
 
     static final double MARKER_3D_X = MARKER_D_X - 2 * NOTCH;
-    static final double MARKER_3D_Y = 1172;
+    static final double MARKER_3D_Y = MARKER_D_Y;
     static final String MARKER_3D_INTERACTION = "COULOMB_MARKER_3D";
-
-    static final double MARKER_WIDTH = 70;
-    static final double MARKER_HEIGHT = 28;
 
     static final double MONOLITH_X = 2740;
     static final double MONOLITH_Y = 1210;
