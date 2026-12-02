@@ -169,6 +169,11 @@ public class SaveManager {
         );
 
         lines.add(
+                "crossroadsEliaConsulted="
+                + progress.hasConsultedCrossroadsElia()
+        );
+
+        lines.add(
                 "ceramicBridgePlatesPlaced="
                 + progress.getBridgePlatesPlaced()
         );
@@ -370,6 +375,17 @@ public class SaveManager {
                 ? parseBoolean(trailIntroValue, "insulatorTrailIntroSeen")
                 : learnedTopics.contains(KnowledgeTopic.KNOW_ELECTRIZATION);
 
+        // Saves anteriores não registravam a conversa final desta região.
+        String crossroadsEliaValue = values.get("crossroadsEliaConsulted");
+        boolean crossroadsEliaConsulted = crossroadsEliaValue != null
+                && parseBoolean(crossroadsEliaValue, "crossroadsEliaConsulted");
+        if (crossroadsEliaConsulted
+                && (!learnedTopics.contains(KnowledgeTopic.KNOW_FACTION_CONFLICT)
+                    || !learnedTopics.contains(KnowledgeTopic.KNOW_CHARGE_CONSERVATION))) {
+            throw new SaveFormatException(
+                    "A conversa final com Élia exige Mara e a máquina estabilizada.");
+        }
+
         // Ausentes em versões anteriores do save: nenhuma placa instalada.
         String placedValue = values.get("ceramicBridgePlatesPlaced");
         int ceramicBridgePlatesPlaced = placedValue == null
@@ -424,6 +440,10 @@ public class SaveManager {
                 monolithActivated,
                 defeatedEnemyIds
         );
+
+        if (crossroadsEliaConsulted) {
+            progress.markCrossroadsEliaConsulted();
+        }
 
         hero.clearAbilities();
 
