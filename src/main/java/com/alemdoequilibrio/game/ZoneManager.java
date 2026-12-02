@@ -95,6 +95,8 @@ public class ZoneManager {
 
     private final ChapterProgress chapterProgress;
 
+    private Group coulombPositive, coulombNegative, coulombArc;
+
     private Group ceramicPileVisual;
 
     private Group ceramicBridgeVisual;
@@ -169,6 +171,9 @@ public class ZoneManager {
         returnArea = null;
         checkpointArea = null;
 
+        coulombPositive = null;
+        coulombNegative = null;
+        coulombArc = null;
         ceramicPileVisual = null;
         ceramicBridgeVisual = null;
         worldLayer
@@ -698,6 +703,7 @@ public class ZoneManager {
                 "VALE DE COULOMB"
         );
 
+        addCoulombEquipment();
         // 1. Acampamento de medição do sábio Vetor
         NPC vector =
                 new NPC(
@@ -799,7 +805,9 @@ public class ZoneManager {
         label.relocate(0, h + 2);
 
         balanceVisual.getChildren().addAll(base, glass, wire, rod, spherePos, sphereNeg, label);
-        balanceVisual.relocate(x, y);
+        useCoulombSprite(balanceVisual, "coulomb_torsion_balance.png", w, h);
+        balanceVisual.setLayoutX(x);
+        balanceVisual.setLayoutY(y);
 
         worldLayer.getChildren().add(balanceVisual);
 
@@ -807,159 +815,204 @@ public class ZoneManager {
                 new SceneryInteractable(
                         "a Balança de Torção de Coulomb",
                         CoulombValleyLayout.TORSION_BALANCE_INTERACTION,
-                        x, y, w, h
+                        x, y + h - 25, w, 25
                 )
         );
+    }
+
+    /** Arte final de peça única, ancorada na mesma base da composição provisória. */
+    private void useCoulombSprite(Group visual, String filename, double width, double height) {
+        String path = "/images/" + filename;
+        if (ZoneManager.class.getResource(path) != null) {
+            ImageView sprite = new ImageView(resourceManager.getImage(path));
+            sprite.setFitWidth(width);
+            sprite.setFitHeight(height);
+            sprite.setSmooth(false);
+            visual.getChildren().setAll(sprite);
+        }
+    }
+
+    private static Rectangle metal(double x, double y, double w, double h, String color) {
+        Rectangle plate = new Rectangle(x, y, w, h);
+        plate.setFill(Color.web(color));
+        return plate;
+    }
+
+    /** Lajes na face dos penhascos; a borda interna coincide com o limite sólido. */
+    private void addCoulombCliffFaces(Group floor) {
+        int tile = CoulombValleyLayout.TILE_SIZE;
+        int columns = (int) WORLD_WIDTH / tile;
+        int rows = (int) WORLD_HEIGHT / tile;
+        for (int col = 0; col < columns; col++) {
+            for (int row = 1; row < rows - 1; row++) {
+                if (!CoulombValleyLayout.isWallTile(col, row, columns, rows)) {
+                    continue;
+                }
+                int x = col * tile, y = row * tile;
+                if (!CoulombValleyLayout.isWallTile(col, row + 1, columns, rows)) {
+                    int seam = 6 + (col * 13 % 23);
+                    Polygon face = new Polygon(x, y+13, x+seam, y+13, x+seam+4, y+9,
+                            x+tile, y+9, x+tile, y+tile, x, y+tile);
+                    face.setFill(Color.web(col % 3 == 0 ? "#705240" : "#795841"));
+                    floor.getChildren().addAll(face, metal(x, y+36, tile, 4, "#3d3331"),
+                            metal(x+seam, y+16, 4, 12, "#594237"),
+                            metal(x+3, y+29, seam, 3, "#9a7657"));
+                } else if (!CoulombValleyLayout.isWallTile(col, row - 1, columns, rows)) {
+                    floor.getChildren().addAll(metal(x, y, tile, 5, "#a28260"),
+                            metal(x, y+5, tile, 8, "#725645"),
+                            metal(x+4+(col%4)*4, y+8, 16, 3, "#523f37"));
+                }
+            }
+        }
+    }
+
+    private void addCoulombEquipment() {
+        int gateX = CoulombValleyLayout.BARRIER_X;
+        int gateY = CoulombValleyLayout.BARRIER_Y;
+        int gateEnd = gateY + CoulombValleyLayout.BARRIER_HEIGHT;
+        int left = CoulombValleyLayout.RAIL_LEFT;
+        int right = CoulombValleyLayout.RAIL_RIGHT;
+        Group floor = new Group();
+        addCoulombCliffFaces(floor);
+        for (boolean positive : new boolean[]{true, false}) {
+            double railY = positive
+                    ? CoulombValleyLayout.PYLON_POS_Y + CoulombValleyLayout.PYLON_POS_HEIGHT - 8
+                    : CoulombValleyLayout.PYLON_NEG_Y + CoulombValleyLayout.PYLON_NEG_HEIGHT - 8;
+            String copper = positive ? "#e59658" : "#72cccc";
+            int terminal = positive ? gateY - 8 : gateEnd + 8;
+            floor.getChildren().addAll(
+                    metal(right, railY - 3, gateX + 9 - right, 6, "#273136"),
+                    metal(right, railY - 1, gateX + 9 - right, 2, copper),
+                    metal(gateX + 5, Math.min(terminal, railY), 6,
+                            Math.abs(terminal - railY), copper));
+            for (int x = left; x <= right; x += 20) {
+                floor.getChildren().add(metal(x, railY - 10, 8, 22, "#493e39"));
+            }
+            for (int offset : new int[]{-7, 6}) {
+                floor.getChildren().addAll(metal(left, railY + offset, right - left, 5, "#29353b"),
+                        metal(left, railY + offset, right - left, 2, "#a6a79a"));
+            }
+            for (int x : new int[]{left, right}) {
+                floor.getChildren().addAll(metal(x - 5, railY - 14, 10, 29, "#39434a"),
+                        metal(x - 3, railY - 10, 6, 6, copper));
+            }
+            floor.getChildren().addAll(metal(gateX - 16, terminal - 9, 48, 18, "#29343e"),
+                    metal(gateX - 9, terminal - 5, 34, 10, "#848e8d"),
+                    metal(gateX + 2, terminal - 5, 12, 10, copper));
+        }
+        for (double stationX : new double[]{CoulombValleyLayout.MARKER_D_X,
+                CoulombValleyLayout.MARKER_2D_X, CoulombValleyLayout.MARKER_3D_X}) {
+            double center = stationX + CoulombValleyLayout.MARKER_WIDTH / 2;
+            double rail = CoulombValleyLayout.PYLON_POS_Y + CoulombValleyLayout.PYLON_POS_HEIGHT - 8;
+            for (double y = CoulombValleyLayout.MARKER_D_Y + CoulombValleyLayout.MARKER_HEIGHT;
+                    y < rail - 12; y += 16) {
+                floor.getChildren().add(metal(center - 1, y, 3, 7, "#b8a580"));
+            }
+        }
+        // Bancada com osciloscópio e bobina no recuo do posto de medição.
+        double x = CoulombValleyLayout.BENCH_X, y = CoulombValleyLayout.BENCH_Y;
+        floor.getChildren().addAll(metal(x, y, 108, 22, "#43474a"),
+                metal(x, y, 108, 4, "#ac9673"), metal(x+6, y+22, 8, 12, "#393238"),
+                metal(x+94, y+22, 8, 12, "#393238"), metal(x+10, y-18, 32, 22, "#303941"),
+                metal(x+14, y-14, 20, 12, "#72b5a2"), metal(x+72, y-24, 8, 24, "#454c53"));
+        for (int i = 0; i < 4; i++) {
+            floor.getChildren().add(metal(x+66, y-24+i*6, 20, 3, "#ce9664"));
+        }
+        worldLayer.getChildren().add(floor);
+
+        coulombArc = new Group();
+        int width = CoulombValleyLayout.BARRIER_WIDTH;
+        for (int dy = 0; dy < CoulombValleyLayout.BARRIER_HEIGHT; dy += 8) {
+            int bend = ((dy / 8) % 2) * (width - 8);
+            coulombArc.getChildren().addAll(metal(gateX + bend, gateY + dy, 8, 8, "#73c8ef"),
+                    metal(gateX + bend + 2, gateY + dy, 4, 8, "#e6ffff"),
+                    metal(gateX + 4, gateY + dy + 6, width - 8, 2, "#b1eeff"));
+        }
+        coulombArc.setVisible(false);
+        worldLayer.getChildren().add(coulombArc);
     }
 
     private void addCoulombPylons() {
-        double posX = CoulombValleyLayout.PYLON_POS_X;
-        double posY = CoulombValleyLayout.PYLON_POS_Y;
-        double w = CoulombValleyLayout.PYLON_POS_WIDTH;
-        double h = CoulombValleyLayout.PYLON_POS_HEIGHT;
+        coulombPositive = addCoulombPylon(true, CoulombValleyLayout.PYLON_POS_X);
+        coulombNegative = addCoulombPylon(false, CoulombValleyLayout.PYLON_NEG_X);
+    }
 
-        Group pylonPosVisual = new Group();
-        Rectangle colPos = new Rectangle(w - 20, h - 30);
-        colPos.setFill(Color.web("#8B4513"));
-        colPos.setStroke(Color.web("#D9A441"));
-        colPos.setStrokeWidth(2);
-        colPos.relocate(10, 30);
+    private Group addCoulombPylon(boolean positive, double x) {
+        double y = positive ? CoulombValleyLayout.PYLON_POS_Y : CoulombValleyLayout.PYLON_NEG_Y;
+        String accent = positive ? "#ff9b65" : "#76d9ee";
+        Group trolley = new Group(
+                metal(0, 100, 80, 16, "#313c42"), metal(4, 100, 72, 4, "#a3a7a1"),
+                metal(8, 116, 12, 4, "#273036"), metal(60, 116, 12, 4, "#273036"));
+        Group stone = new Group(
+                metal(16, 92, 48, 10, "#63564b"), metal(23, 40, 34, 52, "#384650"),
+                metal(25, 40, 7, 52, "#657985"), metal(38, 42, 4, 50, accent));
+        Polygon crown = positive ? new Polygon(40,0, 60,22, 60,34, 46,44, 34,44, 20,34, 20,22)
+                : new Polygon(20,6, 32,6, 32,16, 48,16, 48,6, 60,6, 60,32, 50,44, 30,44, 20,32);
+        crown.setFill(Color.web(accent));
+        stone.getChildren().addAll(crown, metal(32, 25, 16, 4, "#263541"));
+        if (positive) {
+            stone.getChildren().add(metal(38, 19, 4, 16, "#263541"));
+        }
+        useCoulombSprite(stone, positive ? "coulomb_obelisk_pos.png" : "coulomb_obelisk_neg.png",
+                80, 102);
+        Group pylon = new Group(trolley, stone);
+        pylon.setLayoutX(x);
+        pylon.setLayoutY(y);
+        worldLayer.getChildren().add(pylon);
+        registerPylon(positive, x, y);
+        return pylon;
+    }
 
-        Circle orbPos = new Circle(w / 2.0, 20, 18);
-        orbPos.setFill(Color.web("#FF4D4D"));
-        orbPos.setStroke(Color.web("#FFD700"));
-        orbPos.setStrokeWidth(2);
+    private void registerPylon(boolean positive, double x, double y) {
+        String id = positive ? CoulombValleyLayout.PYLON_POS_INTERACTION
+                : CoulombValleyLayout.PYLON_NEG_INTERACTION;
+        interactables.removeIf(item -> id.equals(item.getDialogueId()));
+        interactables.add(new SceneryInteractable(positive ? "o Obelisco de Carga Positiva (+)"
+                : "o Obelisco de Carga Negativa (−)", id, x, y + 100, 80, 20));
+    }
 
-        Label labelPos = new Label("[ + ]");
-        labelPos.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: white;");
-        labelPos.relocate(w / 2.0 - 18, 10);
-
-        Label titlePos = new Label("Pilar Positivo (+)");
-        titlePos.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #FF8888; -fx-background-color: rgba(0,0,0,0.6); -fx-padding: 2px;");
-        titlePos.relocate(-6, h + 2);
-
-        pylonPosVisual.getChildren().addAll(colPos, orbPos, labelPos, titlePos);
-        pylonPosVisual.relocate(posX, posY);
-        worldLayer.getChildren().add(pylonPosVisual);
-
-        interactables.add(
-                new SceneryInteractable(
-                        "o Obelisco de Carga Positiva (+)",
-                        CoulombValleyLayout.PYLON_POS_INTERACTION,
-                        posX, posY, w, h
-                )
-        );
-
-        double negX = CoulombValleyLayout.PYLON_NEG_X;
-        double negY = CoulombValleyLayout.PYLON_NEG_Y;
-
-        Group pylonNegVisual = new Group();
-        Rectangle colNeg = new Rectangle(w - 20, h - 30);
-        colNeg.setFill(Color.web("#8B4513"));
-        colNeg.setStroke(Color.web("#4D96FF"));
-        colNeg.setStrokeWidth(2);
-        colNeg.relocate(10, 30);
-
-        Circle orbNeg = new Circle(w / 2.0, 20, 18);
-        orbNeg.setFill(Color.web("#1E90FF"));
-        orbNeg.setStroke(Color.web("#00FFFF"));
-        orbNeg.setStrokeWidth(2);
-
-        Label labelNeg = new Label("[ − ]");
-        labelNeg.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: white;");
-        labelNeg.relocate(w / 2.0 - 18, 10);
-
-        Label titleNeg = new Label("Pilar Negativo (−)");
-        titleNeg.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #7FE8F0; -fx-background-color: rgba(0,0,0,0.6); -fx-padding: 2px;");
-        titleNeg.relocate(-6, h + 2);
-
-        pylonNegVisual.getChildren().addAll(colNeg, orbNeg, labelNeg, titleNeg);
-        pylonNegVisual.relocate(negX, negY);
-        worldLayer.getChildren().add(pylonNegVisual);
-
-        interactables.add(
-                new SceneryInteractable(
-                        "o Obelisco de Carga Negativa (−)",
-                        CoulombValleyLayout.PYLON_NEG_INTERACTION,
-                        negX, negY, w, h
-                )
-        );
-
-        Line fieldLine = new Line(posX + w, posY + 20, negX, negY + 20);
-        fieldLine.setStroke(Color.web("#FFD700", 0.6));
-        fieldLine.setStrokeWidth(3);
-        fieldLine.getStrokeDashArray().addAll(8.0, 4.0);
-        worldLayer.getChildren().add(fieldLine);
+    /**
+     * Aplica a posição (x da borda esquerda) dos carros e o estado do vão
+     * fornecidos pela mecânica, ao entrar no Vale ou após um movimento.
+     */
+    void updateCoulombCorridor(double positiveX, double negativeX, boolean blocked,
+            CollisionManager collisions) {
+        if (currentZone != ExplorationZone.COULOMB_VALLEY) {
+            return;
+        }
+        Objects.requireNonNull(collisions);
+        for (double x : new double[]{positiveX, negativeX}) {
+            if (!Double.isFinite(x) || x < CoulombValleyLayout.RAIL_LEFT
+                    || x + 80 > CoulombValleyLayout.RAIL_RIGHT) {
+                throw new IllegalArgumentException("Plataforma fora do trilho.");
+            }
+        }
+        coulombPositive.setLayoutX(positiveX);
+        coulombNegative.setLayoutX(negativeX);
+        registerPylon(true, positiveX, coulombPositive.getLayoutY());
+        registerPylon(false, negativeX, coulombNegative.getLayoutY());
+        coulombArc.setVisible(blocked);
+        collisions.loadZone(currentZone, interactables);
+        collisions.setCoulombBarrierBlocked(blocked);
     }
 
     private void addCoulombDistanceStations() {
-        addDistanceStation(
-                CoulombValleyLayout.MARKER_D_X,
-                CoulombValleyLayout.MARKER_D_Y,
-                "Marco d (F = F₀)",
-                "Intensidade: 100%",
-                CoulombValleyLayout.MARKER_D_INTERACTION,
-                Color.web("#FF4D4D")
-        );
-
-        addDistanceStation(
-                CoulombValleyLayout.MARKER_2D_X,
-                CoulombValleyLayout.MARKER_2D_Y,
-                "Marco 2d (F = F₀/4)",
-                "Intensidade: 25%",
-                CoulombValleyLayout.MARKER_2D_INTERACTION,
-                Color.web("#FFD700")
-        );
-
-        addDistanceStation(
-                CoulombValleyLayout.MARKER_3D_X,
-                CoulombValleyLayout.MARKER_3D_Y,
-                "Marco 3d (F = F₀/9)",
-                "Intensidade: ~11%",
-                CoulombValleyLayout.MARKER_3D_INTERACTION,
-                Color.web("#4D96FF")
-        );
+        addDistanceStation(CoulombValleyLayout.MARKER_D_X, CoulombValleyLayout.MARKER_D_Y,
+                "d", CoulombValleyLayout.MARKER_D_INTERACTION);
+        addDistanceStation(CoulombValleyLayout.MARKER_2D_X, CoulombValleyLayout.MARKER_2D_Y,
+                "2d", CoulombValleyLayout.MARKER_2D_INTERACTION);
+        addDistanceStation(CoulombValleyLayout.MARKER_3D_X, CoulombValleyLayout.MARKER_3D_Y,
+                "3d", CoulombValleyLayout.MARKER_3D_INTERACTION);
     }
 
-    private void addDistanceStation(
-            double x,
-            double y,
-            String title,
-            String sub,
-            String interactionId,
-            Color glowColor) {
-
-        double w = CoulombValleyLayout.MARKER_WIDTH;
-        double h = CoulombValleyLayout.MARKER_HEIGHT;
-
-        Group station = new Group();
-
-        Rectangle pillar = new Rectangle(w - 20, h - 25);
-        pillar.setFill(Color.web("#5C4033"));
-        pillar.setStroke(glowColor);
-        pillar.setStrokeWidth(2);
-        pillar.relocate(10, 15);
-
-        Circle crystal = new Circle(w / 2.0, 15, 12);
-        crystal.setFill(glowColor);
-        crystal.setStroke(Color.WHITE);
-        crystal.setStrokeWidth(1.5);
-
-        Label label = new Label(title + "\n" + sub);
-        label.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #E8D9B0; -fx-background-color: rgba(0,0,0,0.7); -fx-padding: 3px; -fx-alignment: center;");
-        label.relocate(-20, h + 2);
-
-        station.getChildren().addAll(pillar, crystal, label);
-        station.relocate(x, y);
-        worldLayer.getChildren().add(station);
-
-        interactables.add(
-                new SceneryInteractable(
-                        title,
-                        interactionId,
-                        x, y, w, h
-                )
-        );
+    private void addDistanceStation(double x, double y, String mark, String id) {
+        double w = CoulombValleyLayout.MARKER_WIDTH, h = CoulombValleyLayout.MARKER_HEIGHT;
+        Label label = new Label(mark);
+        label.setStyle("-fx-font-family: monospace; -fx-font-weight: bold; -fx-text-fill: #ffe2a1;");
+        label.relocate(x + 23, y + 4);
+        worldLayer.getChildren().addAll(metal(x, y, w, h, "#35414b"),
+                metal(x + 4, y + 2, w - 8, 3, "#bc9261"), label);
+        interactables.add(new SceneryInteractable("o Marco " + mark, id, x, y, w, h));
     }
 
     private void addCoulombMonolith() {
@@ -974,7 +1027,11 @@ public class ZoneManager {
         aura.setStrokeWidth(2);
         worldLayer.getChildren().add(aura);
 
-        Image image = resourceManager.getImage("/images/monolito_isolante.png");
+        worldLayer.getChildren().addAll(metal(x - 16, y + h - 18, w + 32, 24, "#45454a"),
+                metal(x - 12, y + h - 14, w + 24, 4, "#a49776"));
+        String path = ZoneManager.class.getResource("/images/coulomb_monolith.png") == null
+                ? "/images/monolito_isolante.png" : "/images/coulomb_monolith.png";
+        Image image = resourceManager.getImage(path);
         ImageView monolith = new ImageView(image);
         monolith.setFitWidth(w);
         monolith.setFitHeight(h);
@@ -992,7 +1049,7 @@ public class ZoneManager {
                 new SceneryInteractable(
                         "o Monólito de Coulomb",
                         CoulombValleyLayout.MONOLITH_INTERACTION,
-                        x, y, w, h
+                        x + 20, y + h - 28, w - 40, 28
                 )
         );
     }

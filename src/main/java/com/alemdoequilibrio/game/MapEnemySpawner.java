@@ -147,14 +147,14 @@ public class MapEnemySpawner {
             case COULOMB_VALLEY -> {
                 spawnEnemy(
                         new CorruptedDipole(401, ChargeType.POSITIVE),
-                        1450,
-                        1250
+                        CoulombValleyLayout.DIPOLE_X,
+                        CoulombValleyLayout.DIPOLE_Y
                 );
 
                 spawnEnemy(
                         new UnstableConductor(402),
-                        2300,
-                        950
+                        CoulombValleyLayout.CONDUCTOR_X,
+                        CoulombValleyLayout.CONDUCTOR_Y
                 );
             }
 

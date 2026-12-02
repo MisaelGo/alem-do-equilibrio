@@ -18,6 +18,8 @@ public class CollisionManager {
     private final List<Rectangle2D>
             obstacles;
 
+    private boolean coulombBarrierBlocked;
+
     public CollisionManager() {
 
         obstacles =
@@ -51,6 +53,7 @@ public class CollisionManager {
         );
 
         obstacles.clear();
+        coulombBarrierBlocked = false;
 
         /*
          * Todos os elementos interagíveis da zona
@@ -68,6 +71,12 @@ public class CollisionManager {
                 continue;
             }
 
+            if (zone == ExplorationZone.COULOMB_VALLEY &&
+                    (CoulombValleyLayout.MARKER_D_INTERACTION.equals(interactable.getDialogueId())
+                    || CoulombValleyLayout.MARKER_2D_INTERACTION.equals(interactable.getDialogueId())
+                    || CoulombValleyLayout.MARKER_3D_INTERACTION.equals(interactable.getDialogueId()))) {
+                continue; // Placas embutidas no chão.
+            }
             addObstacle(
                     interactable.getX(),
                     interactable.getY(),
@@ -123,6 +132,7 @@ public class CollisionManager {
 
             case COULOMB_VALLEY -> {
                 addCoulombValleyWallCollisions();
+                addObstacle(CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y, 108, 34);
             }
 
             case FACTION_CROSSROADS,
@@ -166,15 +176,16 @@ public class CollisionManager {
                 / CoulombValleyLayout.TILE_SIZE);
 
         for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < columns; col++) {
-                if (CoulombValleyLayout.isWallTile(col, row,
-                        columns, rows)) {
-                    addObstacle(
-                            col * CoulombValleyLayout.TILE_SIZE,
-                            row * CoulombValleyLayout.TILE_SIZE,
-                            CoulombValleyLayout.TILE_SIZE,
-                            CoulombValleyLayout.TILE_SIZE
-                    );
+            // Um retângulo por trecho contínuo mantém o custo de movimento baixo.
+            int start = -1;
+            for (int col = 0; col <= columns; col++) {
+                boolean solid = col < columns && CoulombValleyLayout.isWallTile(col, row, columns, rows);
+                if (solid && start < 0) {
+                    start = col;
+                } else if (!solid && start >= 0) {
+                    int tile = CoulombValleyLayout.TILE_SIZE;
+                    addObstacle(start * tile, row * tile, (col - start) * tile, tile);
+                    start = -1;
                 }
             }
         }
@@ -310,6 +321,10 @@ public class CollisionManager {
         );
     }
 
+    void setCoulombBarrierBlocked(boolean blocked) {
+        coulombBarrierBlocked = blocked;
+    }
+
     public boolean collides(
             double x,
             double y,
@@ -323,6 +338,12 @@ public class CollisionManager {
                         width,
                         height
                 );
+
+        if (coulombBarrierBlocked && heroArea.intersects(CoulombValleyLayout.BARRIER_X,
+                CoulombValleyLayout.BARRIER_Y, CoulombValleyLayout.BARRIER_WIDTH,
+                CoulombValleyLayout.BARRIER_HEIGHT)) {
+            return true;
+        }
 
         for (Rectangle2D obstacle
                 : obstacles) {
