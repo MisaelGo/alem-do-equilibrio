@@ -840,34 +840,6 @@ public class ZoneManager {
         return plate;
     }
 
-    /** Lajes na face dos penhascos; a borda interna coincide com o limite sólido. */
-    private void addCoulombCliffFaces(Group floor) {
-        int tile = CoulombValleyLayout.TILE_SIZE;
-        int columns = (int) WORLD_WIDTH / tile;
-        int rows = (int) WORLD_HEIGHT / tile;
-        for (int col = 0; col < columns; col++) {
-            for (int row = 1; row < rows - 1; row++) {
-                if (!CoulombValleyLayout.isWallTile(col, row, columns, rows)) {
-                    continue;
-                }
-                int x = col * tile, y = row * tile;
-                if (!CoulombValleyLayout.isWallTile(col, row + 1, columns, rows)) {
-                    int seam = 6 + (col * 13 % 23);
-                    Polygon face = new Polygon(x, y+13, x+seam, y+13, x+seam+4, y+9,
-                            x+tile, y+9, x+tile, y+tile, x, y+tile);
-                    face.setFill(Color.web(col % 3 == 0 ? "#705240" : "#795841"));
-                    floor.getChildren().addAll(face, metal(x, y+36, tile, 4, "#3d3331"),
-                            metal(x+seam, y+16, 4, 12, "#594237"),
-                            metal(x+3, y+29, seam, 3, "#9a7657"));
-                } else if (!CoulombValleyLayout.isWallTile(col, row - 1, columns, rows)) {
-                    floor.getChildren().addAll(metal(x, y, tile, 5, "#a28260"),
-                            metal(x, y+5, tile, 8, "#725645"),
-                            metal(x+4+(col%4)*4, y+8, 16, 3, "#523f37"));
-                }
-            }
-        }
-    }
-
     private void addCoulombEquipment() {
         int gateX = CoulombValleyLayout.BARRIER_X;
         int gateY = CoulombValleyLayout.BARRIER_Y;
@@ -875,7 +847,6 @@ public class ZoneManager {
         int left = CoulombValleyLayout.RAIL_LEFT;
         int right = CoulombValleyLayout.RAIL_RIGHT;
         Group floor = new Group();
-        addCoulombCliffFaces(floor);
         for (boolean positive : new boolean[]{true, false}) {
             double railY = positive
                     ? CoulombValleyLayout.PYLON_POS_Y + CoulombValleyLayout.PYLON_POS_HEIGHT - 8
