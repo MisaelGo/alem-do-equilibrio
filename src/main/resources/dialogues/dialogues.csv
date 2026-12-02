@@ -172,6 +172,10 @@ ELIA_CROSSROADS;Herói;Vou seguir para o Vale. Precisamos encontrar esse Fragmen
 ELIA_CROSSROADS_PENDING;Élia;Mara me falou da máquina. Tente estabilizá-la antes de seguirmos com a investigação.
 ELIA_CROSSROADS_PENDING;Élia;Quando conseguir, volte aqui. Precisamos entender o que essas transferências nos mostram.
 
+CROSSROADS_EXIT_NEED_MARA;Herói;Ainda não conversei com Mara. Preciso entender o que está acontecendo nesta região.
+CROSSROADS_EXIT_NEED_MACHINE;Herói;Ainda preciso encontrar a máquina e neutralizar os três dispositivos.
+CROSSROADS_EXIT_NEED_ELIA;Herói;Já estabilizei a máquina, mas preciso conversar com Élia antes de seguir.
+
 ION_FIRST_MEETING;Íon;Ora, ora... não é todo dia que alguém aparece por aqui com essa cara de quem caiu no lugar errado.
 ION_FIRST_MEETING;Herói;Dá para perceber tão fácil assim?
 ION_FIRST_MEETING;Íon;Para quem sabe observar, sim. Você olha para tudo como se estivesse vendo este lugar pela primeira vez.
