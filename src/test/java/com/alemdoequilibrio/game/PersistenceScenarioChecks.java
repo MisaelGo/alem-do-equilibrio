@@ -8,12 +8,62 @@ import com.alemdoequilibrio.core.SaveFormatException;
 import com.alemdoequilibrio.core.SaveManager;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Verificações automatizadas de registry, progresso e persistência.
  * São executadas pelo Maven/JUnit.
  */
 public final class PersistenceScenarioChecks {
+
+    @Test
+    void coulombPartialAndCompletedSaves(@TempDir Path dir) throws Exception {
+        var path = dir.resolve("vale.txt");
+        var manager = new SaveManager(path);
+        var progress = new ChapterProgress();
+        var hero = new Hero(0, 0, 200);
+        progress.meetCoulombVector();
+        progress.moveCoulombPylon(CoulombCorridorPuzzle.Rail.NEGATIVE, 1);
+        manager.save(progress, hero);
+        var restored = new ChapterProgress();
+        manager.load(restored, hero);
+        assertEquals(progress.getCorridor(), restored.getCorridor());
+        restored.meetCoulombVector();
+        restored.moveCoulombPylon(CoulombCorridorPuzzle.Rail.POSITIVE, 1);
+        restored.moveCoulombPylon(CoulombCorridorPuzzle.Rail.NEGATIVE, 1);
+        manager.save(restored, hero);
+        manager.load(progress, hero);
+        check(progress.getCorridor().stabilized(), "O corredor deve continuar estável ao carregar.");
+        String valid = Files.readString(path);
+        Files.writeString(path, valid.replace("coulombPositiveDistance=2", "coulombPositiveDistance=7"));
+        assertThrows(SaveFormatException.class, () -> manager.load(progress, hero));
+        check(progress.getCorridor().stabilized(), "Uma carga inválida deve preservar a partida.");
+    }
+
+    @Test
+    void legacyCoulombSaveRespectsCheckpoint(@TempDir Path dir) throws Exception {
+        Path path = dir.resolve("legado.txt");
+        var manager = new SaveManager(path);
+        var hero = new Hero(0, 0, 200);
+        for (var zone : new ExplorationZone[]{ExplorationZone.COULOMB_VALLEY, ExplorationZone.FIELD_PLATEAU}) {
+            var progress = new ChapterProgress();
+            progress.learn(KnowledgeTopic.KNOW_COULOMB);
+            progress.reachCheckpoint(zone);
+            manager.save(progress, hero);
+            var legacy = Files.readAllLines(path).stream()
+                    .filter(line -> !line.startsWith("coulomb"))
+                    .map(line -> line.replace("saveVersion=2", "saveVersion=1")).toList();
+            Files.write(path, legacy);
+            manager.load(progress, hero);
+            assertEquals(zone == ExplorationZone.FIELD_PLATEAU,
+                    progress.getCorridor().briefed());
+            assertEquals(zone == ExplorationZone.FIELD_PLATEAU,
+                    progress.getCorridor().stabilized());
+        }
+    }
 
     @Test
     public void runAll()

@@ -35,6 +35,25 @@ public class ChapterProgress {
     private boolean insulatorTrailIntroSeen;
     private boolean crossroadsEliaConsulted;
 
+    private CoulombCorridorPuzzle corridor = CoulombCorridorPuzzle.initial();
+
+    public CoulombCorridorPuzzle getCorridor() {
+        return corridor;
+    }
+
+    public void restoreCorridor(CoulombCorridorPuzzle restored) {
+        corridor = java.util.Objects.requireNonNull(restored);
+    }
+
+    void meetCoulombVector() {
+        if (!corridor.briefed()) corridor = new CoulombCorridorPuzzle(true, 1, 1);
+        learn(KnowledgeTopic.KNOW_COULOMB);
+    }
+
+    void moveCoulombPylon(CoulombCorridorPuzzle.Rail rail, int step) {
+        corridor = corridor.move(rail, step);
+    }
+
     public ChapterProgress() {
 
         learnedTopics =
@@ -425,6 +444,7 @@ public class ChapterProgress {
             );
         }
 
+        corridor = CoulombCorridorPuzzle.initial();
         this.crossroadsEliaConsulted = false;
         this.learnedTopics.clear();
 

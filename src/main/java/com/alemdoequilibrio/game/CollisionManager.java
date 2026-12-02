@@ -18,9 +18,15 @@ public class CollisionManager {
     private final List<Rectangle2D>
             obstacles;
 
-    private boolean coulombBarrierBlocked;
+    private final ChapterProgress progress;
+    private boolean inCoulombValley;
 
     public CollisionManager() {
+        this(new ChapterProgress());
+    }
+
+    CollisionManager(ChapterProgress progress) {
+        this.progress = Objects.requireNonNull(progress);
 
         obstacles =
                 new ArrayList<>();
@@ -53,7 +59,7 @@ public class CollisionManager {
         );
 
         obstacles.clear();
-        coulombBarrierBlocked = false;
+        inCoulombValley = zone == ExplorationZone.COULOMB_VALLEY;
 
         /*
          * Todos os elementos interagíveis da zona
@@ -321,10 +327,6 @@ public class CollisionManager {
         );
     }
 
-    void setCoulombBarrierBlocked(boolean blocked) {
-        coulombBarrierBlocked = blocked;
-    }
-
     public boolean collides(
             double x,
             double y,
@@ -339,7 +341,7 @@ public class CollisionManager {
                         height
                 );
 
-        if (coulombBarrierBlocked && heroArea.intersects(CoulombValleyLayout.BARRIER_X,
+        if (inCoulombValley && !progress.getCorridor().stabilized() && heroArea.intersects(CoulombValleyLayout.BARRIER_X,
                 CoulombValleyLayout.BARRIER_Y, CoulombValleyLayout.BARRIER_WIDTH,
                 CoulombValleyLayout.BARRIER_HEIGHT)) {
             return true;

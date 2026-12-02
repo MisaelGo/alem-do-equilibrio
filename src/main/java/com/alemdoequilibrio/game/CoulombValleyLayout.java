@@ -28,27 +28,28 @@ final class CoulombValleyLayout {
     static final double TORSION_BALANCE_HEIGHT = 80;
     static final String TORSION_BALANCE_INTERACTION = "COULOMB_TORSION_BALANCE";
 
-    static final double PYLON_POS_X = 1120;
+    static final double PYLON_POS_X = 1520;
     static final double PYLON_POS_Y = 1220;
     static final double PYLON_POS_WIDTH = 80;
     static final double PYLON_POS_HEIGHT = 120;
     static final String PYLON_POS_INTERACTION = "COULOMB_PYLON_POS";
 
-    static final double PYLON_NEG_X = 1440;
+    static final double PYLON_NEG_X = 1200;
     static final double PYLON_NEG_Y = 1492;
     static final double PYLON_NEG_WIDTH = 80;
     static final double PYLON_NEG_HEIGHT = 120;
     static final String PYLON_NEG_INTERACTION = "COULOMB_PYLON_NEG";
 
-    static final double MARKER_D_X = 1125;
+    static final int NOTCH = 4 * TILE_SIZE;
+    static final double MARKER_D_X = PYLON_POS_X + 5;
     static final double MARKER_D_Y = 1172;
     static final String MARKER_D_INTERACTION = "COULOMB_MARKER_D";
 
-    static final double MARKER_2D_X = 1365;
+    static final double MARKER_2D_X = MARKER_D_X - NOTCH;
     static final double MARKER_2D_Y = 1172;
     static final String MARKER_2D_INTERACTION = "COULOMB_MARKER_2D";
 
-    static final double MARKER_3D_X = 1605;
+    static final double MARKER_3D_X = MARKER_D_X - 2 * NOTCH;
     static final double MARKER_3D_Y = 1172;
     static final String MARKER_3D_INTERACTION = "COULOMB_MARKER_3D";
 

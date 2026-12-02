@@ -19,6 +19,7 @@ import java.util.StringJoiner;
 import com.alemdoequilibrio.game.Ability;
 import com.alemdoequilibrio.game.AbilityRegistry;
 import com.alemdoequilibrio.game.ChapterProgress;
+import com.alemdoequilibrio.game.CoulombCorridorPuzzle;
 import com.alemdoequilibrio.game.ExplorationZone;
 import com.alemdoequilibrio.game.Hero;
 import com.alemdoequilibrio.game.KnowledgeTopic;
@@ -32,7 +33,7 @@ import com.alemdoequilibrio.game.KnowledgeTopic;
 public class SaveManager {
 
     private static final int
-            SAVE_VERSION = 1;
+            SAVE_VERSION = 2;
 
     private static final int
             CHAPTER = 1;
@@ -168,6 +169,11 @@ public class SaveManager {
                 + progress.hasSeenInsulatorTrailIntro()
         );
 
+        CoulombCorridorPuzzle corridor = progress.getCorridor();
+        lines.add("coulombVectorMet=" + corridor.briefed());
+        lines.add("coulombPositiveDistance=" + corridor.positiveDistance());
+        lines.add("coulombNegativeDistance=" + corridor.negativeDistance());
+
         lines.add(
                 "crossroadsEliaConsulted="
                 + progress.hasConsultedCrossroadsElia()
@@ -250,8 +256,7 @@ public class SaveManager {
                         "saveVersion"
                 );
 
-        if (saveVersion
-                != SAVE_VERSION) {
+        if (saveVersion != 1 && saveVersion != SAVE_VERSION) {
 
             throw new SaveFormatException(
                     "Versao de save incompatível: "
@@ -426,6 +431,24 @@ public class SaveManager {
          * Somente depois de validar o arquivo inteiro
          * alteramos o estado real do jogo.
          */
+        CoulombCorridorPuzzle corridor;
+        if (saveVersion == 1) {
+            boolean beyondValley = checkpoint.compareTo(ExplorationZone.COULOMB_VALLEY) > 0 || bossDefeated;
+            corridor = beyondValley ? new CoulombCorridorPuzzle(true, 2, 3) : CoulombCorridorPuzzle.initial();
+            if (beyondValley) learnedTopics.add(KnowledgeTopic.KNOW_COULOMB);
+        } else {
+            boolean briefed = parseBoolean(required(values, "coulombVectorMet"), "coulombVectorMet");
+            int positive = parseInteger(required(values, "coulombPositiveDistance"), "coulombPositiveDistance");
+            int negative = parseInteger(required(values, "coulombNegativeDistance"), "coulombNegativeDistance");
+            if (briefed && !learnedTopics.contains(KnowledgeTopic.KNOW_COULOMB)) {
+                throw new SaveFormatException("A conversa com Vetor exige o conceito de Coulomb.");
+            }
+            try {
+                corridor = new CoulombCorridorPuzzle(briefed, positive, negative);
+            } catch (IllegalArgumentException invalid) {
+                throw new SaveFormatException(invalid.getMessage(), invalid);
+            }
+        }
         progress.restoreFromSave(
                 checkpoint,
                 learnedTopics,
@@ -441,6 +464,7 @@ public class SaveManager {
                 defeatedEnemyIds
         );
 
+        progress.restoreCorridor(corridor);
         if (crossroadsEliaConsulted) {
             progress.markCrossroadsEliaConsulted();
         }

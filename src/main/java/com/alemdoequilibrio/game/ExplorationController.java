@@ -241,7 +241,7 @@ public class ExplorationController {
                 );
 
         collisionManager =
-                new CollisionManager();
+                new CollisionManager(chapterProgress);
 
         hudLayer =
                 new Pane();
@@ -556,7 +556,7 @@ public class ExplorationController {
             if (event.getCode()
                     == KeyCode.E) {
 
-                handleInteraction();
+                handleInteraction(event.isShiftDown());
             }
         });
 
@@ -597,7 +597,7 @@ public class ExplorationController {
         });
     }
 
-    private void handleInteraction() {
+    private void handleInteraction(boolean approach) {
 
         if (chargeBalanceController.isOpen() || quizController
                 .isOpen()) {
@@ -640,7 +640,8 @@ public class ExplorationController {
             return;
         }
 
-        if (handleChargeBalanceInteraction(interactable)
+        if (handleCoulombRail(interactable, approach)
+                || handleChargeBalanceInteraction(interactable)
                 || handleCeramicInteraction(interactable)) {
             return;
         }
@@ -657,6 +658,47 @@ public class ExplorationController {
             onDialogueStarted
                     .run();
         }
+    }
+
+    private static CoulombCorridorPuzzle.Rail coulombRail(Interactable target) {
+        return switch (target.getDialogueId()) {
+            case CoulombValleyLayout.PYLON_POS_INTERACTION -> CoulombCorridorPuzzle.Rail.POSITIVE;
+            case CoulombValleyLayout.PYLON_NEG_INTERACTION -> CoulombCorridorPuzzle.Rail.NEGATIVE;
+            default -> null;
+        };
+    }
+
+    private boolean handleCoulombRail(Interactable target, boolean approach) {
+        if (zoneManager.getCurrentZone() != ExplorationZone.COULOMB_VALLEY) return false;
+        var rail = coulombRail(target);
+        if (rail == null) return false;
+        var before = chapterProgress.getCorridor();
+        if (!before.briefed()) {
+            hud.showCeramicAction("O trilho está travado. Procure Vetor no acampamento a oeste.");
+            return true;
+        }
+        if (before.stabilized()) {
+            hud.showCeramicAction("Os freios estão travados. A passagem leste está segura.");
+            return true;
+        }
+        chapterProgress.moveCoulombPylon(rail, approach ? -1 : 1);
+        var after = chapterProgress.getCorridor();
+        if (before.equals(after)) {
+            hud.showCeramicAction("Fim do trilho. E afasta; Shift+E aproxima.");
+            return true;
+        }
+        zoneManager.refreshCoulombCorridor();
+        int distance = after.distance(rail);
+        String force = switch (distance) {
+            case 2 -> "¼";
+            case 3 -> "⅑";
+            default -> "100%";
+        };
+        String status = after.isSafe(rail) ? "Trecho seguro." : "O trecho ainda faisca.";
+        if (after.stabilized()) status = "Corredor estável! Siga a leste para o Planalto.";
+        hud.showCeramicAction(distance + "d · " + force + " da força inicial. " + status);
+        onProgressChanged.run();
+        return true;
     }
 
     /**
@@ -840,6 +882,14 @@ public class ExplorationController {
                     interactable.getX(), interactable.getY(),
                     interactable.getWidth(), interactable.getHeight()
             ));
+            return;
+        }
+
+        if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
+                && "VECTOR_COULOMB".equals(interactable.getDialogueId())
+                && chapterProgress.getCorridor().briefed()) {
+            dialogueController.startDialogue(chapterProgress.getCorridor().stabilized()
+                    ? "VECTOR_CORRIDOR_COMPLETE" : "VECTOR_CORRIDOR_HINT");
             return;
         }
 
@@ -1255,6 +1305,14 @@ public class ExplorationController {
             // Conhecer Íon não concede habilidade; não tocar check.
             onProgressChanged
                     .run();
+        }
+
+        if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
+                && "VECTOR_COULOMB".equals(npc.getDialogueId())) {
+            chapterProgress.meetCoulombVector();
+            hud.showCeramicAction("Trilhos liberados. Regule os dois pares de obeliscos.");
+            onProgressChanged.run();
+            return;
         }
 
         // Só o diálogo final completo (não a orientação provisória) libera o Vale.
@@ -1787,8 +1845,11 @@ public class ExplorationController {
                         KnowledgeTopic.KNOW_CHARGE_SIGNS, AbilityRegistry.REPULSION_PULSE_ID)
                         ? null : "CROSSROADS_EXIT_NEED_ION";
             }
-            case COULOMB_VALLEY -> progress.hasLearned(KnowledgeTopic.KNOW_COULOMB)
-                    ? null : "COULOMB_EXIT_NEED_CONCEPT";
+            case COULOMB_VALLEY -> {
+                var corridor = progress.getCorridor();
+                if (!corridor.briefed()) yield "COULOMB_EXIT_NEED_CONCEPT";
+                yield corridor.stabilized() ? null : "COULOMB_EXIT_NEED_CORRIDOR";
+            }
             case FIELD_PLATEAU -> !progress.hasLearned(KnowledgeTopic.KNOW_FIELD)
                     ? "FIELD_EXIT_NEED_VETOR" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_FIELD, AbilityRegistry.FIELD_IMPULSE_ID)
@@ -1992,6 +2053,12 @@ public class ExplorationController {
                 findNearestInteractable();
 
         if (nearest != null) {
+            if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
+                    && coulombRail(nearest) != null && chapterProgress.getCorridor().briefed()
+                    && !chapterProgress.getCorridor().stabilized()) {
+                hud.showInteractionPrompt("Afastar", nearest.getInteractionName() + " · Shift+E aproxima");
+                return;
+            }
 
             if (nearest instanceof SceneryInteractable
                     && zoneManager.getCurrentZone()
@@ -2194,7 +2261,10 @@ public class ExplorationController {
             heroView.setPosition(hero.getX(), hero.getY());
             updateCarriedCeramicView();
             updateCamera();
-        } else if (chapterProgress.getCheckpoint() == ExplorationZone.COULOMB_VALLEY) {
+        } else if (chapterProgress.getCheckpoint() == ExplorationZone.COULOMB_VALLEY
+                && chapterProgress.getCorridor().stabilized()) {
+            // Saves antigos podem ter checkpoint no Vale antes da estabilização.
+            // Nesse caso, mantém o spawn de entrada, do lado acessível dos trilhos.
             hero.setPosition(
                     CoulombValleyLayout.MONOLITH_CHECKPOINT_X,
                     CoulombValleyLayout.MONOLITH_CHECKPOINT_Y

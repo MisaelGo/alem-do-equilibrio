@@ -728,6 +728,8 @@ public class ZoneManager {
         // 3. Obeliscos de Carga Gêmeos (+ e -)
         addCoulombPylons();
 
+        refreshCoulombCorridor();
+
         // 4. Estações de Calibração de Distância (d, 2d, 3d)
         addCoulombDistanceStations();
 
@@ -879,6 +881,9 @@ public class ZoneManager {
                     ? CoulombValleyLayout.PYLON_POS_Y + CoulombValleyLayout.PYLON_POS_HEIGHT - 8
                     : CoulombValleyLayout.PYLON_NEG_Y + CoulombValleyLayout.PYLON_NEG_HEIGHT - 8;
             String copper = positive ? "#e59658" : "#72cccc";
+            double initial = positive ? CoulombValleyLayout.PYLON_POS_X : CoulombValleyLayout.PYLON_NEG_X;
+            int direction = positive ? -1 : 1;
+            double fixed = initial + 40 - direction * CoulombValleyLayout.NOTCH;
             int terminal = positive ? gateY - 8 : gateEnd + 8;
             floor.getChildren().addAll(
                     metal(right, railY - 3, gateX + 9 - right, 6, "#273136"),
@@ -895,6 +900,19 @@ public class ZoneManager {
             for (int x : new int[]{left, right}) {
                 floor.getChildren().addAll(metal(x - 5, railY - 14, 10, 29, "#39434a"),
                         metal(x - 3, railY - 10, 6, 6, copper));
+            }
+            floor.getChildren().addAll(metal(fixed-12, railY-26, 24, 24, "#e6a16d"),
+                    metal(fixed-7, railY-16, 14, 4, "#35414b"),
+                    metal(fixed-2, railY-21, 4, 14, "#35414b"));
+            for (int i = 1; i <= 3; i++) {
+                double slot = fixed + direction * i * CoulombValleyLayout.NOTCH;
+                floor.getChildren().add(metal(slot-3, railY+11, 6, 8, copper));
+                if (!positive) {
+                    Label distance = new Label(i == 1 ? "d" : i + "d");
+                    distance.setStyle("-fx-font-weight: bold; -fx-text-fill: #fff0ca; -fx-background-color: #35414b;");
+                    distance.relocate(slot-7, railY+22);
+                    floor.getChildren().add(distance);
+                }
             }
             floor.getChildren().addAll(metal(gateX - 16, terminal - 9, 48, 18, "#29343e"),
                     metal(gateX - 9, terminal - 5, 34, 10, "#848e8d"),
@@ -959,41 +977,26 @@ public class ZoneManager {
         pylon.setLayoutX(x);
         pylon.setLayoutY(y);
         worldLayer.getChildren().add(pylon);
-        registerPylon(positive, x, y);
+        registerPylon(positive, y);
         return pylon;
     }
 
-    private void registerPylon(boolean positive, double x, double y) {
+    /** A borda de operação é fixa, inclusive enquanto o carro se desloca. */
+    private void registerPylon(boolean positive, double y) {
         String id = positive ? CoulombValleyLayout.PYLON_POS_INTERACTION
                 : CoulombValleyLayout.PYLON_NEG_INTERACTION;
-        interactables.removeIf(item -> id.equals(item.getDialogueId()));
-        interactables.add(new SceneryInteractable(positive ? "o Obelisco de Carga Positiva (+)"
-                : "o Obelisco de Carga Negativa (−)", id, x, y + 100, 80, 20));
+        interactables.add(new SceneryInteractable(positive ? "o trilho (+)" : "o trilho (−)",
+                id, CoulombValleyLayout.RAIL_LEFT, y + 100,
+                CoulombValleyLayout.RAIL_RIGHT - CoulombValleyLayout.RAIL_LEFT, 20));
     }
 
-    /**
-     * Aplica a posição (x da borda esquerda) dos carros e o estado do vão
-     * fornecidos pela mecânica, ao entrar no Vale ou após um movimento.
-     */
-    void updateCoulombCorridor(double positiveX, double negativeX, boolean blocked,
-            CollisionManager collisions) {
-        if (currentZone != ExplorationZone.COULOMB_VALLEY) {
-            return;
-        }
-        Objects.requireNonNull(collisions);
-        for (double x : new double[]{positiveX, negativeX}) {
-            if (!Double.isFinite(x) || x < CoulombValleyLayout.RAIL_LEFT
-                    || x + 80 > CoulombValleyLayout.RAIL_RIGHT) {
-                throw new IllegalArgumentException("Plataforma fora do trilho.");
-            }
-        }
-        coulombPositive.setLayoutX(positiveX);
-        coulombNegative.setLayoutX(negativeX);
-        registerPylon(true, positiveX, coulombPositive.getLayoutY());
-        registerPylon(false, negativeX, coulombNegative.getLayoutY());
-        coulombArc.setVisible(blocked);
-        collisions.loadZone(currentZone, interactables);
-        collisions.setCoulombBarrierBlocked(blocked);
+    void refreshCoulombCorridor() {
+        CoulombCorridorPuzzle state = chapterProgress.getCorridor();
+        coulombPositive.setLayoutX(CoulombValleyLayout.PYLON_POS_X
+                - (state.positiveDistance() - 1) * CoulombValleyLayout.NOTCH);
+        coulombNegative.setLayoutX(CoulombValleyLayout.PYLON_NEG_X
+                + (state.negativeDistance() - 1) * CoulombValleyLayout.NOTCH);
+        coulombArc.setVisible(!state.stabilized());
     }
 
     private void addCoulombDistanceStations() {
