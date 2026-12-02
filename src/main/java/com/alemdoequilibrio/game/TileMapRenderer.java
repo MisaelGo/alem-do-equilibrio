@@ -41,7 +41,6 @@ public final class TileMapRenderer {
 
     // Zona 5: Planalto do Campo
     private static final String TILE_PLATEAU_GROUND = "/images/tile_field_plateau_ground.png";
-    private static final String TILE_PLATEAU_PATH = "/images/tile_field_plateau_path.png";
     private static final String TILE_PLATEAU_ROCK = "/images/tile_field_plateau_rock.png";
 
     // Zona 6: Ruínas Equipotenciais
@@ -95,7 +94,8 @@ public final class TileMapRenderer {
 
         ZoneTheme theme = getThemeForZone(zone, resourceManager);
         if (zone == ExplorationZone.FIELD_PLATEAU) {
-            PlateauTerrain.draw(gc, columns, rows, tileSize, theme.ground, theme.path, theme.wall);
+            PlateauTerrain.draw(gc, columns, rows, tileSize, theme.ground, theme.path, theme.wall,
+                    resourceManager.getImage(TILE_GROUND_01));
             root.getChildren().add(0, canvas);
             return;
         }
@@ -422,7 +422,7 @@ public final class TileMapRenderer {
             );
             case FIELD_PLATEAU -> new ZoneTheme(
                     rm.getImage(TILE_PLATEAU_GROUND),
-                    rm.getImage(TILE_PLATEAU_PATH),
+                    rm.getImage(TILE_PATH),
                     rm.getImage(TILE_PLATEAU_ROCK)
             );
             case EQUIPOTENTIAL_RUINS -> new ZoneTheme(
