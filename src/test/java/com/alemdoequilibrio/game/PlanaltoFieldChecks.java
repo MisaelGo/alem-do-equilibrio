@@ -1,0 +1,34 @@
+package com.alemdoequilibrio.game;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static com.alemdoequilibrio.game.PlanaltoFieldMechanics.*;
+
+final class PlanaltoFieldChecks {
+    static Sector sector(Id id, Vector... vectors) {
+        return new Sector(id, new Region(0, 0, 10, 30), new Region(0, 0, 110, 30),
+                new Region(100, 0, 10, 30), new Vector(125, 15), List.of(vectors));
+    }
+
+    @Test void forceUsesVectorSumBeforeCharge() {
+        var s = sector(Id.FIELD_3, new Vector(2, 3), new Vector(-2, 1));
+        assertEquals(4, s.force(ChargeType.POSITIVE).y());
+        assertEquals(-4, s.force(ChargeType.NEGATIVE).y());
+        assertEquals(0, s.force(ChargeType.POSITIVE).x());
+        assertEquals(0, s.force(ChargeType.NEUTRAL).y());
+        assertEquals(0, sector(Id.FIELD_3, new Vector(1, 2), new Vector(-1, -2))
+                .force(ChargeType.POSITIVE).y());
+    }
+
+    @Test void lateSwitchBypassAndPushingAgainstWallDoNotCount() {
+        var s = sector(Id.FIELD_2, new Vector(-1, 0));
+        var attempt = new PlanaltoFieldMechanics();
+        assertFalse(attempt.advance(s, ChargeType.NEGATIVE, 90, 15, 104, 15));
+        assertFalse(attempt.advance(s, ChargeType.NEUTRAL, 5, 15, 95, 15));
+        assertFalse(attempt.advance(s, ChargeType.NEGATIVE, 95, 15, 95, 15));
+        assertFalse(attempt.advance(s, ChargeType.NEGATIVE, 95, 15, 104, 15));
+        assertFalse(attempt.advance(s, ChargeType.NEGATIVE, 104, 15, 115, 15));
+        assertTrue(attempt.advance(s, ChargeType.NEGATIVE, 5, 15, 104, 15));
+    }
+}
