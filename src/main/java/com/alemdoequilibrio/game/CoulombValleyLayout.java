@@ -41,12 +41,11 @@ final class CoulombValleyLayout {
     static final String PYLON_NEG_INTERACTION = "COULOMB_PYLON_NEG";
 
     static final int NOTCH = 4 * TILE_SIZE;
-    // Coordenadas locais do sprite de trilho exibido a 760 x 87.
-    static final int RAIL_CENTER_Y = 28;
+    // A placa de distância fica 30 px abaixo do eixo do trilho.
     static final double MARKER_WIDTH = 44;
     static final double MARKER_HEIGHT = 28;
     static final double MARKER_D_X = PYLON_POS_X + (PYLON_POS_WIDTH - MARKER_WIDTH) / 2;
-    static final double MARKER_D_Y = PYLON_POS_Y + PYLON_POS_HEIGHT - 8 - RAIL_CENTER_Y + 58;
+    static final double MARKER_D_Y = PYLON_POS_Y + PYLON_POS_HEIGHT - 8 + 30;
     static final String MARKER_D_INTERACTION = "COULOMB_MARKER_D";
 
     static final double MARKER_2D_X = MARKER_D_X - NOTCH;
@@ -69,7 +68,8 @@ final class CoulombValleyLayout {
     static final double MONOLITH_CHECKPOINT_Y =
             MONOLITH_Y + MONOLITH_HEIGHT + 10;
 
-    static final int BENCH_X = 520, BENCH_Y = 1310;
+    static final int BENCH_X = 520, BENCH_Y = 1281;
+    static final int BENCH_WIDTH = 108, BENCH_HEIGHT = 63;
     static final int RAIL_LEFT = 1000;
     static final int RAIL_RIGHT = 1760;
     static final int BARRIER_COL = 47;

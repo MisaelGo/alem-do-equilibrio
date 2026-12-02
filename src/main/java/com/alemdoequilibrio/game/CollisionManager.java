@@ -138,7 +138,8 @@ public class CollisionManager {
 
             case COULOMB_VALLEY -> {
                 addCoulombValleyWallCollisions();
-                addObstacle(CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y, 108, 34);
+                addObstacle(CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y,
+                        CoulombValleyLayout.BENCH_WIDTH, CoulombValleyLayout.BENCH_HEIGHT);
             }
 
             case FACTION_CROSSROADS,

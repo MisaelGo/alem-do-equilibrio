@@ -96,6 +96,7 @@ public class ZoneManager {
     private final ChapterProgress chapterProgress;
 
     private Group coulombPositive, coulombNegative, coulombArc;
+    private Circle positiveLamp, negativeLamp;
 
     private Group ceramicPileVisual;
 
@@ -774,7 +775,7 @@ public class ZoneManager {
                 new SceneryInteractable(
                         "a Balança de Torção de Coulomb",
                         CoulombValleyLayout.TORSION_BALANCE_INTERACTION,
-                        x, y + h - 25, w, 25
+                        x, balance.getLayoutY(), w, balance.getBoundsInLocal().getHeight()
                 )
         );
     }
@@ -811,17 +812,44 @@ public class ZoneManager {
                     metal(right, railY - 1, gateX + 9 - right, 2, copper),
                     metal(gateX + 5, Math.min(terminal, railY), 6,
                             Math.abs(terminal - railY), copper));
-            ImageView rail = coulombSprite(positive ? "coulomb_rail_positive.png"
-                    : "coulomb_rail_negative.png", right - left);
-            rail.relocate(left, railY - CoulombValleyLayout.RAIL_CENTER_Y);
-            floor.getChildren().add(rail);
+            for (int tie = left; tie <= right; tie += 20) {
+                floor.getChildren().add(metal(tie - 3, railY - 12, 7, 25, "#55443c"));
+            }
+            for (int offset : new int[]{-7, 6}) {
+                floor.getChildren().addAll(metal(left, railY + offset, right - left, 5, "#29353b"),
+                        metal(left, railY + offset, right - left, 2, "#a6a79a"));
+            }
+            for (int end : new int[]{left, right}) {
+                floor.getChildren().add(metal(end - 5, railY - 14, 10, 29, "#39434a"));
+            }
+            int direction = positive ? -1 : 1;
+            double initial = positive ? CoulombValleyLayout.PYLON_POS_X : CoulombValleyLayout.PYLON_NEG_X;
+            double fixed = initial + 40 - direction * CoulombValleyLayout.NOTCH;
+            floor.getChildren().addAll(metal(fixed - 12, railY - 20, 24, 24, "#be936a"),
+                    metal(fixed - 7, railY - 10, 14, 4, "#35414b"),
+                    metal(fixed - 2, railY - 15, 4, 14, "#35414b"));
+            for (int i = 1; i <= 3; i++) {
+                double slot = fixed + direction * i * CoulombValleyLayout.NOTCH;
+                floor.getChildren().add(metal(slot - 2, railY + 11, 4, 19, copper));
+                Label plate = new Label(i == 1 ? "d" : i + "d");
+                plate.setAlignment(javafx.geometry.Pos.CENTER);
+                plate.setPrefSize(CoulombValleyLayout.MARKER_WIDTH, CoulombValleyLayout.MARKER_HEIGHT);
+                plate.setStyle("-fx-background-color: #35414b; -fx-text-fill: #ffe2a1; -fx-font-weight: bold;");
+                plate.relocate(slot - CoulombValleyLayout.MARKER_WIDTH / 2, railY + 30);
+                floor.getChildren().add(plate);
+            }
+            Circle lamp = new Circle(positive ? right : left, railY, 4);
+            floor.getChildren().add(lamp);
+            if (positive) positiveLamp = lamp;
+            else negativeLamp = lamp;
             floor.getChildren().addAll(metal(gateX - 16, terminal - 9, 48, 18, "#29343e"),
                     metal(gateX - 9, terminal - 5, 34, 10, "#848e8d"),
                     metal(gateX + 2, terminal - 5, 12, 10, copper));
         }
-        ImageView bench = coulombSprite("coulomb_research_bench.png", 108);
-        bench.relocate(CoulombValleyLayout.BENCH_X,
-                CoulombValleyLayout.BENCH_Y + 34 - bench.getBoundsInLocal().getHeight());
+        ImageView bench = coulombSprite("coulomb_research_bench.png", CoulombValleyLayout.BENCH_WIDTH);
+        bench.setFitHeight(CoulombValleyLayout.BENCH_HEIGHT);
+        bench.setPreserveRatio(false);
+        bench.relocate(CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y);
         floor.getChildren().add(bench);
         worldLayer.getChildren().add(floor);
 
@@ -842,17 +870,36 @@ public class ZoneManager {
         coulombNegative = addCoulombPylon(false, CoulombValleyLayout.PYLON_NEG_X);
     }
 
+    private static Polygon facet(String color, double... points) {
+        Polygon face = new Polygon(points);
+        face.setFill(Color.web(color));
+        return face;
+    }
+
     private Group addCoulombPylon(boolean positive, double x) {
         double y = positive ? CoulombValleyLayout.PYLON_POS_Y : CoulombValleyLayout.PYLON_NEG_Y;
         Group trolley = new Group(
                 metal(0, 100, 80, 16, "#313c42"), metal(4, 100, 72, 4, "#a3a7a1"),
                 metal(8, 116, 12, 4, "#273036"), metal(60, 116, 12, 4, "#273036"));
-        String filename = positive ? "coulomb_obelisk_pos.png" : "coulomb_obelisk_neg.png";
-        ImageView stone = new ImageView(resourceManager.getImage("/images/" + filename));
-        stone.setFitHeight(102);
-        stone.setPreserveRatio(true);
-        stone.setSmooth(false);
-        stone.setLayoutX((80 - stone.getBoundsInLocal().getWidth()) / 2);
+        String rim = positive ? "#efad80" : "#9cdae5";
+        String light = positive ? "#ffdabb" : "#c9f8ff";
+        String gem = positive ? "#e85b48" : "#39b7e2";
+        String shade = positive ? "#973944" : "#28658e";
+        Group stone = new Group(
+                facet("#303840", 10,100, 13,85, 20,80, 25,43, 19,33, 26,22,
+                        54,22, 61,33, 55,43, 60,80, 67,85, 70,100),
+                facet("#657178", 18,86, 27,79, 31,43, 49,43, 54,79, 62,86),
+                facet("#46505b", 41,44, 50,43, 55,80, 62,86, 42,81),
+                metal(38, 45, 4, 37, gem),
+                facet(shade, 26,24, 40,0, 54,24, 49,36, 40,43, 31,36),
+                facet(gem, 26,24, 40,0, 43,25, 40,39),
+                facet(light, 29,23, 39,6, 37,24),
+                facet(rim, 20,28, 29,33, 40,42, 51,33, 60,28, 54,42, 40,48, 26,42),
+                facet("#262f39", 26,61, 32,53, 48,53, 54,61, 49,73, 31,73),
+                metal(33, 61, 14, 4, light),
+                metal(16, 86, 48, 4, rim), metal(12, 92, 56, 7, "#47515a"),
+                metal(28, 92, 24, 3, gem));
+        if (positive) stone.getChildren().add(metal(38, 56, 4, 14, light));
         Group pylon = new Group(trolley, stone);
         pylon.setLayoutX(x);
         pylon.setLayoutY(y);
@@ -877,6 +924,8 @@ public class ZoneManager {
         coulombNegative.setLayoutX(CoulombValleyLayout.PYLON_NEG_X
                 + (state.negativeDistance() - 1) * CoulombValleyLayout.NOTCH);
         coulombArc.setVisible(!state.stabilized());
+        positiveLamp.setFill(Color.web(state.isSafe(CoulombCorridorPuzzle.Rail.POSITIVE) ? "#a6eac7" : "#ffae66"));
+        negativeLamp.setFill(Color.web(state.isSafe(CoulombCorridorPuzzle.Rail.NEGATIVE) ? "#a6eac7" : "#ffae66"));
     }
 
     private void addCoulombDistanceStations() {
