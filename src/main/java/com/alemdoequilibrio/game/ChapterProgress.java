@@ -33,6 +33,7 @@ public class ChapterProgress {
     private boolean neutralBorderIntroSeen;
 
     private boolean insulatorTrailIntroSeen;
+    private boolean crossroadsEliaConsulted;
 
     public ChapterProgress() {
 
@@ -65,6 +66,21 @@ public class ChapterProgress {
 
         monolithActivated = false;
         defeatedEnemyIds = new HashSet<>();
+    }
+
+    /** A conversa final com Élia só conta depois de Mara e da máquina. */
+    public boolean markCrossroadsEliaConsulted() {
+        if (crossroadsEliaConsulted
+                || !hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)
+                || !hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION)) {
+            return false;
+        }
+        crossroadsEliaConsulted = true;
+        return true;
+    }
+
+    public boolean hasConsultedCrossroadsElia() {
+        return crossroadsEliaConsulted;
     }
 
     /** Ativa apenas uma vez a recuperação e o checkpoint do monólito. */
@@ -409,6 +425,7 @@ public class ChapterProgress {
             );
         }
 
+        this.crossroadsEliaConsulted = false;
         this.learnedTopics.clear();
 
         this.learnedTopics.addAll(
