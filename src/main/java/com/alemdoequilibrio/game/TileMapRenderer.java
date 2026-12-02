@@ -94,7 +94,11 @@ public final class TileMapRenderer {
         int rows = (int) (height / tileSize);
 
         ZoneTheme theme = getThemeForZone(zone, resourceManager);
-        Random rand = new Random(101 + zone.ordinal());
+        if (zone == ExplorationZone.FIELD_PLATEAU) {
+            PlateauTerrain.draw(gc, columns, rows, tileSize, theme.ground, theme.path, theme.wall);
+            root.getChildren().add(0, canvas);
+            return;
+        }
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
@@ -105,8 +109,6 @@ public final class TileMapRenderer {
                 boolean isWall;
                 if (zone == ExplorationZone.INSULATOR_TRAIL) {
                     isWall = InsulatorTrailLayout.isWallTile(col, row, columns, rows);
-                } else if (zone == ExplorationZone.FIELD_PLATEAU) {
-                    isWall = FieldPlateauLayout.isWallTile(col, row, columns, rows);
                 } else if (zone == ExplorationZone.COULOMB_VALLEY) {
                     isWall = CoulombValleyLayout.isWallTile(col, row, columns, rows);
                 } else if (zone == ExplorationZone.FACTION_CROSSROADS) {

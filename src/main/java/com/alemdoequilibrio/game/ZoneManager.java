@@ -981,6 +981,7 @@ public class ZoneManager {
         );
 
         for (var sector : PlanaltoSectors.ALL) {
+            worldLayer.getChildren().add(new PlateauFieldView(sector));
             for (var pylon : FieldPlateauLayout.pylons(sector)) {
                 String filename = pylon.positive() ? "coulomb_obelisk_pos.png" : "coulomb_obelisk_neg.png";
                 ImageView sprite = coulombSprite(filename, 48);
@@ -1031,39 +1032,6 @@ public class ZoneManager {
         addNpc(
                 ion,
                 Color.GOLDENROD
-        );
-
-        /*
-         * A direção é indicada pela própria
-         * geometria das setas e pelo símbolo E,
-         * não apenas por cor.
-         */
-        addFieldArrow(
-                1200,
-                1400,
-                180,
-                -100
-        );
-
-        addFieldArrow(
-                1550,
-                1200,
-                220,
-                0
-        );
-
-        addFieldArrow(
-                1950,
-                1000,
-                160,
-                130
-        );
-
-        addFieldArrow(
-                2350,
-                1350,
-                -180,
-                80
         );
 
         createReturnArea(
@@ -1225,6 +1193,14 @@ public class ZoneManager {
                 "-fx-font-size: 28px;"
                 + "-fx-font-weight: bold;"
         );
+
+        if (currentZone == ExplorationZone.FIELD_PLATEAU) {
+            title.setStyle("-fx-text-fill: #e0e9df; -fx-font-family: monospace;"
+                    + " -fx-font-size: 23px; -fx-font-weight: bold;");
+            title.relocate(80, FieldPlateauLayout.GATE_Y - 75);
+            worldLayer.getChildren().add(title);
+            return;
+        }
 
         title.relocate(
                 80,
@@ -1427,6 +1403,11 @@ public class ZoneManager {
                             npc.getName()
                     );
 
+            if (currentZone == ExplorationZone.FIELD_PLATEAU) {
+                name.setStyle("-fx-text-fill: #eef4df; -fx-background-color: #283a45;"
+                        + " -fx-font-family: monospace; -fx-padding: 1 4;");
+            }
+
             name.relocate(
                     npc.getX(),
                     npc.getY() - 25
@@ -1572,112 +1553,6 @@ public class ZoneManager {
                 );
     }
 
-    private void addFieldArrow(
-            double x,
-            double y,
-            double dx,
-            double dy) {
-
-        double endX =
-                x + dx;
-
-        double endY =
-                y + dy;
-
-        Line line =
-                new Line(
-                        x,
-                        y,
-                        endX,
-                        endY
-                );
-
-        line.setStroke(
-                Color.DARKBLUE
-        );
-
-        line.setStrokeWidth(
-                6
-        );
-
-        double angle =
-                Math.atan2(
-                        dy,
-                        dx
-                );
-
-        double length =
-                20;
-
-        double spread =
-                Math.toRadians(
-                        28
-                );
-
-        double x1 =
-                endX
-                - length
-                * Math.cos(
-                        angle - spread
-                );
-
-        double y1 =
-                endY
-                - length
-                * Math.sin(
-                        angle - spread
-                );
-
-        double x2 =
-                endX
-                - length
-                * Math.cos(
-                        angle + spread
-                );
-
-        double y2 =
-                endY
-                - length
-                * Math.sin(
-                        angle + spread
-                );
-
-        Polygon arrowHead =
-                new Polygon(
-                        endX,
-                        endY,
-                        x1,
-                        y1,
-                        x2,
-                        y2
-                );
-
-        arrowHead.setFill(
-                Color.DARKBLUE
-        );
-
-        Label label =
-                new Label("E");
-
-        label.setStyle(
-                "-fx-font-size: 18px;"
-                + "-fx-font-weight: bold;"
-        );
-
-        label.relocate(
-                x + dx / 2.0,
-                y + dy / 2.0
-        );
-
-        worldLayer
-                .getChildren()
-                .addAll(
-                        line,
-                        arrowHead,
-                        label
-                );
-    }
-
     private void addEquipotentialRing(
             double centerX,
             double centerY,
@@ -1776,6 +1651,10 @@ public class ZoneManager {
                         "→ " + destination
                 );
 
+        if (currentZone == ExplorationZone.FIELD_PLATEAU) {
+            exitLabel.setStyle("-fx-text-fill: #eff9e6; -fx-background-color: #273849;"
+                    + " -fx-padding: 3 7; -fx-font-weight: bold;");
+        }
         exitLabel.relocate(
                 currentZone == ExplorationZone.INSULATOR_TRAIL
                         || currentZone == ExplorationZone.FIELD_PLATEAU
