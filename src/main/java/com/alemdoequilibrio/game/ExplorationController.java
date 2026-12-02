@@ -863,6 +863,26 @@ public class ExplorationController {
     private void startInteractionDialogue(
             Interactable interactable) {
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
+            if (interactable instanceof Merchant) {
+                if (!chapterProgress.crossedPlateau()) {
+                    dialogueController.startDialogue("ION_FIELD_WAIT");
+                    return;
+                }
+                if (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)) {
+                    dialogueController.startDialogue("ION_FIELD_DONE");
+                    return;
+                }
+            }
+            if ("VECTOR_FIELD".equals(interactable.getDialogueId())
+                    && chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD)) {
+                dialogueController.startDialogue(chapterProgress.crossedPlateau() ? "VECTOR_FIELD_DONE"
+                        : "VECTOR_FIELD_HINT_" + (chapterProgress.getFieldSectorsCompleted() + 1));
+                return;
+            }
+        }
+
+
         if (zoneManager.getCurrentZone()
                 == ExplorationZone.NEUTRAL_BORDER
                 && interactable
@@ -1076,6 +1096,9 @@ public class ExplorationController {
                         : merchant
                                 .getFailureDialogueId();
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
+            resultDialogueId = success ? "ION_FIELD_DONE" : "ION_FIELD_RETRY";
+        }
         if (resultDialogueId != null
                 && !resultDialogueId.isBlank()) {
 
@@ -1356,6 +1379,10 @@ public class ExplorationController {
         // Só o primeiro diálogo concluído registra e notifica o conceito.
         if (recordNewKnowledge(chapterProgress, topic)) {
 
+            if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU
+                    && topic == KnowledgeTopic.KNOW_FIELD) {
+                chapterProgress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
+            }
             hud.showConceptLearned(
                     topic
             );
@@ -1925,7 +1952,8 @@ public class ExplorationController {
                 yield corridor.stabilized() ? null : "COULOMB_EXIT_NEED_CORRIDOR";
             }
             case FIELD_PLATEAU -> !progress.hasLearned(KnowledgeTopic.KNOW_FIELD)
-                    ? "FIELD_EXIT_NEED_VETOR" : hasQuizAndReward(progress, hero,
+                    ? "FIELD_EXIT_NEED_VETOR" : !progress.crossedPlateau()
+                    ? "FIELD_EXIT_NEED_SECTORS" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_FIELD, AbilityRegistry.FIELD_IMPULSE_ID)
                     ? null : "FIELD_EXIT_NEED_ION";
             case EQUIPOTENTIAL_RUINS -> !progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)

@@ -243,29 +243,23 @@ VECTOR_CORRIDOR_HINT;Vetor;Qual luz ainda está laranja? Afaste a torre daquele 
 VECTOR_CORRIDOR_HINT;Vetor;Olhe as cargas das torres: +1 na laranja e −2 na azul, na mesma unidade. O menos indica atração pelo quadradinho positivo. O 2 explica por que a azul sente o dobro da força à mesma distância.
 VECTOR_CORRIDOR_COMPLETE;Vetor;Ouviu o clique? Os freios prenderam as torres e o circuito desligou a barreira. O caminho para o Planalto está livre.
 
-VECTOR_FIELD;Vetor;Viajante, olhe para o chão! Olhe para o ar!
-VECTOR_FIELD;Herói;Eu estou vendo essas correntes brilhantes. É como se houvesse uma 'correnteza' invisível puxando a energia.
-VECTOR_FIELD;Vetor;Isso é o campo elétrico visível! Ele está mapeando todo o planalto.
-VECTOR_FIELD;Herói;Campo elétrico?
-VECTOR_FIELD;Vetor;Imagine que a região inteira está preenchida por essa aura. O campo indica a força, e em qual direção, uma carga de teste positiva seria empurrada se fosse jogada ali.
-VECTOR_FIELD;Herói;Então é como um mapa de trânsito da energia?
-VECTOR_FIELD;Vetor;Perfeito! E como a força é uma grandeza vetorial, o campo também tem direção. É por isso que você está vendo essas linhas de força desenhadas no ar.
-VECTOR_FIELD;Herói;E qual é a regra para ler essas linhas de força? Como eu sei para onde a correnteza vai me levar?
-VECTOR_FIELD;Vetor;É simples: as linhas do campo elétrico sempre apontam para fora de uma carga positiva, e entram em uma carga negativa.
-VECTOR_FIELD;Herói;Elas nascem no 'mais' e morrem no 'menos'.
-VECTOR_FIELD;Vetor;Exatamente. E com várias cargas espalhadas pelo planalto, o campo elétrico que você vê é a soma vetorial das contribuições de todas elas.
-VECTOR_FIELD;Herói;Essas correntes mais intensas ali na frente... elas convergem todas para aquelas ruínas ao longe.
-VECTOR_FIELD;Vetor;O epicentro do distúrbio está lá. Mas preste atenção: não lute às cegas neste lugar. Leia as setas e as linhas de campo no chão da arena.
-VECTOR_FIELD;Vetor;Se você souber ler a direção do campo antes de agir, poderá prever o movimento da energia inimiga. O entendimento lhe dará a vantagem tática antes mesmo do golpe!
-
-ION_INTRO_II;Íon;Ora, ora, o nosso viajante não virou poeira cósmica afinal.
-ION_INTRO_II;Herói;Quase. Mas os conselhos do Vetor me mantiveram inteiro.
-ION_INTRO_II;Íon;Ele é um entusiasta das setas, mas tem o seu valor. Vejo que já está observando as correntes invisíveis que cruzam este planalto.
-ION_INTRO_II;Herói;O campo elétrico. Sim.
-ION_INTRO_II;Íon;Como já lhe disse, o conhecimento vale mais do que a moeda. Mostre-me que compreendeu a força invisível que rege as distâncias e as direções por aqui.
-ION_INTRO_II;Íon;Está pronto para um novo teste? Tenho uma técnica de combate que se adequa perfeitamente a quem sabe ler o campo de batalha.
-ION_INTRO_II;Herói;Pode fazer as perguntas, Íon.
-
+VECTOR_FIELD;Vetor;Lembra dos trilhos do Vale? Lá você movia as fontes para mudar a força. Aqui as fontes ficam no lugar. Quem vai mudar de carga é você.
+VECTOR_FIELD;Herói;Então o que essas setas medem?
+VECTOR_FIELD;Vetor;O campo elétrico, E. A seta mostra para onde uma carga positiva seria empurrada. A força é F = qE. Inverta o sinal da carga e a força inverte o sentido.
+VECTOR_FIELD;Vetor;Siga a indicação de entrada. Na faixa, use 1 para ficar positivo, 2 para negativo e 3 para neutro. Você ainda pode andar enquanto o campo age.
+VECTOR_FIELD;Herói;Primeiro vou deixar o campo me levar. Se a próxima seta apontar para trás, troco o sinal.
+VECTOR_FIELD;Vetor;Isso. Pegue impulso desde a entrada. Na terceira faixa há dois campos ao mesmo tempo. Veja para onde a soma das setas empurra você.
+VECTOR_FIELD_HINT_1;Vetor;Entre pelo oeste e use 1. Deixe o campo empurrar você por pelo menos metade do caminho até a margem leste.
+VECTOR_FIELD_HINT_2;Vetor;A seta aponta para oeste e a margem fica a leste. Volte à entrada da segunda faixa e experimente a carga negativa com 2.
+VECTOR_FIELD_HINT_3;Vetor;As componentes leste e oeste se anulam. As duas componentes para o norte se somam. Com 3 você pode seguir em frente sem desvio.
+VECTOR_FIELD_DONE;Vetor;Você chegou até a última margem. Conte a Íon como fez para atravessar.
+ION_FIELD_WAIT;Íon;Encontre Vetor e atravesse as três faixas. Quando voltar, quero ouvir o que aconteceu com a sua carga.
+ION_INTRO_II;Íon;Vi você cruzar a faixa das duas fontes. Se você ficar neutro ali, o campo some?
+ION_INTRO_II;Herói;Não. As fontes continuam lá. É a força elétrica sobre mim que cai a zero.
+ION_INTRO_II;Íon;Vamos testar essa leitura. Se conseguir prever a força, posso ensinar o Impulso de Campo.
+ION_FIELD_RETRY;Íon;Lembre da segunda faixa. Trocar o sinal da carga inverteu a força. Quando quiser, tente de novo.
+ION_FIELD_DONE;Íon;O Impulso de Campo é seu. A passagem para as Ruínas Equipotenciais está livre.
+FIELD_EXIT_NEED_SECTORS;Herói;Ainda preciso alcançar as três margens indicadas por Vetor.
 SERA_POTENTIAL;Sera;Pare. Não dê mais nenhum passo, a menos que saiba exatamente onde está pisando, viajante.
 SERA_POTENTIAL;Herói;O chão deste santuário... está marcado por anéis e arcos concêntricos de luz.
 SERA_POTENTIAL;Sera;Aproxime-se com reverência. Esta é a malha da estabilidade. As antigas superfícies equipotenciais.

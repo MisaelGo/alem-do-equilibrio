@@ -58,6 +58,10 @@ final class NavigationScenarioChecks {
         assertEquals("FIELD_EXIT_NEED_VETOR", ExplorationController.progressionExitBlocker(
                 ExplorationZone.FIELD_PLATEAU, progress, hero));
         progress.learn(KnowledgeTopic.KNOW_FIELD);
+        assertEquals("FIELD_EXIT_NEED_SECTORS", ExplorationController.progressionExitBlocker(
+                ExplorationZone.FIELD_PLATEAU, progress, hero));
+        for (var sector : PlanaltoSectors.ALL) assertTrue(progress.completeFieldSector(sector.id()));
+
         assertEquals("FIELD_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
                 ExplorationZone.FIELD_PLATEAU, progress, hero));
         progress.completeQuiz(KnowledgeTopic.KNOW_FIELD);
@@ -105,7 +109,7 @@ final class NavigationScenarioChecks {
         DialogueRepository repository = new DialogueRepository();
         for (String id : new String[]{"CROSSROADS_EXIT_NEED_ION", "COULOMB_EXIT_NEED_CONCEPT",
                 "COULOMB_EXIT_NEED_CORRIDOR", "VECTOR_CORRIDOR_COMPLETE", "VECTOR_CORRIDOR_HINT",
-                "FIELD_EXIT_NEED_VETOR", "FIELD_EXIT_NEED_ION", "RUINS_EXIT_NEED_SERA",
+                "FIELD_EXIT_NEED_VETOR", "FIELD_EXIT_NEED_SECTORS", "FIELD_EXIT_NEED_ION", "RUINS_EXIT_NEED_SERA",
                 "RUINS_EXIT_NEED_ION"}) {
             assertFalse(repository.getDialogue(id).isEmpty(), id);
         }
