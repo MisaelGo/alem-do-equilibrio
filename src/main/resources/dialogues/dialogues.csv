@@ -144,27 +144,33 @@ MARA_CROSSROADS;Mara;Mara, dos Prótons. E você? Parece perdido.
 MARA_CROSSROADS;Herói;Cheguei a Eletéria há pouco tempo. Estou procurando um Fragmento desaparecido.
 MARA_CROSSROADS;Mara;O Fragmento? Então já ouviu falar das anomalias.
 MARA_CROSSROADS;Herói;Nilo e Élia me contaram das descargas. E vi o perigo na Trilha dos Isolantes.
-MARA_CROSSROADS;Mara;Aqui temos outro problema: Prótons e Elétrons se acusam de causar o desequilíbrio.
-MARA_CROSSROADS;Herói;E você também culpa os Elétrons?
-MARA_CROSSROADS;Mara;Já desconfiei deles. Mas desconfiança não é prova.
-MARA_CROSSROADS;Herói;O que vocês descobriram?
+MARA_CROSSROADS;Mara;Aqui, Prótons e Elétrons se acusam de causar o desequilíbrio.
+MARA_CROSSROADS;Herói;E existe alguma prova contra uma das facções?
+MARA_CROSSROADS;Mara;Ainda não. Construímos juntos uma máquina para estudar as cargas. Seus três dispositivos ficaram desequilibrados após as anomalias.
+MARA_CROSSROADS;Herói;Como essa máquina pode ajudar a descobrir o que aconteceu?
 MARA_CROSSROADS;Mara;Em um sistema isolado, a carga elétrica total se conserva. Ela não é criada nem destruída; pode ser transferida entre corpos.
-MARA_CROSSROADS;Herói;Então, se um corpo ganha elétrons, outro precisa perdê-los?
-MARA_CROSSROADS;Mara;Exato. Precisamos entender essas transferências antes de apontar culpados.
-MARA_CROSSROADS;Herói;Será que o Fragmento tem relação com as anomalias?
-MARA_CROSSROADS;Mara;Talvez. Antes de seguir ao Vale de Coulomb, use a máquina ao norte da aldeia dos Elétrons. Transfira elétrons entre os três dispositivos do painel até neutralizá-los.
+MARA_CROSSROADS;Herói;Então, se um dispositivo ganha elétrons, outro precisa perdê-los?
+MARA_CROSSROADS;Mara;Exato. Se neutralizar os três dispositivos transferindo elétrons, verá como as cargas se redistribuem sem alterar o total.
+MARA_CROSSROADS;Herói;Onde posso encontrar essa máquina?
+MARA_CROSSROADS;Mara;Ela está em algum lugar da Encruzilhada. Procure por ela, restaure o equilíbrio e depois converse com Élia. Talvez isso nos ajude a entender as anomalias.
 
-MARA_CROSSROADS_REPEAT;Mara;Lembre-se: a carga total se conserva em um sistema isolado.
-MARA_CROSSROADS_REPEAT;Mara;Na máquina ao norte da aldeia dos Elétrons, você pode mover um elétron por vez entre os três dispositivos. Tente deixá-los neutros.
+MARA_CROSSROADS_REPEAT;Mara;A máquina está em algum lugar da Encruzilhada. Continue procurando.
+MARA_CROSSROADS_REPEAT;Mara;Transfira um elétron por vez até neutralizar os três dispositivos. Lembre-se: a carga total se conserva.
+
+MARA_CROSSROADS_COMPLETE;Mara;Você estabilizou a máquina! As cargas mudaram de lugar, mas o total permaneceu o mesmo.
+MARA_CROSSROADS_COMPLETE;Mara;Ainda precisamos descobrir a causa das anomalias. Élia pode ajudá-lo.
 
 ELIA_CROSSROADS;Élia;Viajante! Vejo que conseguiu atravessar a trilha. Encontrou alguma pista sobre as anomalias?
-ELIA_CROSSROADS;Herói;Sim. Conversei com Mara sobre o conflito entre Prótons e Elétrons.
-ELIA_CROSSROADS;Élia;Mara pode ser teimosa, mas os cálculos dela costumam estar certos. O que ela descobriu?
-ELIA_CROSSROADS;Herói;Ela explicou que a carga elétrica total de um sistema isolado se conserva. Precisamos descobrir como essas cargas estão sendo transferidas.
-ELIA_CROSSROADS;Élia;Isso confirma parte das nossas suspeitas. Os registros mostram alterações incomuns na distribuição das cargas. Talvez a origem do distúrbio esteja além desta região.
-ELIA_CROSSROADS;Herói;Então nenhuma das facções é necessariamente culpada?
-ELIA_CROSSROADS;Élia;Exatamente. Ainda precisamos de provas. No Vale de Coulomb existem instrumentos que podem nos ajudar a entender o que está acontecendo e talvez encontrar uma pista do Fragmento.
-ELIA_CROSSROADS;Herói;Então é para lá que vou. Preciso descobrir o que está causando tudo isso.
+ELIA_CROSSROADS;Herói;Conversei com Mara e consegui neutralizar os três dispositivos da máquina.
+ELIA_CROSSROADS;Élia;Conseguiu? Então a carga total permaneceu a mesma durante as transferências?
+ELIA_CROSSROADS;Herói;Sim. Os elétrons apenas mudaram de dispositivo. Nenhuma carga foi criada ou destruída.
+ELIA_CROSSROADS;Élia;Isso confirma que o desequilíbrio pode resultar de uma redistribuição das cargas. Não é prova de sabotagem.
+ELIA_CROSSROADS;Herói;Então o Fragmento ainda pode ter relação com as anomalias?
+ELIA_CROSSROADS;Élia;Talvez. No Vale de Coulomb há instrumentos que podem nos ajudar a descobrir a origem do distúrbio.
+ELIA_CROSSROADS;Herói;Vou seguir para o Vale. Precisamos encontrar esse Fragmento.
+
+ELIA_CROSSROADS_PENDING;Élia;Mara me falou da máquina. Tente estabilizá-la antes de seguirmos com a investigação.
+ELIA_CROSSROADS_PENDING;Élia;Quando conseguir, volte aqui. Precisamos entender o que essas transferências nos mostram.
 
 ION_FIRST_MEETING;Íon;Ora, ora... não é todo dia que alguém aparece por aqui com essa cara de quem caiu no lugar errado.
 ION_FIRST_MEETING;Herói;Dá para perceber tão fácil assim?
