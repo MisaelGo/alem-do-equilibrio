@@ -17,7 +17,10 @@ class FieldPlateauScenarioChecks {
             int first = rows, last = -1;
             for (int row = 0; row < rows; row++) {
                 boolean wall = FieldPlateauLayout.isWallTile(col, row, columns, rows);
-                assertEquals(wall, collisions.collides(col * tile + 1, row * tile + 1, 38, 38));
+                var footprint = new javafx.geometry.Rectangle2D(col * tile + 1, row * tile + 1, 38, 38);
+                boolean base = PlanaltoSectors.ALL.stream().flatMap(s -> FieldPlateauLayout.pylons(s).stream())
+                        .anyMatch(pylon -> pylon.base().intersects(footprint));
+                assertEquals(wall || base, collisions.collides(footprint.getMinX(), footprint.getMinY(), 38, 38));
                 if (FieldPlateauLayout.isPathTile(col, row)) {
                     assertFalse(wall);
                     first = Math.min(first, row);

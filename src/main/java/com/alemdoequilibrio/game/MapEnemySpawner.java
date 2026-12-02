@@ -161,14 +161,14 @@ public class MapEnemySpawner {
             case FIELD_PLATEAU -> {
                 spawnEnemy(
                         new CorruptedDipole(501, ChargeType.NEGATIVE),
-                        1400,
-                        1250
+                        FieldPlateauLayout.DIPOLE_X,
+                        FieldPlateauLayout.DIPOLE_Y
                 );
 
                 spawnEnemy(
                         new UnstableConductor(502),
-                        2350,
-                        1000
+                        FieldPlateauLayout.CONDUCTOR_X,
+                        FieldPlateauLayout.CONDUCTOR_Y
                 );
             }
 

@@ -136,7 +136,15 @@ public class CollisionManager {
                 );
             }
 
-            case COULOMB_VALLEY, FIELD_PLATEAU -> addTerraceWallCollisions(zone);
+            case COULOMB_VALLEY -> addTerraceWallCollisions(zone);
+            case FIELD_PLATEAU -> {
+                addTerraceWallCollisions(zone);
+                for (var sector : PlanaltoSectors.ALL) {
+                    for (var pylon : FieldPlateauLayout.pylons(sector)) {
+                        obstacles.add(pylon.base());
+                    }
+                }
+            }
 
             case FACTION_CROSSROADS,
                  EQUIPOTENTIAL_RUINS,

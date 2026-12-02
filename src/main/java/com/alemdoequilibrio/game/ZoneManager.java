@@ -980,11 +980,21 @@ public class ZoneManager {
                 "PLANALTO DO CAMPO"
         );
 
+        for (var sector : PlanaltoSectors.ALL) {
+            for (var pylon : FieldPlateauLayout.pylons(sector)) {
+                String filename = pylon.positive() ? "coulomb_obelisk_pos.png" : "coulomb_obelisk_neg.png";
+                ImageView sprite = coulombSprite(filename, 48);
+                double height = 48 * sprite.getImage().getHeight() / sprite.getImage().getWidth();
+                sprite.relocate(pylon.x() - 24, pylon.footY() - height);
+                worldLayer.getChildren().add(sprite);
+            }
+        }
+
         NPC vector =
                 new NPC(
                         "Vetor",
-                        600,
-                        1650,
+                        FieldPlateauLayout.VETOR_X,
+                        FieldPlateauLayout.VETOR_Y,
                         40,
                         50,
                         KnowledgeTopic
@@ -1000,8 +1010,8 @@ public class ZoneManager {
         Merchant ion =
                 new Merchant(
                         "Íon",
-                        1250,
-                        1650,
+                        FieldPlateauLayout.ION_X,
+                        FieldPlateauLayout.ION_Y,
                         40,
                         50,
                         "ION_INTRO_II",
@@ -1768,6 +1778,7 @@ public class ZoneManager {
 
         exitLabel.relocate(
                 currentZone == ExplorationZone.INSULATOR_TRAIL
+                        || currentZone == ExplorationZone.FIELD_PLATEAU
                         ? x - 270 : x - 40,
                 y - 35
         );
