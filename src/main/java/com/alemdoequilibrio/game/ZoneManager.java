@@ -995,14 +995,6 @@ public class ZoneManager {
         double w = CoulombValleyLayout.MONOLITH_WIDTH;
         double h = CoulombValleyLayout.MONOLITH_HEIGHT;
 
-        Circle aura = new Circle(x + w / 2.0, y + h - 20, 60);
-        aura.setFill(Color.web("#D9A441", 0.25));
-        aura.setStroke(Color.web("#F8D878", 0.7));
-        aura.setStrokeWidth(2);
-        worldLayer.getChildren().add(aura);
-
-        worldLayer.getChildren().addAll(metal(x - 16, y + h - 18, w + 32, 24, "#45454a"),
-                metal(x - 12, y + h - 14, w + 24, 4, "#a49776"));
         String path = ZoneManager.class.getResource("/images/coulomb_monolith.png") == null
                 ? "/images/monolito_isolante.png" : "/images/coulomb_monolith.png";
         Image image = resourceManager.getImage(path);
@@ -1013,11 +1005,6 @@ public class ZoneManager {
         monolith.setSmooth(false);
         monolith.relocate(x, y);
         worldLayer.getChildren().add(monolith);
-
-        Label label = new Label("Monólito de Coulomb");
-        label.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #FFD700; -fx-background-color: rgba(0,0,0,0.7); -fx-padding: 3px;");
-        label.relocate(x + 5, y + h + 2);
-        worldLayer.getChildren().add(label);
 
         interactables.add(
                 new SceneryInteractable(
