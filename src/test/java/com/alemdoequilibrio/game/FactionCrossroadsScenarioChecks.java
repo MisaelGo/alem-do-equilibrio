@@ -41,7 +41,12 @@ public final class FactionCrossroadsScenarioChecks {
         assertTrue(ExplorationController.recordNewKnowledge(
                 progress, mara.getKnowledgeTopic()));
         assertFalse(ExplorationController.shouldBlockCrossroadsElia(elia, progress));
+        assertEquals("ELIA_CROSSROADS_PENDING",
+                ExplorationController.factionCrossroadsAlternateDialogue(elia, progress));
+        progress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
         assertNull(ExplorationController.factionCrossroadsAlternateDialogue(elia, progress));
+        assertEquals("MARA_CROSSROADS_COMPLETE",
+                ExplorationController.factionCrossroadsAlternateDialogue(mara, progress));
     }
 
     @Test
@@ -50,6 +55,8 @@ public final class FactionCrossroadsScenarioChecks {
         for (String id : List.of(
                 "MARA_CROSSROADS",
                 "MARA_CROSSROADS_REPEAT",
+                "MARA_CROSSROADS_COMPLETE",
+                "ELIA_CROSSROADS_PENDING",
                 "ELIA_CROSSROADS")) {
             List<DialogueLine> lines = dialogues.getDialogue(id);
             assertFalse(lines.isEmpty(), id + " não pode estar vazio.");
@@ -59,6 +66,14 @@ public final class FactionCrossroadsScenarioChecks {
         }
 
         assertEquals(8, dialogues.getDialogue("ELIA_CROSSROADS").size());
+        assertTrue(dialogues.getDialogue("MARA_CROSSROADS").stream()
+                .anyMatch(line -> line.getSpeaker().equals("Mara")
+                        && line.getText().contains("algum lugar da Encruzilhada")));
+        assertFalse(dialogues.getDialogue("MARA_CROSSROADS").stream()
+                .anyMatch(line -> line.getText().contains("ao norte")));
+        assertTrue(dialogues.getDialogue("ELIA_CROSSROADS").stream()
+                .anyMatch(line -> line.getSpeaker().equals("Herói")
+                        && line.getText().contains("neutralizar os três dispositivos")));
         assertThrows(IllegalArgumentException.class,
                 () -> dialogues.getDialogue("ELIA_CROSSROADS_AFTER_MARA"),
                 "A região não deve ter uma segunda versão da conversa com Élia.");
@@ -80,6 +95,28 @@ public final class FactionCrossroadsScenarioChecks {
         assertFalse(dialogues.getDialogue("MARA_CROSSROADS").stream()
                 .anyMatch(line -> line.getText().contains("a energia não sumiu")),
                 "Conservação de carga não deve ser confundida com energia.");
+    }
+
+    @Test
+    void completedMachineSelectsFinalDialoguesAfterSaveAndLoad() throws Exception {
+        Path file = Files.createTempFile("crossroads-machine-dialogue-", ".txt");
+        try {
+            ChapterProgress progress = new ChapterProgress();
+            NPC mara = ZoneManager.createFactionCrossroadsMara();
+            NPC elia = new NPC("Élia", 950, 1650, 40, 50, "ELIA_CROSSROADS");
+            progress.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
+            progress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+            SaveManager manager = new SaveManager(file);
+            manager.save(progress, new Hero(0, 0, 200));
+
+            ChapterProgress restored = new ChapterProgress();
+            manager.load(restored, new Hero(0, 0, 200));
+            assertEquals("MARA_CROSSROADS_COMPLETE",
+                    ExplorationController.factionCrossroadsAlternateDialogue(mara, restored));
+            assertNull(ExplorationController.factionCrossroadsAlternateDialogue(elia, restored));
+        } finally {
+            Files.deleteIfExists(file);
+        }
     }
 
     @Test
