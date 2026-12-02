@@ -218,23 +218,32 @@ public final class ChargeBalanceController {
     }
 
     public void open(Runnable onSuccess, Runnable onExit) {
-        this.onSuccess = onSuccess;
+        open(false, onSuccess, onExit);
+    }
+
+    public void open(boolean alreadyCompleted, Runnable onSuccess, Runnable onExit) {
+        this.onSuccess = alreadyCompleted ? null : onSuccess;
         this.onExit = onExit;
-        restart();
+        prepareForInspection(alreadyCompleted);
         box.setVisible(true);
         box.toFront();
         box.requestFocus();
     }
 
-    private void restart() {
-        if (isOpen() && solved) return;
-        puzzle.reset();
+    private void prepareForInspection(boolean alreadyCompleted) {
+        puzzle.prepareForInspection(alreadyCompleted);
         origin = -1;
         cursor = 0;
         lastOrigin = lastDestination = -1;
-        solved = false;
-        reset.setDisable(false);
-        refresh("Neutralize os três dispositivos. Selecione a origem.");
+        solved = puzzle.isBalanced();
+        reset.setDisable(solved);
+        refresh(solved ? "Máquina já estabilizada! Pressione E ou ESC para sair."
+                : "Neutralize os três dispositivos. Selecione a origem.");
+    }
+
+    private void restart() {
+        if (solved) return;
+        prepareForInspection(false);
     }
 
     private void choose(int device) {
