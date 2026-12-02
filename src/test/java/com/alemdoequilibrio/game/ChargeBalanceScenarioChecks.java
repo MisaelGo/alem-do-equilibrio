@@ -66,6 +66,49 @@ public final class ChargeBalanceScenarioChecks {
     }
 
     @Test
+    void inspectionRestoresAllNeutralDevicesFromSavedCompletion() throws Exception {
+        Path file = Files.createTempFile("machine-inspection-", ".txt");
+        try {
+            ChapterProgress progress = new ChapterProgress();
+            progress.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
+            ChargeBalancePuzzle puzzle = new ChargeBalancePuzzle();
+            puzzle.prepareForInspection(false);
+            assertFalse(puzzle.isBalanced());
+            for (int i = 0; i < 3; i++) assertTrue(puzzle.transferElectron(1, 0));
+            for (int i = 0; i < 2; i++) assertTrue(puzzle.transferElectron(1, 2));
+            assertTrue(puzzle.isBalanced());
+            assertTrue(ExplorationController.recordNewKnowledge(
+                    progress, KnowledgeTopic.KNOW_CHARGE_CONSERVATION));
+
+            SaveManager manager = new SaveManager(file);
+            Hero hero = new Hero(0, 0, 200);
+            manager.save(progress, hero);
+            ChapterProgress restored = new ChapterProgress();
+            manager.load(restored, hero);
+            ChargeBalancePuzzle reopened = new ChargeBalancePuzzle();
+            reopened.prepareForInspection(restored.hasLearned(
+                    KnowledgeTopic.KNOW_CHARGE_CONSERVATION));
+            assertTrue(reopened.isBalanced());
+            assertEquals(0, reopened.totalCharge());
+            for (int i = 0; i < ChargeBalancePuzzle.DEVICE_COUNT; i++) {
+                assertEquals(0, reopened.charge(i));
+            }
+            assertFalse(ExplorationController.recordNewKnowledge(
+                    restored, KnowledgeTopic.KNOW_CHARGE_CONSERVATION));
+
+            // Uma partida nova ou um save ainda incompleto não herda o equilíbrio.
+            reopened.prepareForInspection(new ChapterProgress().hasLearned(
+                    KnowledgeTopic.KNOW_CHARGE_CONSERVATION));
+            assertFalse(reopened.isBalanced());
+            assertEquals(3, reopened.charge(0));
+            assertEquals(-5, reopened.charge(1));
+            assertEquals(2, reopened.charge(2));
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
     void completedChallengeIsSavedSeparatelyFromMaraDialogue() throws Exception {
         Path file = Files.createTempFile("mara-charge-balance-", ".txt");
         try {
