@@ -16,7 +16,6 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.image.ImageView;
 import javafx.scene.media.AudioClip;
-import javafx.scene.media.MediaPlayer;
 import javafx.scene.shape.Rectangle;
 
 public class ExplorationController {
@@ -51,16 +50,8 @@ public class ExplorationController {
             HERO_START_Y = 832;
 
     private static final String
-            NEUTRAL_BORDER_MUSIC =
-                    "/audio/zone_neutral_suspense.mp3";
-
-    private static final String
             NEUTRAL_ELECTRIC_SFX =
                     "/audio/electric_shock.mp3";
-
-    private static final String
-            INSULATOR_TRAIL_MUSIC =
-                    "/audio/trilha_isolantes_trilha.mp3";
 
     private static final String
             CERAMIC_SFX =
@@ -109,11 +100,7 @@ public class ExplorationController {
 
     private final ChargeBalanceController chargeBalanceController;
 
-    private final MediaPlayer
-            neutralBorderMusicPlayer;
-
-    private final MediaPlayer
-            insulatorTrailMusicPlayer;
+    private final Soundtrack soundtrack;
 
     private final AudioClip
             neutralElectricShock;
@@ -295,26 +282,7 @@ public class ExplorationController {
 
         chargeBalanceController = new ChargeBalanceController(hudLayer, resourceManager);
 
-        neutralBorderMusicPlayer =
-                new MediaPlayer(
-                        resourceManager.getMedia(
-                                NEUTRAL_BORDER_MUSIC
-                        )
-                );
-
-        neutralBorderMusicPlayer.setCycleCount(
-                MediaPlayer.INDEFINITE
-        );
-
-        neutralBorderMusicPlayer.setVolume(
-                0.35
-        );
-
-        insulatorTrailMusicPlayer = new MediaPlayer(
-                resourceManager.getMedia(INSULATOR_TRAIL_MUSIC)
-        );
-        insulatorTrailMusicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-        insulatorTrailMusicPlayer.setVolume(0.32);
+        soundtrack = new Soundtrack(resourceManager);
 
         ceramicSound = resourceManager.getAudioClip(CERAMIC_SFX);
         ceramicSound.setVolume(0.65);
@@ -474,37 +442,21 @@ public class ExplorationController {
         updateCamera();
     }
     
-    private void updateZoneMusic(
-            ExplorationZone zone) {
-
-        if (zone == ExplorationZone.NEUTRAL_BORDER) {
-            insulatorTrailMusicPlayer.stop();
-            neutralBorderMusicPlayer.play();
+    private void updateZoneMusic(ExplorationZone zone) {
+        if (zone == ExplorationZone.FRAGMENT_CHAMBER && chapterProgress.isBossDefeated()) {
+            soundtrack.play(Soundtrack.ENDING, Soundtrack.OLD_POSITIVE, 0.28, true);
             return;
         }
-
-        neutralBorderMusicPlayer.stop();
-
-        if (zone == ExplorationZone.INSULATOR_TRAIL) {
-            insulatorTrailMusicPlayer.play();
-        } else {
-            insulatorTrailMusicPlayer.stop();
-        }
+        soundtrack.play(Soundtrack.forZone(zone), Soundtrack.fallbackForZone(zone), 0.30, true);
     }
 
-    /**
-     * Evita misturar música de exploração com a música própria da batalha.
-     * O próximo start() retoma a faixa pausada.
-     */
+    /** Evita sobrepor música de exploração e combate. */
     public void pauseZoneMusic() {
-        if (neutralBorderMusicPlayer.getStatus()
-                == MediaPlayer.Status.PLAYING) {
-            neutralBorderMusicPlayer.pause();
-        }
-        if (insulatorTrailMusicPlayer.getStatus()
-                == MediaPlayer.Status.PLAYING) {
-            insulatorTrailMusicPlayer.pause();
-        }
+        soundtrack.pause();
+    }
+
+    public void stopZoneMusic() {
+        soundtrack.stop();
     }
 
     private void positionHeroAtZoneStart(
@@ -728,6 +680,8 @@ public class ExplorationController {
                 onProgressChanged.run();
             }
         }, onQuizFinished);
+        soundtrack.play(Soundtrack.MACHINE, Soundtrack.fallbackForZone(
+                ExplorationZone.FACTION_CROSSROADS), 0.23, true);
         onQuizStarted.run();
         return true;
     }
