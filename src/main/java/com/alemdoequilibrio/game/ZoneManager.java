@@ -787,18 +787,6 @@ public class ZoneManager {
         return sprite;
     }
 
-    /** Arte final de peça única, ancorada na mesma base da composição provisória. */
-    private void useCoulombSprite(Group visual, String filename, double width, double height) {
-        String path = "/images/" + filename;
-        if (ZoneManager.class.getResource(path) != null) {
-            ImageView sprite = new ImageView(resourceManager.getImage(path));
-            sprite.setFitWidth(width);
-            sprite.setFitHeight(height);
-            sprite.setSmooth(false);
-            visual.getChildren().setAll(sprite);
-        }
-    }
-
     private static Rectangle metal(double x, double y, double w, double h, String color) {
         Rectangle plate = new Rectangle(x, y, w, h);
         plate.setFill(Color.web(color));
@@ -856,22 +844,15 @@ public class ZoneManager {
 
     private Group addCoulombPylon(boolean positive, double x) {
         double y = positive ? CoulombValleyLayout.PYLON_POS_Y : CoulombValleyLayout.PYLON_NEG_Y;
-        String accent = positive ? "#ff9b65" : "#76d9ee";
         Group trolley = new Group(
                 metal(0, 100, 80, 16, "#313c42"), metal(4, 100, 72, 4, "#a3a7a1"),
                 metal(8, 116, 12, 4, "#273036"), metal(60, 116, 12, 4, "#273036"));
-        Group stone = new Group(
-                metal(16, 92, 48, 10, "#63564b"), metal(23, 40, 34, 52, "#384650"),
-                metal(25, 40, 7, 52, "#657985"), metal(38, 42, 4, 50, accent));
-        Polygon crown = positive ? new Polygon(40,0, 60,22, 60,34, 46,44, 34,44, 20,34, 20,22)
-                : new Polygon(20,6, 32,6, 32,16, 48,16, 48,6, 60,6, 60,32, 50,44, 30,44, 20,32);
-        crown.setFill(Color.web(accent));
-        stone.getChildren().addAll(crown, metal(32, 25, 16, 4, "#263541"));
-        if (positive) {
-            stone.getChildren().add(metal(38, 19, 4, 16, "#263541"));
-        }
-        useCoulombSprite(stone, positive ? "coulomb_obelisk_pos.png" : "coulomb_obelisk_neg.png",
-                80, 102);
+        String filename = positive ? "coulomb_obelisk_pos.png" : "coulomb_obelisk_neg.png";
+        ImageView stone = new ImageView(resourceManager.getImage("/images/" + filename));
+        stone.setFitHeight(102);
+        stone.setPreserveRatio(true);
+        stone.setSmooth(false);
+        stone.setLayoutX((80 - stone.getBoundsInLocal().getWidth()) / 2);
         Group pylon = new Group(trolley, stone);
         pylon.setLayoutX(x);
         pylon.setLayoutY(y);
