@@ -975,12 +975,18 @@ public class ExplorationController {
                 && !progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT);
     }
 
-    /** As próximas conversas com Mara usam a versão reduzida. */
+    /** Seleciona a conversa de acordo com a conclusão do desafio da máquina. */
     static String factionCrossroadsAlternateDialogue(
             NPC npc, ChapterProgress progress) {
-        if (progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)
-                && "Mara".equalsIgnoreCase(npc.getName())) {
-            return "MARA_CROSSROADS_REPEAT";
+        boolean solved = progress.hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+        if ("Mara".equalsIgnoreCase(npc.getName())
+                && progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
+            return solved ? "MARA_CROSSROADS_COMPLETE" : "MARA_CROSSROADS_REPEAT";
+        }
+        if ("Élia".equalsIgnoreCase(npc.getName())
+                && progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)
+                && !solved) {
+            return "ELIA_CROSSROADS_PENDING";
         }
         return null;
     }
