@@ -105,6 +105,8 @@ public final class TileMapRenderer {
                 boolean isWall;
                 if (zone == ExplorationZone.INSULATOR_TRAIL) {
                     isWall = InsulatorTrailLayout.isWallTile(col, row, columns, rows);
+                } else if (zone == ExplorationZone.FIELD_PLATEAU) {
+                    isWall = FieldPlateauLayout.isWallTile(col, row, columns, rows);
                 } else if (zone == ExplorationZone.COULOMB_VALLEY) {
                     isWall = CoulombValleyLayout.isWallTile(col, row, columns, rows);
                 } else if (zone == ExplorationZone.FACTION_CROSSROADS) {
@@ -243,11 +245,7 @@ public final class TileMapRenderer {
                 CoulombValleyLayout.isPathTile(col, row);
 
             case FIELD_PLATEAU ->
-                // Planalto do Campo: pista elevada acompanhando os vetores de campo
-                (row >= 37 && row <= 40 && col >= 2 && col <= 25)
-                || (row >= 28 && row <= 32 && col >= 26 && col <= 60)
-                || (row >= 35 && row <= 39 && col >= 58 && col <= 77)
-                || (col >= 24 && col <= 28 && row >= 30 && row <= 39);
+                FieldPlateauLayout.isPathTile(col, row);
 
             case EQUIPOTENTIAL_RUINS ->
                 // Ruínas: calçada rúnica de ouro e círculos equipotenciais concêntricos em torno de (col 42, row 26)

@@ -1058,17 +1058,17 @@ public class ZoneManager {
 
         createReturnArea(
                 0,
-                1450,
+                FieldPlateauLayout.GATE_Y,
                 15,
-                300
+                FieldPlateauLayout.GATE_HEIGHT
         );
 
         createExitArea(
                 "Ruínas Equipotenciais",
                 WORLD_WIDTH - 15,
-                1450,
+                FieldPlateauLayout.GATE_Y,
                 15,
-                300
+                FieldPlateauLayout.GATE_HEIGHT
         );
     }
 

@@ -136,10 +136,9 @@ public class CollisionManager {
                 );
             }
 
-            case COULOMB_VALLEY -> addCoulombValleyWallCollisions();
+            case COULOMB_VALLEY, FIELD_PLATEAU -> addTerraceWallCollisions(zone);
 
             case FACTION_CROSSROADS,
-                 FIELD_PLATEAU,
                  EQUIPOTENTIAL_RUINS,
                  FRAGMENT_CHAMBER -> {
                 addStandardZoneWallCollisions(zone);
@@ -172,7 +171,7 @@ public class CollisionManager {
         }
     }
 
-    private void addCoulombValleyWallCollisions() {
+    private void addTerraceWallCollisions(ExplorationZone zone) {
         int columns = (int) (ZoneManager.WORLD_WIDTH
                 / CoulombValleyLayout.TILE_SIZE);
         int rows = (int) (ZoneManager.WORLD_HEIGHT
@@ -182,7 +181,9 @@ public class CollisionManager {
             // Um retângulo por trecho contínuo mantém o custo de movimento baixo.
             int start = -1;
             for (int col = 0; col <= columns; col++) {
-                boolean solid = col < columns && CoulombValleyLayout.isWallTile(col, row, columns, rows);
+                boolean solid = col < columns && (zone == ExplorationZone.FIELD_PLATEAU
+                        ? FieldPlateauLayout.isWallTile(col, row, columns, rows)
+                        : CoulombValleyLayout.isWallTile(col, row, columns, rows));
                 if (solid && start < 0) {
                     start = col;
                 } else if (!solid && start >= 0) {
