@@ -38,6 +38,8 @@ public final class PlanaltoFieldMechanics {
     private double assisted;
     private double frontier;
 
+    public boolean entered() { return entered; }
+
     public void reset() {
         entered = false;
         assisted = 0;
@@ -51,7 +53,10 @@ public final class PlanaltoFieldMechanics {
             reset();
             return false;
         }
-        if (sector.entry.contains(x, y)) entered = true;
+        if (sector.entry.contains(x, y)) {
+            if (frontier > 0 && !sector.entry.contains(nextX, nextY)) reset();
+            entered = true;
+        }
         if (!entered) return false;
 
         Vector start = sector.entry.center();

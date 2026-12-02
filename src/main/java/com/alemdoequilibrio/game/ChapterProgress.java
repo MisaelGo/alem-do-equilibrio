@@ -37,6 +37,20 @@ public class ChapterProgress {
 
     private CoulombCorridorPuzzle corridor = CoulombCorridorPuzzle.initial();
 
+    private int fieldSectorsCompleted;
+
+    public int getFieldSectorsCompleted() { return fieldSectorsCompleted; }
+
+    public boolean completeFieldSector(PlanaltoFieldMechanics.Id id) {
+        if (!hasLearned(KnowledgeTopic.KNOW_FIELD) || id.ordinal() != fieldSectorsCompleted) return false;
+        fieldSectorsCompleted++;
+        return true;
+    }
+
+    public boolean crossedPlateau() {
+        return fieldSectorsCompleted == PlanaltoSectors.ALL.size();
+    }
+
     public CoulombCorridorPuzzle getCorridor() {
         return corridor;
     }
