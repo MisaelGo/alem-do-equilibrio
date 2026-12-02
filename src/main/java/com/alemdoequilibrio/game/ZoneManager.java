@@ -95,6 +95,10 @@ public class ZoneManager {
 
     private final ChapterProgress chapterProgress;
 
+    private Group positivePylon;
+    private Group negativePylon;
+    private static final double COULOMB_NOTCH = 2 * CoulombValleyLayout.TILE_SIZE;
+
     private Group ceramicPileVisual;
 
     private Group ceramicBridgeVisual;
@@ -750,6 +754,38 @@ public class ZoneManager {
                         - CoulombValleyLayout.EAST_GATE_FIRST_ROW + 1)
                         * CoulombValleyLayout.TILE_SIZE
         );
+        refreshCoulombCorridor();
+    }
+
+    void refreshCoulombCorridor() {
+        CoulombCorridorPuzzle corridor = chapterProgress.getCorridor();
+        positivePylon.setTranslateX(-(corridor.positiveDistance() - 1) * COULOMB_NOTCH);
+        negativePylon.setTranslateX((corridor.negativeDistance() - 1) * COULOMB_NOTCH);
+        exitArea.setFill(corridor.stabilized() ? Color.TRANSPARENT : Color.web("#75cfff", 0.85));
+    }
+
+    /** A plataforma inteira é sólida e pode ser operada de qualquer borda. */
+    private void addCoulombRail(double x, double y, double width, double height,
+            int direction, String id, String name) {
+        double anchor = x + width / 2 - direction * COULOMB_NOTCH;
+        double centerY = y + height / 2;
+        double end = anchor + direction * 3 * COULOMB_NOTCH;
+        double left = Math.min(anchor, end) - width / 2;
+        Rectangle platform = new Rectangle(left, y, Math.abs(end - anchor) + width, height);
+        platform.setFill(Color.web("#514a40", 0.65));
+        Line track = new Line(anchor, centerY, end, centerY);
+        track.setStroke(Color.SILVER);
+        track.setStrokeWidth(4);
+        Circle fixedCharge = new Circle(anchor, centerY, 12, Color.INDIANRED);
+        Label fixedLabel = new Label("+ fixo");
+        fixedLabel.setTextFill(Color.WHITE);
+        fixedLabel.relocate(anchor - 16, centerY + 14);
+        worldLayer.getChildren().addAll(platform, track, fixedCharge, fixedLabel);
+        for (int notch = 1; notch <= 3; notch++) {
+            double at = anchor + direction * notch * COULOMB_NOTCH;
+            worldLayer.getChildren().add(new Circle(at, centerY, 5, Color.SILVER));
+        }
+        interactables.add(new SceneryInteractable(name, id, left, y, platform.getWidth(), height));
     }
 
     private void addCoulombTorsionBalance() {
@@ -818,6 +854,10 @@ public class ZoneManager {
         double w = CoulombValleyLayout.PYLON_POS_WIDTH;
         double h = CoulombValleyLayout.PYLON_POS_HEIGHT;
 
+        addCoulombRail(posX, posY, w, h, -1, CoulombValleyLayout.PYLON_POS_INTERACTION, "trilho (+)");
+        addCoulombRail(CoulombValleyLayout.PYLON_NEG_X, CoulombValleyLayout.PYLON_NEG_Y,
+                w, h, 1, CoulombValleyLayout.PYLON_NEG_INTERACTION, "trilho (−)");
+
         Group pylonPosVisual = new Group();
         Rectangle colPos = new Rectangle(w - 20, h - 30);
         colPos.setFill(Color.web("#8B4513"));
@@ -841,14 +881,6 @@ public class ZoneManager {
         pylonPosVisual.getChildren().addAll(colPos, orbPos, labelPos, titlePos);
         pylonPosVisual.relocate(posX, posY);
         worldLayer.getChildren().add(pylonPosVisual);
-
-        interactables.add(
-                new SceneryInteractable(
-                        "o Obelisco de Carga Positiva (+)",
-                        CoulombValleyLayout.PYLON_POS_INTERACTION,
-                        posX, posY, w, h
-                )
-        );
 
         double negX = CoulombValleyLayout.PYLON_NEG_X;
         double negY = CoulombValleyLayout.PYLON_NEG_Y;
@@ -877,19 +909,8 @@ public class ZoneManager {
         pylonNegVisual.relocate(negX, negY);
         worldLayer.getChildren().add(pylonNegVisual);
 
-        interactables.add(
-                new SceneryInteractable(
-                        "o Obelisco de Carga Negativa (−)",
-                        CoulombValleyLayout.PYLON_NEG_INTERACTION,
-                        negX, negY, w, h
-                )
-        );
-
-        Line fieldLine = new Line(posX + w, posY + 20, negX, negY + 20);
-        fieldLine.setStroke(Color.web("#FFD700", 0.6));
-        fieldLine.setStrokeWidth(3);
-        fieldLine.getStrokeDashArray().addAll(8.0, 4.0);
-        worldLayer.getChildren().add(fieldLine);
+        positivePylon = pylonPosVisual;
+        negativePylon = pylonNegVisual;
     }
 
     private void addCoulombDistanceStations() {

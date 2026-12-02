@@ -227,23 +227,15 @@ ION_FAILURE_I;Íon;Conhecer uma regra é diferente de entendê-la.
 ION_FAILURE_I;Íon;Volte quando estiver mais preparado. Eu estarei por aqui.
 ION_FAILURE_I;Herói;Certo. Vou tentar de novo.
 
-VECTOR_COULOMB;Vetor;Fascinante... completamente fascinante!
-VECTOR_COULOMB;Herói;Com licença. O que é fascinante?
-VECTOR_COULOMB;Vetor;Ah, um viajante! Venha ver isso. As medições de força entre esses obeliscos carregados. Estão totalmente inconsistentes com um desequilíbrio natural.
-VECTOR_COULOMB;Herói;Eu percebi que eles tremem de forma violenta quando estão perto, mas se acalmam logo que a distância aumenta um pouco.
-VECTOR_COULOMB;Vetor;Exatamente! Essa é a beleza da Lei de Coulomb. A distância é o segredo de tudo.
-VECTOR_COULOMB;Herói;Se eu me afastar um pouco, a força diminui. Isso não é meio óbvio?
-VECTOR_COULOMB;Vetor;Intuitivo, sim, mas não linear! Se você simplesmente dobrar a distância entre duas cargas, a força elétrica não cai pela metade.
-VECTOR_COULOMB;Herói;Não? Então cai quanto?
-VECTOR_COULOMB;Vetor;Ela cai com o *quadrado* da distância. Se dobrar a distância, a intensidade da força despenca para um quarto do valor original!
-VECTOR_COULOMB;Herói;Um quarto? Isso é uma queda enorme de impacto.
-VECTOR_COULOMB;Vetor;Exatamente! Além disso, a força depende do produto das duas cargas envolvidas. Cargas maiores, impactos devastadores.
-VECTOR_COULOMB;Herói;Deixe-me ver se entendi. Um passo tático para trás pode enfraquecer o golpe elétrico de um inimigo drasticamente. Mas... e se eu for cercado por vários?
-VECTOR_COULOMB;Vetor;Aí entra o princípio da superposição! A força total que atuará sobre você será a soma vetorial de cada contribuição individual.
-VECTOR_COULOMB;Herói;Soma vetorial? Quer dizer que a direção de onde o golpe vem também importa?
-VECTOR_COULOMB;Vetor;Sim! Se duas Cargas Descontroladas empurrarem você em direções exatamente opostas e com mesma força, elas se anulam! Mas se te empurrarem na mesma direção...
-VECTOR_COULOMB;Herói;Eu viro poeira cósmica.
-VECTOR_COULOMB;Vetor;Uma analogia colorida, mas precisa! Jamais fique no ponto onde múltiplas forças se somam contra você.
+VECTOR_COULOMB;Vetor;Espere! Viu o clarão na passagem leste? Desde o tremor, os obeliscos escorregam pelos trilhos e a barreira dispara.
+VECTOR_COULOMB;Herói;Na Encruzilhada aprendi a contar as cargas. Alguma escapou?
+VECTOR_COULOMB;Vetor;Contei duas vezes. As cargas continuam iguais. Foi a distância entre cada obelisco e seu par fixo que mudou.
+VECTOR_COULOMB;Herói;Então posso enfraquecer a força sem tirar carga nenhuma. Onde ficam os freios?
+VECTOR_COULOMB;Vetor;Nos dois trilhos a nordeste daqui. Chegue à borda de cada plataforma. E afasta o obelisco um encaixe. Shift+E traz de volta.
+VECTOR_COULOMB;Vetor;Experimente dobrar a distância e observe a força. O obelisco negativo tem o dobro da carga em módulo. Veja se o mesmo ajuste basta para ele.
+VECTOR_COULOMB;Vetor;Quando os dois trechos pararem de faiscar, os freios vão segurar os obeliscos e a passagem leste ficará segura.
+VECTOR_CORRIDOR_HINT;Vetor;A força cai com o quadrado da distância. Se um trecho ainda faisca, afaste mais o obelisco daquele trilho.
+VECTOR_CORRIDOR_COMPLETE;Vetor;Ouça... os freios seguraram. Já pode atravessar para o Planalto do Campo.
 
 VECTOR_FIELD;Vetor;Viajante, olhe para o chão! Olhe para o ar!
 VECTOR_FIELD;Herói;Eu estou vendo essas correntes brilhantes. É como se houvesse uma 'correnteza' invisível puxando a energia.
@@ -331,7 +323,8 @@ PROTON_SOLDIER;Soldado Próton;A culpa é dos Elétrons! Matem os Elétrons!
 ELECTRON_SOLDIER;Soldado Elétron;A culpa é dos Prótons! Matem os Prótons!
 
 CROSSROADS_EXIT_NEED_ION;Herói;Antes de seguir ao Vale de Coulomb, preciso passar no teste do Íon e aprender o Pulso de Repulsão.
-COULOMB_EXIT_NEED_CONCEPT;Herói;Preciso compreender a Lei de Coulomb antes de seguir. Posso conversar com Vetor ou estudar o monólito do vale.
+COULOMB_EXIT_NEED_CONCEPT;Herói;O arco elétrico cobre a saída. Vetor está no acampamento a oeste. Ele deve saber o que aconteceu.
+COULOMB_EXIT_NEED_CORRIDOR;Herói;Ainda há faíscas na passagem. Preciso regular os dois pares nos trilhos até os freios travarem.
 FIELD_EXIT_NEED_VETOR;Herói;Antes de seguir às ruínas, preciso conversar com Vetor e compreender o campo elétrico.
 FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e aprender o Impulso de Campo.
 RUINS_EXIT_NEED_SERA;Herói;Antes de enfrentar o Guardião, preciso conversar com Sera e compreender o potencial elétrico.

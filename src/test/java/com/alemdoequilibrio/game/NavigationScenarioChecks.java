@@ -44,6 +44,15 @@ final class NavigationScenarioChecks {
         assertEquals("COULOMB_EXIT_NEED_CONCEPT", ExplorationController.progressionExitBlocker(
                 ExplorationZone.COULOMB_VALLEY, progress, hero));
         progress.learn(KnowledgeTopic.KNOW_COULOMB);
+        assertEquals("COULOMB_EXIT_NEED_CONCEPT", ExplorationController.progressionExitBlocker(
+                ExplorationZone.COULOMB_VALLEY, progress, hero)); // Só examinou o monólito.
+        progress.meetCoulombVector();
+        progress.moveCoulombPylon(CoulombCorridorPuzzle.Rail.POSITIVE, 1);
+        progress.moveCoulombPylon(CoulombCorridorPuzzle.Rail.NEGATIVE, 1);
+        assertEquals("COULOMB_EXIT_NEED_CORRIDOR", ExplorationController.progressionExitBlocker(
+                ExplorationZone.COULOMB_VALLEY, progress, hero));
+        assertEquals(ExplorationZone.FACTION_CROSSROADS, ExplorationZone.COULOMB_VALLEY.previous());
+        progress.moveCoulombPylon(CoulombCorridorPuzzle.Rail.NEGATIVE, 1);
         assertNull(ExplorationController.progressionExitBlocker(
                 ExplorationZone.COULOMB_VALLEY, progress, hero));
         assertEquals("FIELD_EXIT_NEED_VETOR", ExplorationController.progressionExitBlocker(
@@ -95,6 +104,7 @@ final class NavigationScenarioChecks {
     void everyNewExitBlockerHasDialogue() {
         DialogueRepository repository = new DialogueRepository();
         for (String id : new String[]{"CROSSROADS_EXIT_NEED_ION", "COULOMB_EXIT_NEED_CONCEPT",
+                "COULOMB_EXIT_NEED_CORRIDOR", "VECTOR_CORRIDOR_COMPLETE", "VECTOR_CORRIDOR_HINT",
                 "FIELD_EXIT_NEED_VETOR", "FIELD_EXIT_NEED_ION", "RUINS_EXIT_NEED_SERA",
                 "RUINS_EXIT_NEED_ION"}) {
             assertFalse(repository.getDialogue(id).isEmpty(), id);
