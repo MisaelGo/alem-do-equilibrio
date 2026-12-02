@@ -71,7 +71,6 @@ public class BattleView {
     private static final double ENEMY_STAGE_OFFSET_FROM_MID = 175.0;
 
     /* Caminhos de Áudio e Efeitos Sonoros */
-    private static final String MUSIC_BATTLE = "/audio/zone_neutral_suspense.mp3";
     private static final String SFX_HIT = "/audio/sfx_hit_player.wav";
     private static final String SFX_SHOCK = "/audio/electric_shock.mp3";
     private static final String SFX_DISCHARGE = "/audio/sfx_electric_discharge.wav";
@@ -1421,18 +1420,12 @@ public class BattleView {
     }
 
     private MediaPlayer initBattleMusic() {
-        try {
-            Media media = resourceManager.getMedia(MUSIC_BATTLE);
-            MediaPlayer player = new MediaPlayer(media);
-            player.setCycleCount(MediaPlayer.INDEFINITE);
-            boolean isBoss = battleController.getEnemy() instanceof BossEnemy;
-            player.setVolume(isBoss ? 0.36 : 0.24);
-            player.setRate(isBoss ? 1.06 : 1.0);
-            player.play();
-            return player;
-        } catch (Exception e) {
-            return null;
-        }
+        boolean isBoss = battleController.getEnemy() instanceof BossEnemy;
+        MediaPlayer player = Soundtrack.create(resourceManager,
+                isBoss ? Soundtrack.BOSS : Soundtrack.BATTLE,
+                Soundtrack.OLD_NEUTRAL, isBoss ? 0.36 : 0.24, true);
+        if (player != null) player.play();
+        return player;
     }
 
     private void playEncounterIntroEffects() {
@@ -1450,6 +1443,9 @@ public class BattleView {
      */
     public void stopAudio() {
         stopMusicOnly();
+        if (battleMusicPlayer != null) {
+            try { battleMusicPlayer.dispose(); } catch (RuntimeException ignored) { }
+        }
         cleanupMapOverlay();
     }
 
@@ -2674,7 +2670,15 @@ public class BattleView {
         gameRoot.getChildren().add(banner);
 
         if (victory) {
-            playSfxModulated(SFX_VICTORY, 0.32, 0.0, 1.0);
+            if (enemy instanceof BossEnemy) {
+                try {
+                    resourceManager.getAudioClip(Soundtrack.VICTORY).play(0.30);
+                } catch (RuntimeException ex) {
+                    playSfxModulated(SFX_VICTORY, 0.32, 0.0, 1.0);
+                }
+            } else {
+                playSfxModulated(SFX_VICTORY, 0.32, 0.0, 1.0);
+            }
         } else {
             playSfxModulated(SFX_THUNDER, 0.24, 0.0, 0.85);
             playSfxModulated(SFX_SHOCK, 0.18, 0.0, 0.78);
