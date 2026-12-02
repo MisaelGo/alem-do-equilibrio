@@ -40,9 +40,10 @@ final class FactionCrossroadsLayout {
     static final int NPC_Y = 1500;
     static final int ION_X = 2860;
     static final int ION_Y = 1570;
-    static final int DEVICES_X = 2700;
-    static final int DEVICES_Y = 250;
-    static final int DEVICE_SPACING = 75;
+    static final int MACHINE_X = 2700;
+    static final int MACHINE_Y = 190;
+    static final int MACHINE_WIDTH = 160;
+    static final int MACHINE_HEIGHT = 184;
     static final int ENTRY_ENEMY_X = 440;
     static final int CENTRAL_ENEMY_X = 1580;
     static final int CENTRAL_ENEMY_Y = 740;

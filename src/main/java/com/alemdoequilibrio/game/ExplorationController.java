@@ -717,7 +717,7 @@ public class ExplorationController {
             return false;
         }
         if (!chapterProgress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
-            hud.showCeramicAction("Converse com Mara antes de mexer nos dispositivos.");
+            hud.showCeramicAction("Converse com Mara antes de usar a máquina.");
             return true;
         }
         hud.hideInteractionPrompt();
@@ -1881,6 +1881,8 @@ public class ExplorationController {
                     hud.showInteractionPrompt("Examinar", "casa");
             case "PROTON_BARRACKS", "ELECTRON_BARRACKS" ->
                     hud.showInteractionPrompt("Examinar", "quartel");
+            case ChargeBalancePuzzle.INTERACTION_ID ->
+                    hud.showInteractionPrompt("Usar", "máquina");
             case "PROTON_SOLDIER", "ELECTRON_SOLDIER" ->
                     hud.showInteractionPrompt("Falar com", "soldado");
             default -> { return false; }

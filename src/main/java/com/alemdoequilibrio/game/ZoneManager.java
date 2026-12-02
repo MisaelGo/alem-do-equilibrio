@@ -523,7 +523,7 @@ public class ZoneManager {
         );
 
         addFactionVillages();
-        addChargeBalanceDevices();
+        addChargeBalanceMachine();
         addFactionSoldiers();
 
         addNpc(
@@ -666,37 +666,26 @@ public class ZoneManager {
         interactables.add(npc);
     }
 
-    /** Três dispositivos na parte superior direita, na área dos Elétrons. */
-    private void addChargeBalanceDevices() {
-        for (int i = 0; i < ChargeBalancePuzzle.DEVICE_COUNT; i++) {
-            double x = FactionCrossroadsLayout.DEVICES_X
-                    + FactionCrossroadsLayout.DEVICE_SPACING * i;
-            double y = FactionCrossroadsLayout.DEVICES_Y;
-            String name = String.valueOf((char) ('A' + i));
-            Rectangle body = new Rectangle(52, 58, Color.web("#34434B"));
-            body.setStroke(Color.web("#171C21"));
-            body.setStrokeWidth(3);
-            Rectangle screen = new Rectangle(36, 25, Color.web("#15262E"));
-            screen.setX(8);
-            screen.setY(8);
-            screen.setStroke(Color.web("#82969C"));
-            Label letter = new Label(name);
-            letter.setLayoutX(20);
-            letter.setLayoutY(10);
-            letter.setStyle("-fx-font-family: 'Courier New'; -fx-font-weight: bold;"
-                    + "-fx-font-size: 16px; -fx-text-fill: #9DE8F2;");
-            Rectangle led = new Rectangle(12, 7, Color.web("#D5AE58"));
-            led.setX(9);
-            led.setY(40);
-            Rectangle led2 = new Rectangle(12, 7, Color.web("#79B9C7"));
-            led2.setX(31);
-            led2.setY(40);
-            Group device = new Group(body, screen, letter, led, led2);
-            device.relocate(x, y);
-            worldLayer.getChildren().add(device);
-            interactables.add(new SceneryInteractable("Dispositivo " + name,
-                    ChargeBalancePuzzle.INTERACTION_ID, x, y, 52, 58));
-        }
+    /** Uma única máquina interagível, na área dos Elétrons. */
+    static SceneryInteractable createChargeBalanceMachine() {
+        return new SceneryInteractable("máquina", ChargeBalancePuzzle.INTERACTION_ID,
+                FactionCrossroadsLayout.MACHINE_X, FactionCrossroadsLayout.MACHINE_Y,
+                FactionCrossroadsLayout.MACHINE_WIDTH, FactionCrossroadsLayout.MACHINE_HEIGHT);
+    }
+
+    private void addChargeBalanceMachine() {
+        SceneryInteractable machine = createChargeBalanceMachine();
+        ImageView image = new ImageView(resourceManager.getImage("/images/maquina_encruzilhada.png"));
+        image.setFitWidth(machine.getWidth());
+        image.setFitHeight(machine.getHeight());
+        image.setPreserveRatio(true);
+        image.setSmooth(true);
+        image.setX(machine.getX());
+        image.setY(machine.getY());
+        image.setMouseTransparent(true);
+        worldLayer.getChildren().add(image);
+        // CollisionManager registra a colisão automaticamente.
+        interactables.add(machine);
     }
 
     /*

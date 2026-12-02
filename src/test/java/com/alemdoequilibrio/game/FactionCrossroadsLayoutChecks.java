@@ -30,7 +30,7 @@ final class FactionCrossroadsLayoutChecks {
     }
 
     @Test
-    void charactersAndDevicesAreOutsideTheRoadOnTheirRespectiveSides() {
+    void charactersAndMachineAreOutsideTheRoadOnTheirRespectiveSides() {
         int tile = FactionCrossroadsLayout.TILE_SIZE;
         int row = FactionCrossroadsLayout.NPC_Y / tile;
         int maraCol = FactionCrossroadsLayout.MARA_X / tile;
@@ -39,14 +39,16 @@ final class FactionCrossroadsLayoutChecks {
         assertTrue(eliaCol > FactionCrossroadsLayout.CENTRAL_LAST_COL);
         assertFalse(FactionCrossroadsLayout.isPathTile(maraCol, row));
         assertFalse(FactionCrossroadsLayout.isPathTile(eliaCol, row));
-        for (int i = 0; i < ChargeBalancePuzzle.DEVICE_COUNT; i++) {
-            int x = FactionCrossroadsLayout.DEVICES_X
-                    + i * FactionCrossroadsLayout.DEVICE_SPACING;
-            assertTrue(x > (FactionCrossroadsLayout.CENTRAL_LAST_COL + 1) * tile);
-            assertTrue(FactionCrossroadsLayout.DEVICES_Y < FactionCrossroadsLayout.NPC_Y);
-            assertFalse(FactionCrossroadsLayout.isPathTile(
-                    x / tile, FactionCrossroadsLayout.DEVICES_Y / tile));
-        }
+        var machine = ZoneManager.createChargeBalanceMachine();
+        assertTrue(machine.getX() > (FactionCrossroadsLayout.CENTRAL_LAST_COL + 1) * tile);
+        assertTrue(machine.getY() + machine.getHeight() < FactionCrossroadsLayout.NPC_Y);
+        assertFalse(FactionCrossroadsLayout.isPathTile(
+                (int) machine.getX() / tile, (int) machine.getY() / tile));
+        assertEquals(ChargeBalancePuzzle.INTERACTION_ID, machine.getDialogueId());
+        var collision = new CollisionManager();
+        collision.loadZone(ExplorationZone.FACTION_CROSSROADS, java.util.List.of(machine));
+        assertTrue(collision.collides(machine.getX() + 1, machine.getY() + 1, 1, 1));
+        assertFalse(collision.collides(machine.getX() - 40, machine.getY(), 40, 40));
     }
 
     @Test
@@ -140,15 +142,11 @@ final class FactionCrossroadsLayoutChecks {
                         || b.getY() + b.getHeight() + 40 <= a.getY());
             }
             if (a.getDialogueId().startsWith("ELECTRON")) {
-                for (int j = 0; j < ChargeBalancePuzzle.DEVICE_COUNT; j++) {
-                    double x = FactionCrossroadsLayout.DEVICES_X
-                            + j * FactionCrossroadsLayout.DEVICE_SPACING;
-                    double y = FactionCrossroadsLayout.DEVICES_Y;
-                    assertTrue(a.getX() + a.getWidth() + 40 <= x
-                            || x + 52 + 40 <= a.getX()
-                            || a.getY() + a.getHeight() + 40 <= y
-                            || y + 58 + 40 <= a.getY());
-                }
+                var machine = ZoneManager.createChargeBalanceMachine();
+                assertTrue(a.getX() + a.getWidth() + 40 <= machine.getX()
+                        || machine.getX() + machine.getWidth() + 40 <= a.getX()
+                        || a.getY() + a.getHeight() + 40 <= machine.getY()
+                        || machine.getY() + machine.getHeight() + 40 <= a.getY());
             }
         }
     }

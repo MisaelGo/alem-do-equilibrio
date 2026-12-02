@@ -34,6 +34,19 @@ public final class ChargeBalanceScenarioChecks {
     }
 
     @Test
+    void panelFormatsCurrentChargesAndUsesExistingArtwork() {
+        ChargeBalancePuzzle puzzle = new ChargeBalancePuzzle();
+        assertEquals("+3e", ChargeBalanceController.formatCharge(puzzle.charge(0)));
+        assertEquals("−5e", ChargeBalanceController.formatCharge(puzzle.charge(1)));
+        assertEquals("0e", ChargeBalanceController.formatCharge(puzzle.totalCharge()));
+        assertTrue(puzzle.transferElectron(1, 0));
+        assertEquals("+2e", ChargeBalanceController.formatCharge(puzzle.charge(0)));
+        assertEquals("−4e", ChargeBalanceController.formatCharge(puzzle.charge(1)));
+        assertNotNull(getClass().getResource("/images/maquina_encruzilhada.png"));
+        assertNotNull(getClass().getResource("/images/painel_maquina.png"));
+    }
+
+    @Test
     void invalidTransfersDoNotChangeChargesAndResetRestoresInitialState() {
         ChargeBalancePuzzle puzzle = new ChargeBalancePuzzle();
         assertFalse(puzzle.transferElectron(-1, 0));
