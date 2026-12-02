@@ -20,6 +20,7 @@ import com.alemdoequilibrio.game.ChapterProgress;
 import com.alemdoequilibrio.game.Enemy;
 import com.alemdoequilibrio.game.ExplorationController;
 import com.alemdoequilibrio.game.PrologueController;
+import com.alemdoequilibrio.game.Soundtrack;
 
 import javafx.stage.Stage;
 
@@ -62,6 +63,7 @@ public class GameController {
             currentBattleView;
 
     private boolean battleResultTransitionScheduled;
+    private final Soundtrack endingSoundtrack;
 
     public GameController(
             Stage stage) {
@@ -70,6 +72,7 @@ public class GameController {
 
         resourceManager =
                 new ResourceManager();
+        endingSoundtrack = new Soundtrack(resourceManager);
 
         sceneRouter =
                 new SceneRouter(
@@ -306,9 +309,9 @@ public class GameController {
                 }
             }
 
+            case CHAPTER_COMPLETE -> endingSoundtrack.stop();
             case MENU,
-                 PAUSED,
-                 CHAPTER_COMPLETE -> {
+                 PAUSED -> {
             }
         }
     }
@@ -327,16 +330,16 @@ public class GameController {
             case BATTLE ->
                 showBattle();
 
-            case CHAPTER_COMPLETE ->
-                sceneRouter.show(
-                        chapterCompleteView
-                                .getScene()
-                );
+            case CHAPTER_COMPLETE -> {
+                explorationController.stopZoneMusic();
+                sceneRouter.show(chapterCompleteView.getScene());
+                endingSoundtrack.play(Soundtrack.ENDING, Soundtrack.OLD_POSITIVE, 0.30, true);
+            }
 
-            case MENU ->
-                sceneRouter.show(
-                        mainMenuController.getScene()
-                );
+            case MENU -> {
+                explorationController.stopZoneMusic();
+                sceneRouter.show(mainMenuController.getScene());
+            }
 
             case DIALOGUE,
                  QUIZ,
