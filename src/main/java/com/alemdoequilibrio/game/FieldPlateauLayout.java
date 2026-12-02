@@ -35,8 +35,10 @@ final class FieldPlateauLayout {
 
     static final int VETOR_X = 520, VETOR_Y = 1480;
     static final int ION_X = 2780, ION_Y = 1490;
-    static final int DIPOLE_X = 1280, DIPOLE_Y = 1440;
-    static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1400;
+    static final int SPARK_X = 680, SPARK_Y = 1560;
+    static final int DIPOLE_X = 1280, DIPOLE_Y = 1490;
+    static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1500;
+    static final int CHARGE_X = 2540, CHARGE_Y = 1530;
 
     // Field strips span the walkable shelf. In between, the path climbs to
     // overlooks with room to pass the NPCs and optional enemy encounters.
