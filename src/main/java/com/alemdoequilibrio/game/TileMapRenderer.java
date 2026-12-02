@@ -41,7 +41,6 @@ public final class TileMapRenderer {
 
     // Zona 5: Planalto do Campo
     private static final String TILE_PLATEAU_GROUND = "/images/tile_field_plateau_ground.png";
-    private static final String TILE_PLATEAU_PATH = "/images/tile_field_plateau_path.png";
     private static final String TILE_PLATEAU_ROCK = "/images/tile_field_plateau_rock.png";
 
     // Zona 6: Ruínas Equipotenciais
@@ -94,7 +93,12 @@ public final class TileMapRenderer {
         int rows = (int) (height / tileSize);
 
         ZoneTheme theme = getThemeForZone(zone, resourceManager);
-        Random rand = new Random(101 + zone.ordinal());
+        if (zone == ExplorationZone.FIELD_PLATEAU) {
+            PlateauTerrain.draw(gc, columns, rows, tileSize, theme.ground, theme.path, theme.wall,
+                    resourceManager.getImage(TILE_GROUND_01));
+            root.getChildren().add(0, canvas);
+            return;
+        }
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
@@ -243,11 +247,7 @@ public final class TileMapRenderer {
                 CoulombValleyLayout.isPathTile(col, row);
 
             case FIELD_PLATEAU ->
-                // Planalto do Campo: pista elevada acompanhando os vetores de campo
-                (row >= 37 && row <= 40 && col >= 2 && col <= 25)
-                || (row >= 28 && row <= 32 && col >= 26 && col <= 60)
-                || (row >= 35 && row <= 39 && col >= 58 && col <= 77)
-                || (col >= 24 && col <= 28 && row >= 30 && row <= 39);
+                FieldPlateauLayout.isPathTile(col, row);
 
             case EQUIPOTENTIAL_RUINS ->
                 // Ruínas: calçada rúnica de ouro e círculos equipotenciais concêntricos em torno de (col 42, row 26)
@@ -422,7 +422,7 @@ public final class TileMapRenderer {
             );
             case FIELD_PLATEAU -> new ZoneTheme(
                     rm.getImage(TILE_PLATEAU_GROUND),
-                    rm.getImage(TILE_PLATEAU_PATH),
+                    rm.getImage(TILE_PATH),
                     rm.getImage(TILE_PLATEAU_ROCK)
             );
             case EQUIPOTENTIAL_RUINS -> new ZoneTheme(
