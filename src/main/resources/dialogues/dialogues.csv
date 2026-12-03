@@ -244,9 +244,10 @@ SERA_POTENTIAL;Herói;Íon disse que eu encontraria você. Os campos do Planalto
 SERA_POTENTIAL;Sera;Aqui precisamos observar outra coisa: o potencial elétrico V. Ele indica a energia potencial elétrica por unidade de carga e é escalar, ou seja, não tem direção.
 SERA_POTENTIAL;Herói;Então potencial e energia são a mesma coisa?
 SERA_POTENTIAL;Sera;Não. A energia potencial U de uma carga q depende dos dois: U = qV. O potencial pertence ao ponto do espaço, enquanto U depende também da carga.
-SERA_POTENTIAL;Sera;A diferença de potencial entre dois pontos é ΔV = V final − V inicial. Veja os três círculos: cada um reúne pontos de mesmo potencial.
+SERA_POTENTIAL;Sera;A diferença de potencial entre dois pontos é ΔV = V final − V inicial. O potencial se mede em volts (V), a carga em coulombs (C) e a energia em joules (J).
+SERA_POTENTIAL;Sera;Veja os três círculos: cada um reúne pontos de mesmo potencial. São as equipotenciais.
 SERA_POTENTIAL;Herói;E se eu andar sobre um deles?
-SERA_POTENTIAL;Sera;Mantendo sua carga, sua energia potencial não muda. O trabalho da força eletrostática é W = q(V inicial − V final). Entre pontos de mesmo potencial, ele é zero.
+SERA_POTENTIAL;Sera;Mantendo sua carga, sua energia potencial não muda. O trabalho da força eletrostática é W = q(V inicial − V final), em joules. Entre pontos de mesmo potencial, ele é zero.
 SERA_POTENTIAL;Herói;Mesmo que o campo elétrico ainda exista?
 SERA_POTENTIAL;Sera;Sim. Onde o campo não é nulo, ele é perpendicular às equipotenciais e aponta para potenciais menores. Ao andar contra ele, você vai para potenciais maiores.
 SERA_POTENTIAL;Herói;Como isso ajuda a restaurar os selos?
@@ -255,7 +256,7 @@ SERA_POTENTIAL;Sera;Se sair da faixa, o mecanismo de segurança interrompe a con
 SERA_POTENTIAL;Herói;Mas os dois selos continuam no mesmo potencial, mesmo se eu fizer um desvio, certo?
 SERA_POTENTIAL;Sera;Exato. Na eletrostática, o trabalho total depende apenas dos pontos inicial e final, para uma carga fixa. Seguir a faixa é uma exigência do mecanismo deste santuário, não uma lei da Física.
 SERA_POTENTIAL;Sera;Restaure os dois pares. O que nos espera além destas ruínas é mais perigoso que qualquer campo do Planalto.
-ION_INTRO_III;Íon;O santuário voltou a se estabilizar. Você chegou mais longe do que muitos imaginavam.
+ION_INTRO_III;Íon;Você chegou mais longe do que muitos imaginavam. Estamos perto da Câmara do Fragmento.
 ION_INTRO_III;Herói;E ainda falta o Guardião.
 ION_INTRO_III;Íon;Por isso nossa última troca importa tanto. Quero saber se você entendeu o potencial, o trabalho elétrico e os caminhos que percorreu.
 ION_INTRO_III;Íon;São quatro perguntas. Acerte pelo menos três e eu lhe ensino minha última técnica. Preparado?
