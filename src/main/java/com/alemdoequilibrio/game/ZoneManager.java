@@ -1138,6 +1138,8 @@ public class ZoneManager {
         worldLayer.getChildren().add(new FragmentVaultView(chapterProgress::hasFragmentObtained));
         addChamberInteraction("o Fragmento", FragmentChamberLayout.FRAGMENT, FragmentVaultLayout.ALTAR);
         createReturnArea(0, FragmentVaultLayout.GATE_TOP, 15, FragmentVaultLayout.GATE_HEIGHT);
+        createExitArea("FINAL_WHITE_EXIT", FragmentVaultLayout.WIDTH - 15,
+                FragmentVaultLayout.EXIT_TOP, 15, FragmentVaultLayout.EXIT_HEIGHT);
     }
 
     private void addChamberInteraction(String name, String id, FragmentChamberLayout.Fixture fixture) {
@@ -1535,6 +1537,12 @@ public class ZoneManager {
                 Color.TRANSPARENT
         );
 
+        if (currentZone == ExplorationZone.FRAGMENT_VAULT) {
+            exitArea.setId("FINAL_WHITE_EXIT");
+            exitArea.setFill(Color.WHITE);
+            worldLayer.getChildren().add(exitArea);
+            return;
+        }
         if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS || currentZone == ExplorationZone.FRAGMENT_CHAMBER) {
             worldLayer.getChildren().add(exitArea);
             return;
