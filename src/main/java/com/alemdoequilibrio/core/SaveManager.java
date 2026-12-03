@@ -187,6 +187,7 @@ public class SaveManager {
                 "crossroadsEliaConsulted="
                 + progress.hasConsultedCrossroadsElia()
         );
+        lines.add("factionConflictResolved=" + progress.isFactionConflictResolved());
 
         lines.add(
                 "ceramicBridgePlatesPlaced="
@@ -400,6 +401,11 @@ public class SaveManager {
                     "A conversa final com Élia exige Mara e a máquina estabilizada.");
         }
 
+        boolean factionConflictResolved = parseBoolean(values.getOrDefault("factionConflictResolved", "false"), "factionConflictResolved");
+        if (factionConflictResolved && !crossroadsEliaConsulted) {
+            throw new SaveFormatException("Conflito resolvido sem a conversa final com Élia.");
+        }
+
         // Ausentes em versões anteriores do save: nenhuma placa instalada.
         String placedValue = values.get("ceramicBridgePlatesPlaced");
         int ceramicBridgePlatesPlaced = placedValue == null
@@ -527,6 +533,7 @@ public class SaveManager {
         if (crossroadsEliaConsulted) {
             progress.markCrossroadsEliaConsulted();
         }
+        if (factionConflictResolved) progress.resolveFactionConflict();
 
         hero.clearAbilities();
 

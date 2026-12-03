@@ -288,6 +288,8 @@ public class DialogueController {
      * Inicia um diálogo associado
      * a um objeto interagível.
      */
+    public boolean hasDialogue(String id) { return dialogueRepository.hasDialogue(id); }
+
     public void startDialogue(
             Interactable interactable) {
 

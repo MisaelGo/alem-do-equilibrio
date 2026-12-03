@@ -175,11 +175,10 @@ public class PrologueController {
         );
 
         // Mesmo estilo do aviso de interação com NPCs (tecla + instrução).
-        // A arte original tem a letra E gravada: aqui usamos a versão
-        // flexível do HUD para que a tecla correta seja ESC.
-        Label skipKey = new Label("ESC");
+        // A troca de cena ocorre na soltura de E, evitando repetição na exploração.
+        Label skipKey = new Label("E");
         skipKey.getStyleClass().add("hud-interaction-key");
-        Label skipText = new Label("Pressione ESC para pular");
+        Label skipText = new Label("Pular prólogo");
         skipText.getStyleClass().add("hud-interaction-text");
         javafx.scene.layout.HBox skipPrompt = new javafx.scene.layout.HBox(
                 10, skipKey, skipText);
@@ -205,9 +204,14 @@ public class PrologueController {
                         PrologueController.class.getResource("/css/hud.css"))
                         .toExternalForm());
 
-        scene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode() == KeyCode.ESCAPE) {
+        scene.addEventHandler(KeyEvent.KEY_RELEASED, event -> {
+            if (event.getCode() == KeyCode.E) {
+                event.consume();
                 completePrologue();
+            }
+        });
+        scene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.E) {
                 event.consume();
             }
         });

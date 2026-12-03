@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import com.alemdoequilibrio.core.ResourceManager;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -737,8 +738,7 @@ public class ZoneManager {
 
         refreshCoulombCorridor();
 
-        // 4. Estações de Calibração de Distância (d, 2d, 3d)
-        addCoulombDistanceStations();
+        // Os encaixes e marcas dos trilhos são visuais; não são interações.
 
         // 5. Monólito Eletrostático de Coulomb (Checkpoint e restauração)
         addCoulombMonolith();
@@ -935,20 +935,6 @@ public class ZoneManager {
         coulombArc.setVisible(!state.stabilized());
         positiveLamp.setFill(Color.web(state.isSafe(CoulombCorridorPuzzle.Rail.POSITIVE) ? "#a6eac7" : "#ffae66"));
         negativeLamp.setFill(Color.web(state.isSafe(CoulombCorridorPuzzle.Rail.NEGATIVE) ? "#a6eac7" : "#ffae66"));
-    }
-
-    private void addCoulombDistanceStations() {
-        addDistanceStation(CoulombValleyLayout.MARKER_D_X, CoulombValleyLayout.MARKER_D_Y,
-                "d", CoulombValleyLayout.MARKER_D_INTERACTION);
-        addDistanceStation(CoulombValleyLayout.MARKER_2D_X, CoulombValleyLayout.MARKER_2D_Y,
-                "2d", CoulombValleyLayout.MARKER_2D_INTERACTION);
-        addDistanceStation(CoulombValleyLayout.MARKER_3D_X, CoulombValleyLayout.MARKER_3D_Y,
-                "3d", CoulombValleyLayout.MARKER_3D_INTERACTION);
-    }
-
-    private void addDistanceStation(double x, double y, String mark, String id) {
-        double w = CoulombValleyLayout.MARKER_WIDTH, h = CoulombValleyLayout.MARKER_HEIGHT;
-        interactables.add(new SceneryInteractable("o Marco " + mark, id, x, y, w, h));
     }
 
     private void addCoulombMonolith() {
@@ -1527,9 +1513,9 @@ public class ZoneManager {
 
         exitArea =
                 new Rectangle(
-                        x,
+                        x + width - 5,
                         y,
-                        width,
+                        5,
                         height
                 );
 
@@ -1589,10 +1575,18 @@ public class ZoneManager {
     private void createReturnArea(
             double x, double y, double width, double height) {
 
-        returnArea = new Rectangle(x, y, width, height);
+        returnArea = new Rectangle(x, y, 5, height);
         returnArea.setFill(Color.TRANSPARENT);
 
         worldLayer.getChildren().add(returnArea);
+    }
+
+    /** Centro da abertura, com uma margem interior que evita retorno imediato. */
+    Rectangle2D passageSpawn(boolean returning, double size) {
+        Rectangle gate = returning ? exitArea : returnArea;
+        if (gate == null) return null;
+        double x = returning ? gate.getX() + gate.getWidth() - size - 20 : gate.getX() + 20;
+        return new Rectangle2D(x, gate.getY() + (gate.getHeight() - size) / 2, size, size);
     }
 
     public boolean intersectsReturn(
