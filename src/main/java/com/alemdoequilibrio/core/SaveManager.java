@@ -188,6 +188,10 @@ public class SaveManager {
                 + progress.hasConsultedCrossroadsElia()
         );
         lines.add("factionConflictResolved=" + progress.isFactionConflictResolved());
+        lines.add("coulombDiscoveryCompleted=" + progress.hasCompletedCoulombDiscovery());
+        lines.add("fieldDiscoveryCompleted=" + progress.hasCompletedFieldDiscovery());
+        for (KnowledgeTopic topic : new KnowledgeTopic[]{KnowledgeTopic.KNOW_CHARGE_SIGNS, KnowledgeTopic.KNOW_FIELD, KnowledgeTopic.KNOW_POTENTIAL})
+            lines.add("rewardDialogue_" + topic.name() + "=" + progress.hasCompletedRewardDialogue(topic));
 
         lines.add(
                 "ceramicBridgePlatesPlaced="
@@ -482,6 +486,20 @@ public class SaveManager {
             learnedTopics.add(KnowledgeTopic.KNOW_FIELD);
             crossed = Id.values().length;
         }
+        // Saves antigos já avançados não perdem a progressão; saves na própria região retomam a fala.
+        boolean coulombDiscovery = parseBoolean(values.getOrDefault("coulombDiscoveryCompleted", Boolean.toString(corridor.stabilized() && (checkpoint.compareTo(ExplorationZone.COULOMB_VALLEY) > 0 || bossDefeated))), "coulombDiscoveryCompleted");
+        boolean fieldDiscovery = parseBoolean(values.getOrDefault("fieldDiscoveryCompleted", Boolean.toString(crossed == Id.values().length && (checkpoint.compareTo(ExplorationZone.FIELD_PLATEAU) > 0 || bossDefeated))), "fieldDiscoveryCompleted");
+        if ((coulombDiscovery && !corridor.stabilized()) || (fieldDiscovery && crossed != Id.values().length)) throw new SaveFormatException("Descoberta narrativa sem desafio concluído.");
+        java.util.EnumSet<KnowledgeTopic> rewardDialogues = java.util.EnumSet.noneOf(KnowledgeTopic.class);
+        KnowledgeTopic[] rewardTopics = {KnowledgeTopic.KNOW_CHARGE_SIGNS, KnowledgeTopic.KNOW_FIELD, KnowledgeTopic.KNOW_POTENTIAL};
+        ExplorationZone[] rewardZones = {ExplorationZone.FACTION_CROSSROADS, ExplorationZone.FIELD_PLATEAU, ExplorationZone.EQUIPOTENTIAL_RUINS};
+        for (int i = 0; i < rewardTopics.length; i++) {
+            KnowledgeTopic topic = rewardTopics[i];
+            String key = "rewardDialogue_" + topic.name();
+            boolean done = parseBoolean(values.getOrDefault(key, Boolean.toString(completedQuizzes.contains(topic) && (checkpoint.compareTo(rewardZones[i]) > 0 || bossDefeated))), key);
+            if (done && !completedQuizzes.contains(topic)) throw new SaveFormatException("Orientação de habilidade sem aprovação.");
+            if (done) rewardDialogues.add(topic);
+        }
         // Campos opcionais mantêm a compatibilidade com saves anteriores da versão 3.
         int seals = values.containsKey("ruinsSealsCompleted")
                 ? parseInteger(values.get("ruinsSealsCompleted"), "ruinsSealsCompleted")
@@ -534,6 +552,9 @@ public class SaveManager {
             progress.markCrossroadsEliaConsulted();
         }
         if (factionConflictResolved) progress.resolveFactionConflict();
+        if (coulombDiscovery) progress.completeCoulombDiscovery();
+        if (fieldDiscovery) progress.completeFieldDiscovery();
+        for (KnowledgeTopic topic : rewardDialogues) progress.completeRewardDialogue(topic);
 
         hero.clearAbilities();
 

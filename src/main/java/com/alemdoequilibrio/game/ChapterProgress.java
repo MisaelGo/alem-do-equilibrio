@@ -39,6 +39,24 @@ public class ChapterProgress {
     private boolean insulatorTrailIntroSeen;
     private boolean crossroadsEliaConsulted;
     private boolean factionConflictResolved;
+    private boolean coulombDiscoveryCompleted, fieldDiscoveryCompleted;
+    private final java.util.EnumSet<KnowledgeTopic> rewardDialoguesCompleted = java.util.EnumSet.noneOf(KnowledgeTopic.class);
+
+    public boolean hasCompletedCoulombDiscovery() { return coulombDiscoveryCompleted; }
+    public boolean completeCoulombDiscovery() {
+        if (!corridor.stabilized() || coulombDiscoveryCompleted) return false;
+        coulombDiscoveryCompleted = true; return true;
+    }
+    public boolean hasCompletedFieldDiscovery() { return fieldDiscoveryCompleted; }
+    public boolean completeFieldDiscovery() {
+        if (!crossedPlateau() || fieldDiscoveryCompleted) return false;
+        fieldDiscoveryCompleted = true; return true;
+    }
+    public boolean hasCompletedRewardDialogue(KnowledgeTopic topic) { return rewardDialoguesCompleted.contains(topic); }
+    public boolean completeRewardDialogue(KnowledgeTopic topic) {
+        return hasCompletedQuiz(topic) && rewardDialoguesCompleted.add(topic);
+    }
+
 
     public boolean isFactionConflictResolved() { return factionConflictResolved; }
     public boolean resolveFactionConflict() {
@@ -552,6 +570,9 @@ public class ChapterProgress {
         corridor = CoulombCorridorPuzzle.initial();
         this.crossroadsEliaConsulted = false;
         this.factionConflictResolved = false;
+        coulombDiscoveryCompleted = false;
+        fieldDiscoveryCompleted = false;
+        rewardDialoguesCompleted.clear();
         this.learnedTopics.clear();
 
         this.learnedTopics.addAll(

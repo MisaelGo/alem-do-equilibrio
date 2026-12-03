@@ -116,6 +116,7 @@ public class Merchant extends NPC
         );
 
         if (quizTopic == KnowledgeTopic.KNOW_POTENTIAL && !progress.ruinsStabilized()) return false;
+        if (quizTopic == KnowledgeTopic.KNOW_FIELD && !progress.hasCompletedFieldDiscovery()) return false;
         if (progress.hasCompletedQuiz(
                 quizTopic
         )) {
