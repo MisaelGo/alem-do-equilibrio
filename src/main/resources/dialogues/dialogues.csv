@@ -404,3 +404,11 @@ ENEMY_CONDUCTOR_INTRO;Condutor Instável;Não é da sua conta. Mais um passo e v
 ENEMY_DIPOLE_INTRO;Dipolo Corrompido;Curioso demais para o seu próprio bem, viajante.
 ENEMY_DIPOLE_INTRO;Herói;Por que está tentando me impedir?
 ENEMY_DIPOLE_INTRO;Dipolo Corrompido;Há lugares que não devem ser investigados. Observe bem minha polaridade... ela não fica igual por muito tempo.
+
+ELIA_CROSSROADS_REMINDER;Élia;Os registros apontam para uma perturbação externa. Se encontrar um soldado, conte a ele o que descobrimos.
+VECTOR_CORRIDOR_REPEAT;Vetor;Os registros do Vale nos deram uma pista importante sobre a origem das perturbações.
+VECTOR_FIELD_REPEAT;Vetor;A investigação mostrou que os campos foram reorganizados para concentrar energia. Espero que essa pista ajude você.
+ION_FIELD_NEED_DISCOVERY;Íon;Você conseguiu atravessar as faixas! Converse novamente com Vetor antes de fazermos o teste.
+ION_CROSSROADS_REPEAT;Íon;Lembre-se de observar o sinal das cargas antes de usar o Pulso de Repulsão. Boa sorte, viajante!
+CROSSROADS_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon sobre a habilidade antes de seguir.
+FIELD_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon sobre o Impulso de Campo antes de partir.
