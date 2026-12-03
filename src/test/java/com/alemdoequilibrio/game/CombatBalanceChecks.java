@@ -13,7 +13,7 @@ class CombatBalanceChecks {
     }
     private static void ability(BattleController b, String id) {
         b.getHero().getAbilityBook().equipAbility(AbilityRegistry.get(id));
-        b.performPlayerAbility();
+        assertTrue(b.performPlayerAbility(), "Técnica precisa estar disponível: " + id);
     }
     private static Hero hero() { return new Hero(0,0,200); }
     private static void learn(Hero h,String id) { h.learnAbility(AbilityRegistry.get(id)); }
@@ -44,14 +44,15 @@ class CombatBalanceChecks {
             assertEquals(charge==ChargeType.POSITIVE?12:6,30-e.getHealth(),.001);
             round(b); assertEquals(charge==ChargeType.POSITIVE,b.wasLastEnemyTurnInterrupted());
             if(charge==ChargeType.POSITIVE) {
-                ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
+                assertFalse(b.performPlayerAbility());
+                b.performPlayerAttack(); round(b);
                 assertFalse(b.wasLastEnemyTurnInterrupted());
-                assertEquals(93,h.getHealth(),.001);
+                assertEquals(96,h.getHealth(),.001);
             }
             h=hero(); learn(h,AbilityRegistry.FIELD_IMPULSE_ID);
             e=new UncontrolledCharge(1,ChargeType.POSITIVE); b=new BattleController(h,e);
             b.setHeroChargeType(charge); ability(b,AbilityRegistry.FIELD_IMPULSE_ID);
-            assertEquals(charge==ChargeType.NEGATIVE?22:14,30-e.getHealth(),.001);
+            assertEquals(charge==ChargeType.NEGATIVE?26:18,30-e.getHealth(),.001);
         }
     }
     @Test void conductorCanBeDefendedBeforeShieldAndDipoleAlternates() {
@@ -64,7 +65,7 @@ class CombatBalanceChecks {
         b.performPlayerAttack(); round(b);
         assertTrue(e.hasStoredEnergy());
         b.performPlayerAttack(); round(b);
-        assertEquals(83,h.getHealth(),.001); // 10 + instabilidade, defesa expirada
+        assertEquals(81,h.getHealth(),.001); // 10 + 4, defesa expirada
         var dipole=new CorruptedDipole(2,ChargeType.POSITIVE);
         h=hero(); b=new BattleController(h,dipole);
         b.setHeroChargeType(ChargeType.NEGATIVE); b.performPlayerAttack(); round(b);
@@ -91,19 +92,28 @@ class CombatBalanceChecks {
         assertTrue(restored.activateChamberMonolith()); other.restoreHealth();
         assertFalse(restored.activateChamberMonolith());
     }
-    private static int common(Hero h,Enemy e,Profile profile) {
+    private static int common(Hero h,Enemy e,Profile profile) { return common(h,e,profile,false); }
+    private static int common(Hero h,Enemy e,Profile profile,boolean analyze) {
         var b=new BattleController(h,e); int turns=0;
         float start=h.getHealth();
+        if(analyze) {
+            b.setHeroChargeType(ChargeType.NEUTRAL);
+            assertTrue(b.performAnalyze()); round(b);
+            turns++;
+            assertTrue(h.isAlive());
+        }
         while(!b.isBattleFinished() && turns<30) {
             turns++;
             var c=CombatBalance.enemyCharge(e);
             boolean aware=profile!=Profile.BEGINNER || turns%2==0;
             boolean hasPulse=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof RepulsionPulse);
-            boolean control=(profile==Profile.STRATEGIC || profile==Profile.EXPLORER) && hasPulse && c!=ChargeType.NEUTRAL && turns==1;
+            boolean control=(profile==Profile.STRATEGIC || profile==Profile.EXPLORER) && hasPulse && c!=ChargeType.NEUTRAL && turns==(analyze?2:1);
             b.setHeroChargeType(control?c:aware && c!=ChargeType.NEUTRAL?opposite(c):ChargeType.NEUTRAL);
             boolean hasImpulse=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof FieldImpulse);
-            if(control) ability(b,AbilityRegistry.REPULSION_PULSE_ID);
-            else if(aware && hasImpulse && CombatBalance.impulseFavorable(h,e))
+            boolean shieldReady=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof EquipotentialShield && b.isAbilityAvailable(a));
+            if(e instanceof UnstableConductor conductor && conductor.hasStoredEnergy() && shieldReady && e.getHealth()>CombatBalance.IMPULSE_OTHER) ability(b,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID);
+            else if(control) ability(b,AbilityRegistry.REPULSION_PULSE_ID);
+            else if(aware && hasImpulse && b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.FIELD_IMPULSE_ID)) && (CombatBalance.impulseFavorable(h,e) || e instanceof UnstableConductor))
                 ability(b,AbilityRegistry.FIELD_IMPULSE_ID);
             else b.performPlayerAttack();
             round(b);
@@ -122,8 +132,16 @@ class CombatBalanceChecks {
             boolean error=(profile==Profile.BEGINNER && (turns==1 || turns==3)) || (profile==Profile.INTERMEDIATE && turns==1);
             if(error) { b.setHeroChargeType(ChargeType.NEUTRAL); b.performPlayerAttack(); action="golpe neutro"; }
             else switch(phase) {
-                case POLARITY -> { b.setHeroChargeType(e.getChargeType()); ability(b,AbilityRegistry.REPULSION_PULSE_ID); action="pulso"; }
-                case FIELD -> { b.setHeroChargeType(e.getFieldDirection()==BossEnemy.FieldDirection.LEFT?ChargeType.NEGATIVE:ChargeType.POSITIVE); ability(b,AbilityRegistry.FIELD_IMPULSE_ID); action="impulso"; }
+                case POLARITY -> {
+                    if(b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.REPULSION_PULSE_ID))) {
+                        b.setHeroChargeType(e.getChargeType()); ability(b,AbilityRegistry.REPULSION_PULSE_ID); action="pulso";
+                    } else { b.setHeroChargeType(opposite(e.getChargeType())); b.performPlayerAttack(); action="golpe na recarga"; }
+                }
+                case FIELD -> {
+                    b.setHeroChargeType(e.getFieldDirection()==BossEnemy.FieldDirection.LEFT?ChargeType.NEGATIVE:ChargeType.POSITIVE);
+                    if(b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.FIELD_IMPULSE_ID))) { ability(b,AbilityRegistry.FIELD_IMPULSE_ID); action="impulso"; }
+                    else { b.performPlayerAttack(); action="golpe na recarga"; }
+                }
                 default -> {
                     b.setHeroChargeType(ChargeType.NEUTRAL);
                     if(cycle==BossEnemy.PotentialCycle.DISCHARGE) { ability(b,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID); action="escudo"; }
@@ -181,6 +199,7 @@ class CombatBalanceChecks {
             p.learn(KnowledgeTopic.KNOW_POTENTIAL); p.completeRuinsSeal(0); p.completeRuinsSeal(1);
             assertTrue(p.activateRuinsMonolith()); CombatBalance.healRegular(h);
             p.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL); Merchant.restoreEarnedRewards(h,p);
+            turns+=common(h,new UnstableConductor(603),profile);
             System.out.printf("JOURNEY %s ruins exit HP=%.1f%n",profile,h.getHealth());
             assertTrue(p.activateChamberMonolith()); h.restoreHealth();
             turns+=boss(h,profile);
@@ -224,6 +243,7 @@ class CombatBalanceChecks {
         b.setHeroChargeType(ChargeType.NEUTRAL);
         ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
         assertFalse(e.isMechanicDemonstrated());
+        b.performGrounding(); round(b);
         b.setHeroChargeType(e.getChargeType());
         ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
         assertEquals(BossEnemy.Phase.FIELD,e.getPhase());
@@ -232,24 +252,26 @@ class CombatBalanceChecks {
         assertFalse(e.isMechanicDemonstrated());
         for(int i=0;i<3 && e.getPhase()==BossEnemy.Phase.FIELD;i++){
             b.setHeroChargeType(e.getFieldDirection()==BossEnemy.FieldDirection.LEFT?ChargeType.NEGATIVE:ChargeType.POSITIVE);
-            ability(b,AbilityRegistry.FIELD_IMPULSE_ID); round(b);
+            if(b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.FIELD_IMPULSE_ID))) ability(b,AbilityRegistry.FIELD_IMPULSE_ID);
+            else b.performPlayerAttack();
+            round(b);
         }
         assertEquals(BossEnemy.Phase.POTENTIAL,e.getPhase());
         assertEquals(BossEnemy.PotentialCycle.PREPARATION,e.getPotentialCycle());
-        // A premature shield expires before the discharge; grounding is not a substitute.
-        ability(b,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID); round(b);
-        assertFalse(h.isEquipotentialShieldActive());
+        // Aterramento sozinho não abre a proteção. Escudo pode ser antecipado.
+        b.performPlayerAttack(); round(b);
         assertEquals(BossEnemy.PotentialCycle.DISCHARGE,e.getPotentialCycle());
         float hp=h.getHealth();
         b.performGrounding(); round(b);
-        assertEquals(hp-9,h.getHealth(),.001);
+        assertEquals(hp-12.5,h.getHealth(),.001);
+        assertTrue(h.isUnstable());
         assertFalse(e.isMechanicDemonstrated());
         assertEquals(BossEnemy.PotentialCycle.PREPARATION,e.getPotentialCycle());
         for(int i=0;i<12&&!b.isBattleFinished();i++){
             if(e.getPotentialCycle()==BossEnemy.PotentialCycle.DISCHARGE){
                 hp=h.getHealth();
                 ability(b,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID); round(b);
-                assertEquals(hp-9,h.getHealth(),.001);
+                assertEquals(hp-5,h.getHealth(),.001);
                 assertEquals(BossEnemy.PotentialCycle.VULNERABLE,e.getPotentialCycle());
             } else { b.performPlayerAttack(); round(b); }
         }
@@ -283,5 +305,40 @@ class CombatBalanceChecks {
         assertFalse(restored.activateMonolithCheckpoint());
         assertFalse(restored.activateCoulombMonolith());
         assertFalse(restored.activateRuinsMonolith());
+    }
+    @Test void strategicExplorerCanAnalyzeEveryCommonEnemyOnRepresentativeRoute() {
+        var h=hero(); var p=new ChapterProgress();
+        int turns=0;
+        var profile=Profile.EXPLORER;
+        turns+=common(h,new WanderingSpark(203),profile,true);
+        turns+=common(h,new WanderingSpark(201),profile,true);
+        turns+=common(h,new UncontrolledCharge(202,ChargeType.NEGATIVE),profile,true);
+        h.takeDamage(CombatBalance.WET_WOOD);
+        h.takeDamage(CombatBalance.EXPOSED_METAL);
+        assertTrue(p.activateMonolithCheckpoint()); CombatBalance.healRegular(h);
+        turns+=common(h,new UncontrolledCharge(204,ChargeType.POSITIVE),profile,true);
+        turns+=common(h,new WanderingSpark(302),profile,true);
+        turns+=common(h,new UncontrolledCharge(301,ChargeType.POSITIVE),profile,true);
+        p.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS); Merchant.restoreEarnedRewards(h,p);
+        turns+=common(h,new UncontrolledCharge(303,ChargeType.NEGATIVE),profile,true);
+        turns+=common(h,new CorruptedDipole(401,ChargeType.POSITIVE),profile,true);
+        turns+=common(h,new UnstableConductor(402),profile,true);
+        assertTrue(p.activateCoulombMonolith()); CombatBalance.healRegular(h);
+        turns+=common(h,new WanderingSpark(503),profile,true);
+        turns+=common(h,new CorruptedDipole(501,ChargeType.NEGATIVE),profile,true);
+        turns+=common(h,new UnstableConductor(502),profile,true);
+        p.completeQuiz(KnowledgeTopic.KNOW_FIELD); Merchant.restoreEarnedRewards(h,p);
+        turns+=common(h,new UncontrolledCharge(504,ChargeType.POSITIVE),profile,true);
+        turns+=common(h,new UnstableConductor(601),profile,true);
+        turns+=common(h,new CorruptedDipole(602,ChargeType.POSITIVE),profile,true);
+        float before=h.getHealth();
+        p.learn(KnowledgeTopic.KNOW_POTENTIAL); p.completeRuinsSeal(0); p.completeRuinsSeal(1);
+        assertTrue(p.activateRuinsMonolith()); CombatBalance.healRegular(h);
+        p.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL); Merchant.restoreEarnedRewards(h,p);
+        turns+=common(h,new UnstableConductor(603),profile,true);
+        System.out.printf("ANALYSIS ROUTE 16 encounters actions=%d before ruins heal HP=%.2f exit HP=%.2f%n",turns,before,h.getHealth());
+        assertTrue(h.isAlive());
+        assertTrue(p.activateChamberMonolith()); h.restoreHealth();
+        assertTrue(boss(h,profile)<20);
     }
 }

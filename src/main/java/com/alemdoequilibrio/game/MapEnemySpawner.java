@@ -208,6 +208,21 @@ public class MapEnemySpawner {
         }
     }
 
+    /** Encontro adicional na galeria de saída, apenas após o Escudo. */
+    static boolean canSpawnRuinsPracticeEnemy(ExplorationZone zone, ChapterProgress progress) {
+        return zone == ExplorationZone.EQUIPOTENTIAL_RUINS
+                && progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL)
+                && !progress.getDefeatedEnemyIds().contains(EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_ID);
+    }
+
+    void spawnRuinsPracticeEnemy(ChapterProgress progress) {
+        if (!canSpawnRuinsPracticeEnemy(currentZone, progress)) return;
+        int id = EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_ID;
+        if (activeEnemies.stream().anyMatch(node -> node.getEnemy().getEnemyId() == id)) return;
+        spawnEnemy(new UnstableConductor(id), EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_X,
+                EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_Y);
+    }
+
     private MapEnemyNode spawnEnemy(Enemy enemy, double x, double y) {
         if (defeatedEnemyIds.contains(enemy.getEnemyId())) {
             return null;

@@ -47,7 +47,7 @@ final class FinalIntegrationChecks {
         assertTrue(texts.get(question + 1).contains("criaturas hostis"));
         assertTrue(texts.get(question - 1).contains("Nos combates"));
         assertTrue(conversation.contains("mesma intensidade, mas sinais opostos"));
-        assertTrue(conversation.contains("aterramento para neutralizar sua carga"));
+        assertTrue(conversation.contains("aterramento neutraliza sua carga"));
         assertTrue(conversation.contains("Trilha dos Isolantes"));
         assertEquals("Nilo. Boa sorte, viajante!", texts.getLast());
     }

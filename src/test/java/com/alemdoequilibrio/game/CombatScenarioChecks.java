@@ -37,6 +37,9 @@ public final class CombatScenarioChecks {
         battle.performPlayerAbility();
         check(!boss.isMechanicDemonstrated(), "Neutro não produz repulsão.");
         battle.performEnemyTurn();
+        check(!battle.performPlayerAbility(), "Pulso em recarga não consome turno.");
+        battle.performGrounding();
+        battle.performEnemyTurn();
         battle.setHeroChargeType(boss.getChargeType());
         battle.performPlayerAbility();
         check(boss.getPhase() == BossEnemy.Phase.FIELD, "Pulso correto libera campo.");
@@ -48,6 +51,9 @@ public final class CombatScenarioChecks {
         battle.setHeroChargeType(ChargeType.NEUTRAL);
         battle.performPlayerAbility();
         check(!boss.isMechanicDemonstrated(), "Carga neutra não recebe força.");
+        battle.performEnemyTurn();
+        check(!battle.performPlayerAbility(), "Impulso em recarga não consome turno.");
+        battle.performGrounding();
         battle.performEnemyTurn();
         battle.setHeroChargeType(boss.getFieldDirection() == BossEnemy.FieldDirection.LEFT
                 ? ChargeType.NEGATIVE : ChargeType.POSITIVE);
@@ -87,9 +93,10 @@ public final class CombatScenarioChecks {
                         && battle.wasLastEnemyTurnInterrupted(),
                 "A mesma polaridade deve interromper o ataque.");
 
-        battle.performPlayerAbility();
+        check(!battle.performPlayerAbility(), "Pulso deve aguardar uma rodada.");
+        battle.performPlayerAttack();
         battle.performEnemyTurn();
-        check(hero.getHealth() == 93.0f
+        check(hero.getHealth() == 96.0f
                         && !battle.wasLastEnemyTurnInterrupted(),
                 "A interrupcao nao pode ocorrer em rodadas consecutivas.");
 
@@ -115,7 +122,7 @@ public final class CombatScenarioChecks {
                 new UncontrolledCharge(3, ChargeType.NEGATIVE)
         );
         impulseBattle.performPlayerAbility();
-        check(impulseBattle.getEnemy().getHealth() == 8.0f,
+        check(impulseBattle.getEnemy().getHealth() == 4.0f,
                 "O Impulso deve ter bônus por acoplamento de cargas opostas.");
 
         Hero defender = new Hero(0, 0, 200);
@@ -127,10 +134,10 @@ public final class CombatScenarioChecks {
         );
         shieldBattle.performPlayerAbility();
         shieldBattle.performEnemyTurn();
-        check(defender.getHealth() == 96.5f,
-                "O Escudo deve reduzir pela metade o dano de 7.");
-        check(!defender.isUnstable() && !defender.isEquipotentialShieldActive(),
-                "Instabilidade e protecao devem terminar corretamente.");
+        check(Math.abs(defender.getHealth() - 98.6f) < .001f,
+                "O Escudo deve reduzir em 80% o dano de 7.");
+        check(!defender.isUnstable() && defender.isEquipotentialShieldActive(),
+                "Instabilidade limpa e proteção mantida por mais uma rodada.");
 
         Hero protectedHero = new Hero(0, 0, 200);
         protectedHero.learnAbility(new EquipotentialShield(), true);
@@ -141,7 +148,7 @@ public final class CombatScenarioChecks {
         );
         conductorBattle.performPlayerAbility();
         conductorBattle.performEnemyTurn();
-        check(protectedHero.getHealth() == 95.0f
+        check(protectedHero.getHealth() == 98.0f
                         && !protectedHero.isUnstable(),
                 "O Escudo deve reduzir a descarga e impedir instabilidade.");
     }

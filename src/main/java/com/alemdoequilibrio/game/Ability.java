@@ -44,6 +44,9 @@ public abstract class Ability {
      */
     protected abstract void execute(BattleController battle);
 
+    /** Quantas rodadas do jogador devem ser completadas antes de reutilizar. */
+    public int getCooldownRounds() { return 0; }
+
     public String getName() {
         return name;
     }

@@ -5,7 +5,10 @@ public final class CombatBalance {
     private CombatBalance() {}
     public static final float BASIC = 14, BASIC_OPPOSITE = 19, BASIC_SAME = 11;
     public static final float PULSE_MATCH = 12, PULSE_OTHER = 6;
-    public static final float IMPULSE_MATCH = 22, IMPULSE_OTHER = 14;
+    public static final float IMPULSE_MATCH = 26, IMPULSE_OTHER = 18;
+    public static final float SHIELD_DAMAGE_FACTOR = .20f, BASIC_GUARD_FACTOR = .50f;
+    public static final int SHIELD_ROUNDS = 2, INSTABILITY_HITS = 2;
+    public static final float INSTABILITY_BONUS = 4, BOSS_DISCHARGE = 25;
     public static final float WET_WOOD = 8, EXPOSED_METAL = 16;
     public static final float REGULAR_HEAL_FRACTION = .50f;
     public static ChargeType enemyCharge(Enemy enemy) {
@@ -36,7 +39,7 @@ public final class CombatBalance {
     }
     // O golpe carregado aproxima o emissor do alvo; postura neutra reduz o acoplamento.
     static float chargedDamage(Hero hero, ChargeType source, float base) {
-        return hero.getChargeType()==ChargeType.NEUTRAL ? base-2 : opposite(hero.getChargeType(),source) ? base+1 : base;
+        return hero.getChargeType()==ChargeType.NEUTRAL ? base-2 : opposite(hero.getChargeType(),source) ? base+1 : same(hero.getChargeType(),source) ? Math.max(1,base-3) : base;
     }
     public static float healRegular(Hero hero) {
         float before=hero.getHealth();

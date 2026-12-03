@@ -58,7 +58,7 @@ class EquipotentialRuinsScenarioChecks {
         for (int x = 0; x < count; x++) assertArrayEquals(free[x], visited[x]);
         for (int[] point : new int[][]{{0,1540},{1760,280},{RETURN_X,RETURN_Y},
                 {SERA_X, SERA_Y + 50}, {ION_X, ION_Y + 50}, {1560,360},
-                {CONDUCTOR_X,CONDUCTOR_Y},{DIPOLE_X,DIPOLE_Y},{880,540},{880,1200}}) {
+                {CONDUCTOR_X,CONDUCTOR_Y},{DIPOLE_X,DIPOLE_Y},{PRACTICE_CONDUCTOR_X,PRACTICE_CONDUCTOR_Y},{880,540},{880,1200}}) {
             assertTrue(visited[point[0] / step][point[1] / step]);
         }
         for (int y = 0; y < SIZE; y++) {

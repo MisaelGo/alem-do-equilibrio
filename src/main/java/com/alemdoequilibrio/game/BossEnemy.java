@@ -11,6 +11,7 @@ public class BossEnemy extends Enemy {
     private FieldDirection fieldDirection = FieldDirection.LEFT;
     private PotentialCycle cycle = PotentialCycle.PREPARATION;
     private boolean demonstrated;
+    private int mistakes;
     private boolean skipAttack;
     private boolean newPhase;
     private String feedback = "Identifique a polaridade do Guardião.";
@@ -37,20 +38,24 @@ public class BossEnemy extends Enemy {
             feedback = "Repulsão correta! Proteção rompida; ataque interrompido.";
             takeDamage(18);
         } else {
-            feedback = phase == Phase.POLARITY ? "Pulso sem repulsão efetiva. Observe o sinal da carga." : "Pulso sem bônus nesta fase.";
+            int before = mistakes;
+            feedback = phase == Phase.POLARITY ? "Pulso sem repulsão efetiva." : "Pulso sem bônus nesta fase.";
             takeDamage(8);
+            if (phase == Phase.POLARITY && !demonstrated && mistakes == before) mistakes++;
         }
     }
 
     void receiveImpulse(ChargeType charge) {
         boolean correct = favorableField(charge);
+        int before = mistakes;
         if (correct) {
             demonstrated = true;
             feedback = "Força na direção do Guardião! Impulso amplificado.";
         } else {
-            feedback = phase == Phase.FIELD ? "Impulso comum. A força deve apontar para o Guardião." : "Impulso sem bônus nesta fase.";
+            feedback = phase == Phase.FIELD ? "Impulso sem força favorável." : "Impulso sem bônus nesta fase.";
         }
         takeDamage(correct ? 24 : 10);
+        if (!correct && phase == Phase.FIELD && !demonstrated && mistakes == before) mistakes++;
     }
 
     @Override public void takeDamage(float damage) {
@@ -65,13 +70,15 @@ public class BossEnemy extends Enemy {
         float allowed = Math.min(actual, Math.max(0, getHealth() - floor));
         super.takeDamage(allowed);
         if (allowed < damage && phase != Phase.POTENTIAL && !demonstrated) {
-            feedback = phase == Phase.POLARITY ? "Limite protegido: Pulso com a mesma carga." : "Limite protegido: Impulso com força para a direita.";
+            mistakes++;
+            feedback = protectionHint();
         } else if (phase == Phase.POTENTIAL && cycle != PotentialCycle.VULNERABLE && damage > 0) {
-            feedback = "Proteção ativa: resista à descarga com Escudo Equipotencial.";
+            feedback = "Proteção ativa. Aguarde uma abertura.";
         }
         if (phase != Phase.POTENTIAL && getHealth() <= floor + 0.0001f && demonstrated) {
             phase = phase == Phase.POLARITY ? Phase.FIELD : Phase.POTENTIAL;
             demonstrated = false;
+            mistakes = 0;
             cycle = PotentialCycle.PREPARATION;
             newPhase = true;
             feedback = phase == Phase.FIELD ? "Estágio 2: observe a direção do campo."
@@ -101,18 +108,20 @@ public class BossEnemy extends Enemy {
                 switch (cycle) {
                     case PREPARATION -> {
                         cycle = PotentialCycle.DISCHARGE;
-                        feedback = "Descarga iminente! Use o Escudo Equipotencial agora.";
+                        feedback = "Descarga iminente!";
                     }
                     case DISCHARGE -> {
                         boolean guarded = hero.isEquipotentialShieldActive();
-                        hero.takeDamage(18);
+                        hero.takeDamage(CombatBalance.BOSS_DISCHARGE);
                         if (guarded && hero.isAlive()) {
                             demonstrated = true;
                             cycle = PotentialCycle.VULNERABLE;
                             feedback = "Descarga resistida! Contra-ataque agora.";
                         } else {
+                            if (hero.isAlive()) hero.markUnstable();
+                            mistakes++;
                             cycle = PotentialCycle.PREPARATION;
-                            feedback = "Descarga liberada. Uma nova preparação começou.";
+                            feedback = "Descarga liberada. Instabilidade elétrica!";
                         }
                     }
                     case VULNERABLE -> {
@@ -126,11 +135,12 @@ public class BossEnemy extends Enemy {
 
     public String protectionHint() {
         return switch (phase) {
-            case POLARITY -> demonstrated ? "Polaridade demonstrada." : "Limite 2/3: Pulso com a mesma carga.";
-            case FIELD -> demonstrated ? "Campo demonstrado." : "Limite 1/3: Impulso com força à direita.";
-            case POTENTIAL -> cycle == PotentialCycle.VULNERABLE ? "Vulnerável." : "Protegido: use Escudo na descarga.";
+            case POLARITY -> demonstrated ? "Polaridade demonstrada." : mistakes >= 2 ? "Limite 2/3: Pulso com a mesma carga." : "Limite 2/3: proteção ativa.";
+            case FIELD -> demonstrated ? "Campo demonstrado." : mistakes >= 2 ? "Limite 1/3: Impulso com força à direita." : "Limite 1/3: proteção ativa.";
+            case POTENTIAL -> cycle == PotentialCycle.VULNERABLE ? "Vulnerável." : mistakes >= 2 ? "Protegido: use Escudo na descarga." : "Proteção ativa.";
         };
     }
+    public boolean needsExplicitHint() { return mistakes >= 2; }
     public Phase getPhase() { return phase; }
     public ChargeType getChargeType() { return chargeType; }
     public FieldDirection getFieldDirection() { return fieldDirection; }

@@ -457,6 +457,10 @@ public class ExplorationController {
                             zone,
                             chapterProgress.getDefeatedEnemyIds()
                     );
+            if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS
+                    && chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL)) {
+                mapEnemySpawner.spawnRuinsPracticeEnemy(chapterProgress);
+            }
         }
 
         collisionManager.loadZone(
@@ -1592,7 +1596,10 @@ public class ExplorationController {
                     });
                 }
                 onProgressChanged.run();
-                if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) updateRuinsPanel();
+                if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+                    if ("ION_RUINS_SUCCESS".equals(id)) mapEnemySpawner.spawnRuinsPracticeEnemy(chapterProgress);
+                    updateRuinsPanel();
+                }
                 return;
             }
         }
