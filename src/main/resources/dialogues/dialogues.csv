@@ -8,106 +8,77 @@ INTRO_NEUTRAL_BORDER;Narração;Ao longe, ele percebe uma pessoa.
 INTRO_NEUTRAL_BORDER;Herói;Tem alguém ali.
 INTRO_NEUTRAL_BORDER;Herói;Talvez essa pessoa saiba onde estamos.
 INTRO_NEUTRAL_BORDER;Herói;Preciso descobrir o que aconteceu.
-
-HOUSE_NEUTRAL_INTERACTION;Herói;Estranho... alguma coisa está me repelindo. Essa casa deve estar carregada com o mesmo sinal que eu.
-TREE_NEUTRAL_INTERACTION;Herói;Que árvore estranha... Quanto mais tento me aproximar, mais parece que alguma coisa me empurra para longe. Deve estar carregada com o mesmo sinal que eu.
-
+HOUSE_NEUTRAL_INTERACTION;Herói;Estranho... parece haver uma descarga perto dessa casa. Melhor ter cuidado.
+TREE_NEUTRAL_INTERACTION;Herói;Que árvore estranha... parece haver uma descarga perto dela. Melhor ter cuidado.
 NEUTRAL_EXIT_NEED_NILO;Herói;Antes de seguir, eu deveria conversar com aquela pessoa que vi quando cheguei. Talvez ela saiba mais sobre este lugar.
 NEUTRAL_EXIT_NEED_ION;Herói;Aquele sujeito mais adiante parece saber bastante sobre este mundo. Melhor falar com ele antes de seguir.
-
-NILO_CHARGE_SIGNS;Herói;Ei... com licença.
-NILO_CHARGE_SIGNS;Nilo;Hm? Quem é você?
-NILO_CHARGE_SIGNS;Herói;Eu ia perguntar praticamente a mesma coisa. Você pode me dizer onde eu estou?
-NILO_CHARGE_SIGNS;Nilo;Você está em Eletéria.
-NILO_CHARGE_SIGNS;Herói;Eletéria?
-NILO_CHARGE_SIGNS;Nilo;É o nome deste mundo. Mais precisamente, estamos na Fronteira Neutra.
-NILO_CHARGE_SIGNS;Herói;Mundo...?
-NILO_CHARGE_SIGNS;Nilo;Sim. E, pela sua reação, imagino que esse nome não signifique absolutamente nada para você.
-NILO_CHARGE_SIGNS;Herói;Até pouco tempo atrás, eu estava na minha casa. Então... não.
-NILO_CHARGE_SIGNS;Nilo;Na sua casa? Como você veio parar aqui?
-NILO_CHARGE_SIGNS;Herói;Estava chovendo muito. Ouvi um barulho estranho vindo de fora e fui investigar.
-NILO_CHARGE_SIGNS;Herói;Quando abri a porta, uma luz muito forte surgiu diante de mim.
-NILO_CHARGE_SIGNS;Nilo;Uma luz?
-NILO_CHARGE_SIGNS;Herói;Sim. Não sei explicar. Parecia uma descarga elétrica, mas havia algo estranho nela.
-NILO_CHARGE_SIGNS;Nilo;Estranho como?
-NILO_CHARGE_SIGNS;Herói;Por um instante, tive a sensação de que tudo havia parado. Depois, só me lembro da escuridão.
-NILO_CHARGE_SIGNS;Nilo;E quando despertou, estava aqui?
-NILO_CHARGE_SIGNS;Herói;Exatamente.
-NILO_CHARGE_SIGNS;Narração;Nilo permanece em silêncio por alguns instantes.
-NILO_CHARGE_SIGNS;Herói;Essa sua cara não está me deixando muito tranquilo.
-NILO_CHARGE_SIGNS;Nilo;Porque coisas estranhas vêm acontecendo em Eletéria há algum tempo.
-NILO_CHARGE_SIGNS;Herói;Que tipo de coisas?
-NILO_CHARGE_SIGNS;Nilo;Descargas surgindo sem explicação. Objetos sendo atraídos ou repelidos de forma anormal. Regiões que antes eram estáveis estão mudando.
-NILO_CHARGE_SIGNS;Herói;E agora eu apareço aqui do nada.
-NILO_CHARGE_SIGNS;Nilo;Exatamente.
-NILO_CHARGE_SIGNS;Herói;Você acha que existe uma ligação?
-NILO_CHARGE_SIGNS;Nilo;Não sei. Ainda não temos motivos para afirmar que sua chegada e as anomalias estejam ligadas.
-NILO_CHARGE_SIGNS;Herói;Então você sabe como eu volto para o meu mundo?
-NILO_CHARGE_SIGNS;Nilo;Não.
-NILO_CHARGE_SIGNS;Herói;...
-NILO_CHARGE_SIGNS;Nilo;Mas talvez possamos descobrir.
-NILO_CHARGE_SIGNS;Herói;Como?
-NILO_CHARGE_SIGNS;Nilo;Pouco antes dessas anomalias começarem, um Fragmento desapareceu.
-NILO_CHARGE_SIGNS;Herói;Fragmento de quê?
-NILO_CHARGE_SIGNS;Nilo;Não sabemos exatamente. Sabemos apenas que ele estava ligado ao equilíbrio destas regiões.
-NILO_CHARGE_SIGNS;Herói;E depois que ele desapareceu, tudo isso começou?
-NILO_CHARGE_SIGNS;Nilo;Pouco depois.
-NILO_CHARGE_SIGNS;Herói;Você acha que o desaparecimento desse Fragmento pode ter relação com o que aconteceu comigo?
-NILO_CHARGE_SIGNS;Nilo;Não faço ideia. Só sabemos que o equilíbrio de Eletéria começou a mudar depois que ele sumiu.
-NILO_CHARGE_SIGNS;Herói;Então procurar o Fragmento é um começo.
-NILO_CHARGE_SIGNS;Nilo;É uma pista. Não uma resposta.
-NILO_CHARGE_SIGNS;Herói;Talvez seja minha única chance de descobrir como voltar.
-NILO_CHARGE_SIGNS;Nilo;Talvez. Mas essa busca pode ser perigosa.
-NILO_CHARGE_SIGNS;Nilo;Antes de seguir, tem uma coisa que você precisa entender sobre este mundo.
-NILO_CHARGE_SIGNS;Herói;O quê?
-NILO_CHARGE_SIGNS;Nilo;Aqui, as cargas influenciam diretamente o comportamento de tudo ao seu redor.
-NILO_CHARGE_SIGNS;Nilo;Cargas de mesmo sinal tendem a se repelir. Cargas de sinais opostos tendem a se atrair.
-NILO_CHARGE_SIGNS;Herói;Então algumas coisas vão se aproximar de mim e outras vão se afastar?
-NILO_CHARGE_SIGNS;Nilo;Exatamente. E com a instabilidade atual, isso pode se tornar perigoso.
-NILO_CHARGE_SIGNS;Nilo;Reconhecer de relance quais cargas se atraem e quais se repelem será uma vantagem importante para você sobreviver em combate por aqui.
-NILO_CHARGE_SIGNS;Herói;Entendi. Mesmo sinal repele. Sinais diferentes atraem.
-NILO_CHARGE_SIGNS;Nilo;Exatamente.
-NILO_CHARGE_SIGNS;Herói;E agora?
-NILO_CHARGE_SIGNS;Nilo;Continue pela Fronteira. O caminho adiante leva à Trilha dos Isolantes.
-NILO_CHARGE_SIGNS;Herói;Você acha que encontrarei respostas lá?
-NILO_CHARGE_SIGNS;Nilo;Acho que encontrará mais perguntas.
-NILO_CHARGE_SIGNS;Herói;Ótimo...
-NILO_CHARGE_SIGNS;Nilo;Mas cada resposta começa por alguma delas.
-
+NILO_CHARGE_SIGNS;Herói;Com licença... Você sabe onde estamos?
+NILO_CHARGE_SIGNS;Nilo;Na Fronteira Neutra. E quem é você, viajante?
+NILO_CHARGE_SIGNS;Herói;Não sei como vim parar aqui. Eu estava em casa, abri a porta durante uma tempestade, vi uma luz e acordei neste lugar.
+NILO_CHARGE_SIGNS;Nilo;Estranho... De que região de Eletéria você veio?
+NILO_CHARGE_SIGNS;Herói;Eletéria? O que é Eletéria?
+NILO_CHARGE_SIGNS;Nilo;Você não conhece Eletéria? É o mundo em que vivemos!
+NILO_CHARGE_SIGNS;Herói;Então... Estou em outro mundo?
+NILO_CHARGE_SIGNS;Nilo;Pelo que está me contando, parece que sim. Mas sua chegada pode ter alguma relação com as anomalias que estamos enfrentando.
+NILO_CHARGE_SIGNS;Herói;Que anomalias?
+NILO_CHARGE_SIGNS;Nilo;Eletéria é dividida em três grandes regiões: Terra das Cargas, Cidade da Corrente e Campos Magnéticos.
+NILO_CHARGE_SIGNS;Nilo;Durante muito tempo, essas regiões foram mantidas em equilíbrio pelo Núcleo do Equilíbrio.
+NILO_CHARGE_SIGNS;Herói;E o que aconteceu?
+NILO_CHARGE_SIGNS;Nilo;O Núcleo foi destruído por uma causa que ainda desconhecemos. Seus três fragmentos se perderam, um em cada região.
+NILO_CHARGE_SIGNS;Nilo;Desde então, descargas elétricas e outras perturbações começaram a surgir.
+NILO_CHARGE_SIGNS;Herói;Será que recuperar esses fragmentos poderia me ajudar a voltar para casa?
+NILO_CHARGE_SIGNS;Nilo;É uma possibilidade. Estamos na Terra das Cargas, onde se encontra o primeiro fragmento.
+NILO_CHARGE_SIGNS;Herói;Então preciso encontrá-lo.
+NILO_CHARGE_SIGNS;Nilo;Tenha cuidado, viajante. Antes de seguir, é importante compreender como as cargas elétricas se comportam.
+NILO_CHARGE_SIGNS;Herói;Como assim?
+NILO_CHARGE_SIGNS;Nilo;Os prótons possuem carga positiva, e os elétrons, carga negativa. Suas cargas têm a mesma intensidade, mas sinais opostos.
+NILO_CHARGE_SIGNS;Nilo;Quando as cargas positivas e negativas de um corpo se compensam, ele é eletricamente neutro.
+NILO_CHARGE_SIGNS;Herói;Entendi. Mas como isso pode me ajudar?
+NILO_CHARGE_SIGNS;Nilo;Cargas de mesmo sinal se repelem, enquanto cargas de sinais opostos se atraem.
+NILO_CHARGE_SIGNS;Nilo;Em Eletéria, você pode alterar seu estado de carga sem gastar a rodada. Nos combates, cargas opostas favorecem seus ataques e cargas iguais ajudam a repelir os golpes de inimigos carregados. A neutralidade é uma opção equilibrada, mas não impede todo dano.
+NILO_CHARGE_SIGNS;Herói;Combates? Como assim?
+NILO_CHARGE_SIGNS;Nilo;Desde a destruição do Núcleo, criaturas hostis começaram a aparecer pela região. Algumas possuem cargas elétricas e utilizam essa energia para atacar.
+NILO_CHARGE_SIGNS;Herói;Então vou ter que enfrentá-las?
+NILO_CHARGE_SIGNS;Nilo;Se quiser recuperar o fragmento, provavelmente não poderá evitar todos os confrontos. Antes de atacar, você pode usar Analisar para descobrir a carga e o comportamento do inimigo.
+NILO_CHARGE_SIGNS;Nilo;Você gastará uma rodada observando, sem atacar, mas receberá apenas metade do dano. Depois disso, poderá acompanhar as informações do inimigo até o fim da batalha.
+NILO_CHARGE_SIGNS;Herói;Parece que não será tão simples voltar para casa...
+NILO_CHARGE_SIGNS;Nilo;Se precisar se defender, lembre-se de que o aterramento neutraliza sua carga e reduz pela metade o dano naquela rodada, em vez de atacar. Também remove a instabilidade causada por certas descargas.
+NILO_CHARGE_SIGNS;Herói;Certo. Por onde devo começar?
+NILO_CHARGE_SIGNS;Nilo;Siga pela Fronteira até a Trilha dos Isolantes. Lá encontrará pessoas que estão investigando as descargas. Talvez possam ajudá-lo.
+NILO_CHARGE_SIGNS;Herói;Obrigado! Qual é o seu nome?
+NILO_CHARGE_SIGNS;Nilo;Nilo. Boa sorte, viajante!
 NILO_REPEAT;Nilo;Boa sorte na sua viagem. E lembre-se: observe bem como as cargas ao seu redor se comportam.
-
 INTRO_INSULATOR_TRAIL;Élia;Ei! Você aí! Não saia da trilha de cerâmica!
 INTRO_INSULATOR_TRAIL;Herói;O quê? Quem está falando?
 INTRO_INSULATOR_TRAIL;Élia;Aqui! E não pise nessa madeira, a menos que queira descobrir como é levar uma descarga elétrica.
 INTRO_INSULATOR_TRAIL;Herói;Deve ser aquela pessoa ali adiante. Melhor falar com ela antes de continuar.
-
 ELIA_ELECTRIZATION;Herói;O chão de madeira está eletrificado?
 ELIA_ELECTRIZATION;Élia;Não exatamente. Está completamente encharcado. As tempestades não param há dias, e a água acumulada, junto às anomalias elétricas, tornou o solo perigoso.
 ELIA_ELECTRIZATION;Herói;Então é por isso que existe esse caminho de cerâmica...
-ELIA_ELECTRIZATION;Élia;Exatamente. A cerâmica é um bom isolante elétrico. Já a água com sais e impurezas, presente na madeira molhada, facilita a passagem de corrente elétrica.
+ELIA_ELECTRIZATION;Élia;Exatamente. Essa cerâmica funciona como isolante elétrico. Já a água com sais e impurezas, presente na madeira molhada, facilita a passagem de corrente elétrica.
 ELIA_ELECTRIZATION;Herói;Entendi. Madeira molhada, perigosa. Cerâmica, segura.
 ELIA_ELECTRIZATION;Élia;Pelo menos aqui. Mas não confunda um caminho relativamente seguro com um lugar sem perigos.
 ELIA_ELECTRIZATION;Herói;Você parece entender bastante dessas coisas.
 ELIA_ELECTRIZATION;Élia;Élia. Técnica especializada em materiais elétricos. E você é...?
-ELIA_ELECTRIZATION;Herói;Alguém tentando encontrar um Fragmento desaparecido. Nilo me disse que ele pode estar relacionado às anomalias.
-ELIA_ELECTRIZATION;Élia;Um Fragmento? Então não sou a única investigando o que aconteceu...
+ELIA_ELECTRIZATION;Herói;Estou procurando o primeiro fragmento do Núcleo. Nilo me contou sobre a ruptura.
+ELIA_ELECTRIZATION;Élia;O primeiro fragmento? Então não sou a única investigando o que aconteceu...
 ELIA_ELECTRIZATION;Herói;Você sabe de alguma coisa?
 ELIA_ELECTRIZATION;Élia;Sei que os instrumentos enlouqueceram quando as primeiras descargas começaram. E que a energia está se comportando de maneiras que nunca vimos.
 ELIA_ELECTRIZATION;Herói;Nilo também falou sobre isso.
 ELIA_ELECTRIZATION;Élia;Então escute o que vou dizer. Mais adiante existe uma passarela metálica. Antes, ela ligava duas partes da trilha. Agora, está energizada.
 ELIA_ELECTRIZATION;Herói;Mas por que o metal é tão perigoso, enquanto a cerâmica nos protege?
-ELIA_ELECTRIZATION;Élia;Porque o metal é um condutor. Seus elétrons podem se movimentar com facilidade, permitindo a circulação de cargas elétricas.
+ELIA_ELECTRIZATION;Élia;Porque o metal é um condutor. Energizado, ele oferece risco se houver caminho para a corrente. Seus elétrons podem se movimentar com facilidade.
 ELIA_ELECTRIZATION;Herói;E a cerâmica impede essa movimentação?
 ELIA_ELECTRIZATION;Élia;Ela dificulta muito a passagem de corrente elétrica. É por isso que usamos materiais isolantes para proteger estruturas e equipamentos.
 ELIA_ELECTRIZATION;Herói;Então basta não tocar no metal?
-ELIA_ELECTRIZATION;Élia;Não necessariamente. Um campo elétrico pode provocar uma redistribuição de cargas em um condutor próximo, mesmo sem contato. Isso é eletrização por indução.
+ELIA_ELECTRIZATION;Élia;Não necessariamente. Um campo elétrico pode provocar uma redistribuição de cargas em um condutor próximo, mesmo sem contato. Isso é indução eletrostática.
 ELIA_ELECTRIZATION;Herói;Quer dizer que a eletricidade pode afetar um objeto sem encostar nele?
 ELIA_ELECTRIZATION;Élia;Exatamente. E, com as tensões anormais desta região, também podem ocorrer descargas pelo ar.
 ELIA_ELECTRIZATION;Herói;Ótimo. Uma ponte perigosa, um chão perigoso... Existe alguma coisa que não queira me matar?
 ELIA_ELECTRIZATION;Élia;Talvez. Há placas de cerâmica acumuladas perto da entrada. Elas podem ser usadas para preparar uma passagem isolada sobre o metal.
 ELIA_ELECTRIZATION;Herói;Então preciso levar essas placas até a passarela.
-ELIA_ELECTRIZATION;Élia;Essa é a ideia. Mas cuidado com as criaturas corrompidas que apareceram pelo caminho.
-ELIA_ELECTRIZATION;Élia;E mais uma coisa. Se encontrar um monumento antigo no fim da trilha, não o ignore.
+ELIA_ELECTRIZATION;Élia;Essa é a ideia. Mas cuidado com as criaturas que apareceram pelo caminho. Desde as descargas, elas têm dificultado a passagem dos moradores.
+ELIA_ELECTRIZATION;Élia;Há também um monumento antigo no fim da trilha. Se precisar de um lugar seguro, vale examiná-lo.
 ELIA_ELECTRIZATION;Herói;Um monumento?
 ELIA_ELECTRIZATION;Élia;O Monólito Isolante. Ninguém sabe ao certo por que foi construído ali. Mesmo após as descargas, seu brilho nunca se apagou.
 ELIA_ELECTRIZATION;Herói;Você acha que está relacionado ao Fragmento?
@@ -115,46 +86,49 @@ ELIA_ELECTRIZATION;Élia;Não tenho provas. Mas parece oferecer alguma proteçã
 ELIA_ELECTRIZATION;Herói;Então vou investigar.
 ELIA_ELECTRIZATION;Élia;Faça isso. E, viajante...
 ELIA_ELECTRIZATION;Herói;Sim?
-ELIA_ELECTRIZATION;Élia;Se descobrir o que está provocando essas descargas, volte e me conte. Há perguntas demais e respostas de menos por aqui.
-
-ELIA_REPEAT;Élia;Continue pela cerâmica, viajante. O metal da passarela está energizado e a madeira está encharcada. Se encontrar algo no monólito, venha me contar.
-
+ELIA_ELECTRIZATION;Élia;Na Encruzilhada estamos investigando essas descargas. Talvez encontre pistas por lá.
+ELIA_REPEAT;Élia;Continue pela cerâmica, viajante. O metal da passarela está energizado e a madeira está encharcada.
 INSULATOR_DEPOT_INTERACTION;Herói;Um depósito de isolantes... Parece que guardavam materiais para proteger as estruturas desta região.
 INSULATOR_DEPOT_INTERACTION;Herói;Há caixas de madeira e peças de cerâmica por toda parte.
 INSULATOR_DEPOT_INTERACTION;Herói;Talvez seja daqui que vieram as placas acumuladas perto da entrada da trilha.
 INSULATOR_DEPOT_INTERACTION;Herói;É estranho... O depósito parece abandonado há pouco tempo. O que aconteceu com as pessoas que trabalhavam aqui?
-
 INSULATOR_MONOLITH_INTERACTION;Herói;Que estrutura impressionante...
 INSULATOR_MONOLITH_INTERACTION;Herói;Parece feita de materiais isolantes, mas há um símbolo brilhando no centro.
 INSULATOR_MONOLITH_INTERACTION;Herói;Estranho... Mesmo com toda a instabilidade elétrica desta região, o monólito parece intacto.
 INSULATOR_MONOLITH_INTERACTION;Herói;Será que ele foi construído para resistir às descargas?
-INSULATOR_MONOLITH_INTERACTION;Herói;Élia disse que ninguém sabe sua verdadeira função. Talvez exista algo mais por trás deste monumento.
+INSULATOR_MONOLITH_INTERACTION;Herói;Talvez exista algo mais por trás deste monumento.
 INSULATOR_MONOLITH_INTERACTION;Herói;Ao aproximar a mão do símbolo, sinto uma energia suave, diferente das descargas da trilha.
-INSULATOR_MONOLITH_INTERACTION;Herói;A luz parece capaz de recuperar parte das minhas forças... Mas tenho a impressão de que isso só acontecerá uma vez.
+INSULATOR_MONOLITH_INTERACTION;Herói;A luz recupera até metade da minha vida máxima no primeiro uso. Depois, posso registrar meu progresso.
 INSULATOR_MONOLITH_INTERACTION;Herói;As inscrições também parecem guardar o caminho que percorri. Se eu cair, talvez consiga retornar a este lugar.
 INSULATOR_MONOLITH_INTERACTION;Herói;Vou ativá-lo. É bom ter um ponto seguro nesta região.
-
 INSULATOR_MONOLITH_REPEAT;Herói;O monólito já me fortaleceu uma vez. Sua luz continua firme. Posso registrar meu progresso aqui.
-
 INSULATOR_EXIT_NEED_ELIA;Herói;Antes de deixar esta trilha, preciso conversar com Élia. Ela deve entender melhor as anomalias elétricas.
-
-MARA_CROSSROADS;Mara;Alto lá, viajante. Se foram os Elétrons que te enviaram, pode dar meia-volta.
-MARA_CROSSROADS;Herói;Calma, ninguém me enviou. Sou de fora. Só estou tentando descobrir o que está causando essa instabilidade toda e onde está o Fragmento.
-MARA_CROSSROADS;Mara;Os Elétrons se movem rápido demais, e adoram culpar a nossa natureza pesada. Dizem que o nosso núcleo positivo que causou o desequilíbrio.
-MARA_CROSSROADS;Herói;A técnica Élia me disse que as anomalias estão afetando os condutores em toda parte.
-MARA_CROSSROADS;Mara;Élia é observadora, mas os Elétrons não enxergam a verdade. Eles ignoram o princípio mais sagrado da nossa estrutura...
-MARA_CROSSROADS;Herói;Que princípio?
-MARA_CROSSROADS;Mara;A conservação da carga. A carga elétrica total de um sistema isolado não pode ser criada do nada, e nem destruída. Ela só é transferida de um corpo para outro.
-MARA_CROSSROADS;Herói;Então... toda essa energia selvagem corrompendo as criaturas não surgiu espontaneamente?
-MARA_CROSSROADS;Mara;Exato! A matemática é inegável. A soma de todas as cargas tem que permanecer constante. Se há excesso aqui, alguém, ou alguma coisa, injetou carga de fora.
-MARA_CROSSROADS;Herói;Isso significa que nenhuma das facções é a culpada... O epicentro é essa tal Ruptura.
-MARA_CROSSROADS;Mara;Sim. E quando for lutar contra as criaturas corrompidas, não esqueça da conservação: se um inimigo perder a sua carga subitamente, a energia não sumiu!
-MARA_CROSSROADS;Mara;Ela certamente foi transferida para outra criatura ao lado. Adapte a sua estratégia ou será engolido pela energia que subestimou.
-
-ELIA_CROSSROADS;Élia;A Mara pode ser teimosa, mas os cálculos dela batem com os meus. O princípio da conservação não mente.
-ELIA_CROSSROADS;Herói;A anomalia realmente vem de uma fonte externa, então.
-ELIA_CROSSROADS;Élia;Sim. A carga total da região está mudando. Explore as próximas áreas. A origem do distúrbio e o Fragmento devem estar por lá.
-
+MARA_CROSSROADS;Mara;Alto lá! Veio com os Elétrons?
+MARA_CROSSROADS;Herói;Não faço parte de nenhuma facção. Nilo e Élia me falaram das anomalias. Procuro o primeiro fragmento do Núcleo.
+MARA_CROSSROADS;Mara;Sou Mara, dos Prótons. Construímos uma máquina junto com os Elétrons para investigar as anomalias. Uma perturbação elétrica vinda de fora da máquina desestabilizou seus três dispositivos e interrompeu a pesquisa.
+MARA_CROSSROADS;Herói;E vocês sabem quem provocou isso?
+MARA_CROSSROADS;Mara;Cada lado acusa o outro de sabotagem. Mas não temos provas. Pode tentar restaurar a máquina?
+MARA_CROSSROADS;Herói;Como faço isso?
+MARA_CROSSROADS;Mara;Transfira elétrons entre os dispositivos até neutralizar cada um. A máquina é um sistema isolado durante o reparo. A carga total já é 0e e não muda: os elétrons apenas passam de um dispositivo para outro.
+MARA_CROSSROADS;Herói;Então o objetivo é zerar cada dispositivo, não a soma.
+MARA_CROSSROADS;Mara;Isso. A carga total se conserva. A máquina está em algum lugar da Encruzilhada. Quando terminar, procure Élia para analisar os registros.
+MARA_CROSSROADS_REPEAT;Mara;Neutralize cada um dos três dispositivos. A carga total permanece 0e porque os elétrons só mudam de lugar.
+MARA_CROSSROADS_COMPLETE;Mara;A máquina voltou a funcionar! Procure Élia. Ela pode recuperar os registros anteriores à falha.
+ELIA_CROSSROADS;Herói;Consegui estabilizar a máquina. Todos os recipientes estão neutros.
+ELIA_CROSSROADS;Élia;Ótimo! Agora podemos acessar os registros anteriores à falha.
+ELIA_CROSSROADS;Herói;Encontrou alguma coisa?
+ELIA_CROSSROADS;Élia;Estranho... Pouco antes de parar de funcionar, a máquina registrou uma intensa perturbação elétrica vinda da direção do Vale de Coulomb.
+ELIA_CROSSROADS;Herói;Então não foram os Prótons nem os Elétrons?
+ELIA_CROSSROADS;Élia;Os registros indicam uma origem externa. E o mais estranho é que isso aconteceu justamente quando estávamos avançando nas investigações.
+ELIA_CROSSROADS;Herói;Será que alguém está tentando impedir que vocês descubram a origem das anomalias e, ao mesmo tempo, colocar as duas facções umas contra as outras?
+ELIA_CROSSROADS;Élia;Se essa era a intenção, quase conseguiram. Estávamos tão preocupados em acusar uns aos outros que deixamos de investigar o verdadeiro problema.
+ELIA_CROSSROADS;Herói;Como podemos descobrir de onde veio essa perturbação?
+ELIA_CROSSROADS;Élia;Procure Vetor, no Vale de Coulomb. Ele possui instrumentos que podem nos ajudar a entender o que aconteceu.
+ELIA_CROSSROADS;Élia;Antes de partir, conte aos soldados o que descobrimos. Eles precisam saber que não há provas para continuar se acusando.
+ELIA_CROSSROADS_PENDING;Élia;Mara me falou da máquina. Restaure os três dispositivos para podermos ler os registros da falha.
+CROSSROADS_EXIT_NEED_MARA;Herói;Ainda não conversei com Mara. Preciso entender o que está acontecendo nesta região.
+CROSSROADS_EXIT_NEED_MACHINE;Herói;Ainda preciso encontrar a máquina e neutralizar os três dispositivos.
+CROSSROADS_EXIT_NEED_ELIA;Herói;Já estabilizei a máquina, mas preciso conversar com Élia antes de seguir.
 ION_FIRST_MEETING;Íon;Ora, ora... não é todo dia que alguém aparece por aqui com essa cara de quem caiu no lugar errado.
 ION_FIRST_MEETING;Herói;Dá para perceber tão fácil assim?
 ION_FIRST_MEETING;Íon;Para quem sabe observar, sim. Você olha para tudo como se estivesse vendo este lugar pela primeira vez.
@@ -170,134 +144,306 @@ ION_FIRST_MEETING;Herói;Ainda?
 ION_FIRST_MEETING;Íon;Continue seu caminho. Se aprender o suficiente, é bem provável que nos encontremos novamente.
 ION_FIRST_MEETING;Herói;Você fala como se já soubesse disso.
 ION_FIRST_MEETING;Íon;Eu disse que sei observar.
-
 ION_NEUTRAL_REPEAT;Íon;Continue seu caminho. Quando tiver aprendido o suficiente, nos encontraremos novamente.
-
-ION_QUIZ_I;Íon;Olha só... nos encontramos até que enfim.
-ION_QUIZ_I;Herói;Então você realmente sabia que eu chegaria até aqui.
-ION_QUIZ_I;Íon;Eu tinha um bom palpite.
-ION_QUIZ_I;Herói;E agora?
-ION_QUIZ_I;Íon;Agora você já teve tempo de aprender algumas coisas neste mundo.
-ION_QUIZ_I;Íon;E finalmente tem a chance de receber uma habilidade nova.
-ION_QUIZ_I;Herói;Finalmente?
-ION_QUIZ_I;Íon;Não entrego técnicas a qualquer um. Primeiro preciso saber se você realmente entendeu o que aprendeu.
-ION_QUIZ_I;Herói;Então é um teste.
-ION_QUIZ_I;Íon;Exatamente. Quatro perguntas.
-ION_QUIZ_I;Íon;Acerte pelo menos três e eu lhe ensino uma técnica.
+ION_QUIZ_I;Íon;Ora, viajante! Já aprendeu a reconhecer os sinais das cargas?
+ION_QUIZ_I;Herói;Nilo me ensinou a distinguir atração e repulsão.
+ION_QUIZ_I;Íon;Então vamos conferir. São quatro perguntas sobre essas interações. Acerte três e lhe ensino uma técnica.
 ION_QUIZ_I;Herói;E se eu errar?
-ION_QUIZ_I;Íon;Você aprende mais, volta e tenta novamente.
-ION_QUIZ_I;Herói;Certo. Pode começar.
-ION_QUIZ_I;Íon;Então vamos ver se você estava mesmo prestando atenção.
-
-ION_SUCCESS_I;Íon;Brilhante! Parece que você realmente entendeu.
-ION_SUCCESS_I;Herói;Então eu passei?
-ION_SUCCESS_I;Íon;Passou. E acordo é acordo.
-ION_SUCCESS_I;Íon;O conhecimento sobre repulsão pode ser transformado em algo muito mais interessante quando usado da maneira certa.
-ION_SUCCESS_I;Íon;Vou lhe ensinar o Pulso de Repulsão.
-ION_SUCCESS_I;Herói;Pulso de Repulsão?
-ION_SUCCESS_I;Íon;Uma técnica capaz de usar a repulsão eletrostática a seu favor em combate.
-ION_SUCCESS_I;Herói;Isso vai ser útil.
-ION_SUCCESS_I;Íon;Vai, se souber quando usar.
-ION_SUCCESS_I;Íon;Continue aprendendo. Se voltar até mim com novos conhecimentos, talvez eu tenha outras técnicas para lhe ensinar.
-
+ION_QUIZ_I;Íon;Reveja o que aprendeu e tente novamente. Vamos começar?
+ION_SUCCESS_I;Íon;Muito bem! Você conquistou o Pulso de Repulsão.
+ION_SUCCESS_I;Herói;Como posso usá-lo?
+ION_SUCCESS_I;Íon;No seu turno, escolha uma carga positiva ou negativa igual à do inimigo. Abra Técnicas e selecione Pulso de Repulsão.
+ION_SUCCESS_I;Íon;A repulsão fortalece a técnica e pode interromper o ataque inimigo. Com outra polaridade ou carga neutra, o Pulso causa menos dano e não interrompe inimigos comuns.
+ION_SUCCESS_I;Íon;Usar o Pulso consome sua ação. Aguarde uma rodada antes de repeti-lo, pois os inimigos comuns precisam recuperar o ritmo. O menu Técnicas mostra quando ele estará disponível.
+ION_SUCCESS_I;Herói;Vou me lembrar disso.
+ION_SUCCESS_I;Íon;Continue aprendendo. Nos veremos adiante.
 ION_FAILURE_I;Íon;Hm... ainda não.
 ION_FAILURE_I;Herói;Fui tão mal assim?
 ION_FAILURE_I;Íon;Conhecer uma regra é diferente de entendê-la.
 ION_FAILURE_I;Íon;Volte quando estiver mais preparado. Eu estarei por aqui.
 ION_FAILURE_I;Herói;Certo. Vou tentar de novo.
+VECTOR_COULOMB;Herói;Com licença. Estou procurando alguém chamado Vetor.
+VECTOR_COULOMB;Vetor;Sou eu. E você, quem é?
+VECTOR_COULOMB;Herói;Um viajante. Élia me enviou para investigar uma perturbação que danificou uma máquina na Encruzilhada.
+VECTOR_COULOMB;Vetor;Entendo. Bem-vindo ao Vale de Coulomb. Utilizamos os equipamentos daqui para estudar e medir as forças elétricas.
+VECTOR_COULOMB;Herói;Aconteceu alguma coisa estranha por aqui recentemente?
+VECTOR_COULOMB;Vetor;Um forte tremor deslocou nossos obeliscos e comprometeu os instrumentos de medição.
+VECTOR_COULOMB;Herói;Talvez tenha sido o mesmo fenômeno que afetou a máquina dos Prótons e dos Elétrons.
+VECTOR_COULOMB;Vetor;Pode ser. Se conseguirmos estabilizar os obeliscos, poderemos analisar os registros com maior precisão.
+VECTOR_COULOMB;Herói;Como funcionam esses equipamentos?
+VECTOR_COULOMB;Vetor;Observe os dois trilhos. Cada um possui uma carga positiva fixa e um obelisco que pode ser movimentado.
+VECTOR_COULOMB;Herói;Por que os obeliscos possuem cores diferentes?
+VECTOR_COULOMB;Vetor;O vermelho possui carga positiva, enquanto o azul possui carga negativa. Lembra-se de que cargas de mesmo sinal se repelem e cargas de sinais opostos se atraem?
+VECTOR_COULOMB;Herói;Sim. Nilo me explicou isso.
+VECTOR_COULOMB;Vetor;Muito bem. Mas existe outro fator importante: a distância entre as cargas.
+VECTOR_COULOMB;Herói;Como assim?
+VECTOR_COULOMB;Vetor;Mantendo as cargas fixas em valor, quanto mais próximas estiverem, maior será a intensidade da força elétrica. Ao afastá-las, a força diminui.
+VECTOR_COULOMB;Herói;Então posso diminuir a força elétrica afastando os obeliscos?
+VECTOR_COULOMB;Vetor;Exatamente! Esse comportamento é descrito pela Lei de Coulomb. Se dobrarmos a distância entre duas cargas, a força elétrica será reduzida a um quarto do valor original.
+VECTOR_COULOMB;Herói;E como isso vai ajudar a consertar os equipamentos?
+VECTOR_COULOMB;Vetor;Está vendo aquela barreira elétrica? Ela está bloqueando a passagem para o Planalto do Campo.
+VECTOR_COULOMB;Herói;O que os obeliscos têm a ver com ela?
+VECTOR_COULOMB;Vetor;O tremor aproximou os obeliscos das cargas fixas, aumentando a intensidade das forças elétricas. O sistema de segurança detectou esse perigo e ativou a barreira.
+VECTOR_COULOMB;Herói;Então, se eu afastar os obeliscos, as forças elétricas vão diminuir?
+VECTOR_COULOMB;Vetor;Exatamente! Quando as forças atingirem níveis seguros, a barreira será desativada e poderemos atravessar.
+VECTOR_COULOMB;Herói;Como vou saber se afastei o suficiente?
+VECTOR_COULOMB;Vetor;Observe os indicadores dos trilhos. Quando os dois estiverem verdes, a barreira será desativada.
+VECTOR_COULOMB;Herói;Entendi. Vou tentar.
+VECTOR_COULOMB;Vetor;Aproxime-se de cada obelisco e pressione E para afastá-lo. Quando terminar, volte aqui para analisarmos os registros.
+VECTOR_COULOMB;Vetor;E cuidado com os Condutores Instáveis. Eles acumulam energia antes de descarregar. Uma descarga pode deixá-lo instável, aumentando o dano dos próximos dois golpes que receber.
+VECTOR_COULOMB;Vetor;O Aterramento remove a instabilidade, mas outra descarga pode provocá-la novamente.
+VECTOR_CORRIDOR_HINT;Vetor;Afaste o obelisco cujo indicador ainda não está verde. Mantidas as cargas, quanto maior a distância, menor a força.
+VECTOR_CORRIDOR_COMPLETE;Vetor;Finalmente! Os instrumentos voltaram a funcionar. Deixe-me analisar os registros...
+VECTOR_CORRIDOR_COMPLETE;Herói;Encontrou alguma coisa?
+VECTOR_CORRIDOR_COMPLETE;Vetor;Isso é estranho. As perturbações ocorreram em intervalos regulares e parecem partir de uma mesma fonte.
+VECTOR_CORRIDOR_COMPLETE;Herói;Então não são simplesmente consequências do desequilíbrio de Eletéria?
+VECTOR_CORRIDOR_COMPLETE;Vetor;Pelo menos algumas delas parecem estar sendo provocadas. E estão ficando cada vez mais intensas.
+VECTOR_CORRIDOR_COMPLETE;Herói;Consegue localizar essa fonte?
+VECTOR_CORRIDOR_COMPLETE;Vetor;Ainda não. Mas as medições apontam para o Planalto do Campo. Precisamos continuar a investigação por lá.
+VECTOR_FIELD;Vetor;Viajante! Conseguiu chegar!
+VECTOR_FIELD;Herói;Vetor! Encontrou alguma coisa?
+VECTOR_FIELD;Vetor;Sim. Alguém parece ter alterado os campos elétricos desta região.
+VECTOR_FIELD;Herói;Conseguiu descobrir por quê?
+VECTOR_FIELD;Vetor;Ainda não. Precisamos investigar como as cargas se comportam nesses campos. Você pode me ajudar?
+VECTOR_FIELD;Herói;Claro! O que preciso fazer?
+VECTOR_FIELD;Vetor;Veja aqueles obeliscos. Eles produzem campos elétricos, e aquelas setas indicam seus sentidos. O campo indica a força por unidade de carga positiva de prova.
+VECTOR_FIELD;Herói;Como esses campos afetam minha carga?
+VECTOR_FIELD;Vetor;Se sua carga for positiva, você será empurrado no sentido das setas. Se for negativa, será empurrado no sentido contrário.
+VECTOR_FIELD;Herói;E se eu permanecer neutro?
+VECTOR_FIELD;Vetor;Você não será empurrado pelo campo. Mas, nas duas primeiras faixas, preciso que utilize a força elétrica para avançar. Assim, poderemos descobrir para onde essas cargas estão sendo direcionadas.
+VECTOR_FIELD;Herói;Entendi. Preciso escolher a carga que favoreça minha passagem.
+VECTOR_FIELD;Vetor;Exatamente! Pressione 1 para assumir uma carga positiva, 2 para negativa e 3 para neutra.
+VECTOR_FIELD;Herói;E a última faixa?
+VECTOR_FIELD;Vetor;Nela, dois campos elétricos atuam ao mesmo tempo. Eles se somam considerando seus sentidos e intensidades.
+VECTOR_FIELD;Herói;Então posso acabar sendo desviado?
+VECTOR_FIELD;Vetor;Sim. Nessa faixa, quero que você atravesse sem sofrer a ação da força elétrica.
+VECTOR_FIELD;Herói;Certo. Vou começar os testes!
+VECTOR_FIELD_HINT_1;Vetor;Para o primeiro teste, observe as setas. Qual carga fará a força elétrica favorecer seu avanço?
+VECTOR_FIELD_HINT_2;Vetor;O campo mudou de sentido. Qual carga fará a força elétrica favorecer seu avanço agora?
+VECTOR_FIELD_HINT_3;Vetor;Dois campos atuam nesta faixa. Qual estado de carga permite atravessar sem sofrer desvios elétricos?
+VECTOR_FIELD_DONE;Vetor;Excelente, viajante! Suas travessias confirmaram minhas suspeitas.
+VECTOR_FIELD_DONE;Herói;O que descobriu?
+VECTOR_FIELD_DONE;Vetor;Os campos foram reorganizados para conduzir cargas elétricas a uma mesma região.
+VECTOR_FIELD_DONE;Herói;Alguém está tentando acumular energia?
+VECTOR_FIELD_DONE;Vetor;É possível. Talvez estejam utilizando essas cargas para alimentar algum equipamento.
+VECTOR_FIELD_DONE;Herói;Precisamos descobrir quem está por trás disso.
+VECTOR_FIELD_DONE;Vetor;Concordo. Converse com Íon antes de continuar. Ele poderá prepará-lo para o que nos espera.
+ION_FIELD_WAIT;Íon;Ainda não atravessou os campos do Planalto? Procure Vetor. Quando conseguir atravessá-los, volte aqui.
+ION_INTRO_II;Íon;Vejo que aprendeu a utilizar os campos elétricos a seu favor.
+ION_INTRO_II;Herói;Sim. Dependendo da minha carga, o campo pode ajudar ou dificultar minha movimentação.
+ION_INTRO_II;Íon;Muito bem! Esse conhecimento também pode ser útil em combate.
+ION_INTRO_II;Herói;Como?
+ION_INTRO_II;Íon;Posso ensinar uma nova habilidade. Mas primeiro quero ter certeza de que compreendeu o que aprendeu.
+ION_INTRO_II;Íon;Responda a quatro perguntas. Se acertar pelo menos três, ensinarei o Impulso de Campo.
+ION_FIELD_RETRY;Íon;Ainda precisa compreender melhor como as cargas se comportam nos campos elétricos. Relembre o que aprendeu com Vetor e tente novamente.
+ION_FIELD_DONE;Íon;Parabéns, viajante! Você está pronto para aprender o Impulso de Campo.
+ION_FIELD_DONE;Herói;Como funciona essa habilidade?
+ION_FIELD_DONE;Íon;Assim como um campo elétrico exerce força sobre uma carga, você poderá utilizar um impulso elétrico para atacar seus inimigos. Ao contrário do Pulso, o Impulso prioriza o dano, não a interrupção.
+ION_FIELD_DONE;Herói;Funciona contra qualquer inimigo?
+ION_FIELD_DONE;Íon;Sim. Contra inimigos carregados, a técnica usa um campo próprio e é mais eficaz com cargas opostas. É uma regra desta técnica de Eletéria.
+ION_FIELD_DONE;Herói;Entendi. Vou lembrar disso.
+ION_FIELD_DONE;Íon;No seu turno, abra Técnicas e selecione Impulso de Campo. Isso consome sua ação. Quando o adversário gerar um campo, escolha a carga que faça a força apontar para ele.
+ION_FIELD_DONE;Íon;O Impulso também recarrega por uma rodada. Enquanto isso, você pode atacar ou usar outra técnica.
+ION_FIELD_DONE;Herói;Vetor descobriu que os campos estão direcionando energia para algum lugar. Sabe para onde?
+ION_FIELD_DONE;Íon;Mais adiante ficam as Ruínas Equipotenciais. É um antigo santuário onde existem estruturas capazes de controlar a distribuição da energia elétrica.
+ION_FIELD_DONE;Herói;Talvez exista alguma ligação com o que está acontecendo aqui.
+ION_FIELD_DONE;Íon;É possível. Procure Sera. Ela conhece aquelas estruturas melhor do que ninguém.
+ION_FIELD_DONE;Herói;Espero que ela consiga descobrir para onde toda essa energia está sendo direcionada.
+ION_FIELD_DONE;Íon;Tenha cuidado, viajante. Se alguém realmente estiver utilizando as anomalias em benefício próprio, provavelmente não ficará satisfeito com a sua investigação.
+FIELD_EXIT_NEED_SECTORS;Herói;Ainda preciso concluir os três testes que Vetor pediu.
+SERA_POTENTIAL;Herói;Com licença. Você é Sera?
+SERA_POTENTIAL;Sera;Sim. Quem deseja saber?
+SERA_POTENTIAL;Herói;Íon me enviou. Estamos investigando as anomalias que estão afetando Eletéria.
+SERA_POTENTIAL;Sera;Então finalmente alguém conseguiu chegar até aqui.
+SERA_POTENTIAL;Herói;Descobrimos que alguém está manipulando os campos elétricos para concentrar energia nesta região.
+SERA_POTENTIAL;Sera;Isso explica muita coisa. Estas ruínas abrigam um antigo santuário utilizado para estudar e controlar a distribuição da energia elétrica.
+SERA_POTENTIAL;Herói;Aconteceu alguma coisa com ele?
+SERA_POTENTIAL;Sera;Sim. As perturbações interromperam a conexão entre os selos que cercam o obelisco central.
+SERA_POTENTIAL;Herói;Podemos restaurar essas conexões?
+SERA_POTENTIAL;Sera;Podemos. Mas antes você precisa compreender como elas funcionam.
+SERA_POTENTIAL;Sera;Observe os círculos ao redor do obelisco. Cada linha circular representa pontos de mesmo potencial elétrico, no modelo da fonte central.
+SERA_POTENTIAL;Herói;Potencial elétrico? O que significa isso?
+SERA_POTENTIAL;Sera;É uma medida da energia potencial elétrica por unidade de carga em determinado lugar.
+SERA_POTENTIAL;Herói;Então todos os pontos de um mesmo círculo possuem o mesmo potencial?
+SERA_POTENTIAL;Sera;Exatamente! Chamamos esses caminhos de equipotenciais.
+SERA_POTENTIAL;Herói;E o que acontece se eu caminhar por um desses círculos?
+SERA_POTENTIAL;Sera;Se sua carga permanecer a mesma, sua energia potencial elétrica também permanecerá constante. Nesse percurso, a força elétrica não realiza trabalho.
+SERA_POTENTIAL;Herói;Mesmo existindo um campo elétrico aqui?
+SERA_POTENTIAL;Sera;Sim. Onde não é nulo, o campo aponta para potenciais menores e cruza esses círculos perpendicularmente.
+SERA_POTENTIAL;Herói;Entendi. Mas como isso ajuda a restaurar os selos?
+SERA_POTENTIAL;Sera;Ative o primeiro selo, siga pelo círculo correspondente e ative o segundo selo quando chegar ao outro lado.
+SERA_POTENTIAL;Herói;E se eu sair do caminho?
+SERA_POTENTIAL;Sera;O mecanismo de segurança interromperá a conexão. É uma exigência do santuário; o trabalho eletrostático entre os selos é nulo mesmo por outro caminho, se sua carga não mudar.
+SERA_POTENTIAL;Herói;Então preciso restaurar os dois pares de selos?
+SERA_POTENTIAL;Sera;Isso mesmo. Quando conseguir, poderemos investigar para onde toda essa energia está sendo direcionada.
+SERA_POTENTIAL;Herói;Certo. Vou tentar.
+ION_INTRO_III;Íon;Viajante! Sera conseguiu descobrir o que estava acontecendo?
+ION_INTRO_III;Herói;Sim. Alguém está utilizando as anomalias para acumular energia em uma câmara próxima.
+ION_INTRO_III;Íon;Então a situação é mais grave do que imaginávamos.
+ION_INTRO_III;Herói;Preciso chegar até lá.
+ION_INTRO_III;Íon;Antes disso, quero ensinar uma última habilidade. Mas preciso ter certeza de que você compreendeu o funcionamento do santuário.
+ION_INTRO_III;Íon;Quatro perguntas. Acerte pelo menos três e ensinarei o Escudo Equipotencial.
+POST_BOSS_ENDING;Narração;O primeiro fragmento foi encontrado. A jornada continua.
+COULOMB_MONOLITH_INTERACTION;Herói;Olha, outro monólito! Mas a inscrição é diferente daquela que encontrei anteriormente.
+COULOMB_MONOLITH_INTERACTION;Herói;Vamos ver o que está escrito aqui...
+COULOMB_MONOLITH_INTERACTION;Herói;A força elétrica aumenta com o módulo das cargas, à mesma distância. Mantidas as cargas, quanto maior a distância, menor a força.
+COULOMB_MONOLITH_INTERACTION;Herói;Interessante! O monólito também recupera até metade da minha vida máxima no primeiro uso.
+COULOMB_MONOLITH_REPEAT;Herói;A inscrição continua aqui. Vou registrar meu progresso.
+COULOMB_RESEARCH_BENCH;Herói;Parece que alguém estava estudando a força elétrica entre duas cargas.
+COULOMB_RESEARCH_BENCH;Herói;Interessante... As anotações mostram que, quando a distância dobra, a força diminui para um quarto do valor inicial.
+COULOMB_TORSION_BALANCE;Herói;Que instrumento estranho... Parece que a força elétrica entre essas esferas provoca uma torção no fio.
+COULOMB_TORSION_BALANCE;Herói;Então é possível medir a força elétrica observando essa torção!
+COULOMB_MARKER_D;Herói;Esta marca indica a posição mais próxima da carga fixa. A força é mais intensa aqui.
+COULOMB_MARKER_2D;Herói;Nesta marca, a distância é o dobro da inicial. A força cai para um quarto.
+COULOMB_MARKER_3D;Herói;Mais longe, a força fica ainda menor.
+COULOMB_PYLON_POS;Herói;Curioso... Tanto o obelisco quanto a carga fixa possuem sinal positivo. Pelo que Nilo me ensinou, eles devem se repelir.
+COULOMB_PYLON_NEG;Herói;Este possui carga negativa, mas a carga fixa é positiva. Então existe uma força de atração entre eles.
+PROTON_HOUSE;Herói;Uma casa dos Prótons. Parece estar fechada.
+ELECTRON_HOUSE;Herói;Uma casa dos Elétrons. Parece estar fechada.
+PROTON_BARRACKS;Herói;O quartel dos Prótons. Um posto de defesa da facção.
+ELECTRON_BARRACKS;Herói;O quartel dos Elétrons. Um posto de defesa da facção.
+PROTON_SOLDIER;Soldado Próton;A culpa é dos Elétrons! Matem os Elétrons!
+ELECTRON_SOLDIER;Soldado Elétron;A culpa é dos Prótons! Matem os Prótons!
+CROSSROADS_EXIT_NEED_ION;Herói;Antes de seguir ao Vale de Coulomb, preciso passar no teste do Íon e aprender o Pulso de Repulsão.
+COULOMB_EXIT_NEED_CONCEPT;Herói;Tem uma descarga atravessando a passagem. Vi um acampamento a oeste. Talvez alguém lá saiba como desligar isso.
+COULOMB_EXIT_NEED_CORRIDOR;Herói;O arco continua ligado. Preciso conferir os sensores dos dois trilhos.
+FIELD_EXIT_NEED_VETOR;Herói;Antes de seguir às ruínas, preciso conversar com Vetor e compreender o campo elétrico.
+FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e aprender o Impulso de Campo.
+RUINS_EXIT_NEED_SERA;Herói;Preciso conversar com Sera antes de tentar restaurar o santuário.
+RUINS_EXIT_NEED_ION;Herói;Ainda preciso passar no último teste de Íon e aprender o Escudo Equipotencial.
+PLATEAU_MONOLITH_INTERACTION;Herói;Um monólito. Este terraço fica fora dos campos. Posso registrar meu progresso aqui.
+SERA_RUINS_HINT;Sera;Ative o primeiro selo e permaneça sobre o mesmo círculo até alcançar o segundo. Faça isso com os dois pares.
+SERA_RUINS_DONE;Sera;Você conseguiu! O santuário voltou a funcionar.
+SERA_RUINS_DONE;Herói;Agora podemos descobrir para onde a energia está indo?
+SERA_RUINS_DONE;Sera;Sim... Mas isso é preocupante.
+SERA_RUINS_DONE;Herói;O que foi?
+SERA_RUINS_DONE;Sera;O santuário está registrando uma transferência contínua de energia para uma antiga câmara além destas ruínas.
+SERA_RUINS_DONE;Herói;Então alguém está acumulando toda essa energia?
+SERA_RUINS_DONE;Sera;Parece que sim. E, pela intensidade dos registros, esse processo já acontece há algum tempo.
+SERA_RUINS_DONE;Herói;Agora tudo começa a fazer sentido. As máquinas sabotadas, as perturbações e os campos manipulados...
+SERA_RUINS_DONE;Sera;Quem estiver naquela câmara parece estar se aproveitando do desequilíbrio de Eletéria.
+SERA_RUINS_DONE;Herói;Quanto mais intensas forem as anomalias, mais energia essa pessoa poderá obter.
+SERA_RUINS_DONE;Sera;Exatamente. Restaurar o equilíbrio pode representar uma ameaça ao seu poder.
+SERA_RUINS_DONE;Herói;Preciso descobrir quem está por trás disso.
+SERA_RUINS_DONE;Sera;Converse com Íon antes de partir. Você precisa estar preparado para o que encontrará naquela câmara.
+ION_RUINS_NEED_SERA;Íon;Procure Sera. Ela poderá explicar como funciona este santuário.
+ION_RUINS_WAIT;Íon;Ainda não restaurou os selos? Procure Sera. Precisamos compreender o que está acontecendo antes de seguir para aquela câmara.
+ION_RUINS_SUCCESS;Íon;Muito bem, viajante! Agora posso ensinar o Escudo Equipotencial.
+ION_RUINS_SUCCESS;Herói;Como funciona?
+ION_RUINS_SUCCESS;Íon;É uma técnica de proteção inspirada no equilíbrio que você observou no santuário.
+ION_RUINS_SUCCESS;Herói;Ela poderá me proteger durante uma batalha?
+ION_RUINS_SUCCESS;Íon;Sim. Diferentemente do Aterramento, o Escudo reduz o dano em 80% por duas rodadas, sem neutralizar sua carga. Remove a instabilidade e impede novas aplicações enquanto estiver ativo.
+ION_RUINS_SUCCESS;Herói;Isso certamente será útil.
+ION_RUINS_SUCCESS;Íon;Reserve o Escudo para ataques poderosos. Ativá-lo consome sua ação, mas na rodada seguinte você ainda pode atacar protegido. Aguarde duas rodadas após o uso para ativá-lo novamente.
+ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e selecione Escudo Equipotencial. Há um Condutor Instável na saída para praticar antes de entrar na Câmara. É uma técnica de Eletéria, não uma propriedade real das equipotenciais.
+ION_RUINS_SUCCESS;Herói;O que existe naquela câmara?
+ION_RUINS_SUCCESS;Íon;É uma construção antiga. Há relatos de uma presença poderosa em seu interior, mas ninguém conseguiu investigar de perto.
+ION_RUINS_SUCCESS;Herói;Talvez seja quem está provocando todas essas perturbações.
+ION_RUINS_SUCCESS;Íon;Talvez. Tenha cuidado. Tudo o que aprendeu durante sua jornada poderá ser necessário nesse confronto.
+ION_RUINS_SUCCESS;Herói;Cheguei longe demais para voltar agora.
+ION_RUINS_SUCCESS;Íon;Boa sorte, viajante. Que o equilíbrio esteja com você.
+ION_RUINS_RETRY;Íon;Ainda não está preparado. Relembre o que Sera ensinou sobre os círculos equipotenciais e tente novamente.
+RUINS_EXIT_NEED_SEALS;Herói;Os dois pares de selos precisam estar restaurados antes que eu siga para a Câmara.
+RUINS_MONOLITH_INTERACTION;Herói;Um monólito. No primeiro uso, recupera até metade da minha vida máxima e registra meu progresso.
+RUINS_MONOLITH_REPEAT;Herói;Posso registrar meu progresso novamente aqui.
 
-VECTOR_COULOMB;Vetor;Fascinante... completamente fascinante!
-VECTOR_COULOMB;Herói;Com licença. O que é fascinante?
-VECTOR_COULOMB;Vetor;Ah, um viajante! Venha ver isso. As medições de força entre esses obeliscos carregados. Estão totalmente inconsistentes com um desequilíbrio natural.
-VECTOR_COULOMB;Herói;Eu percebi que eles tremem de forma violenta quando estão perto, mas se acalmam logo que a distância aumenta um pouco.
-VECTOR_COULOMB;Vetor;Exatamente! Essa é a beleza da Lei de Coulomb. A distância é o segredo de tudo.
-VECTOR_COULOMB;Herói;Se eu me afastar um pouco, a força diminui. Isso não é meio óbvio?
-VECTOR_COULOMB;Vetor;Intuitivo, sim, mas não linear! Se você simplesmente dobrar a distância entre duas cargas, a força elétrica não cai pela metade.
-VECTOR_COULOMB;Herói;Não? Então cai quanto?
-VECTOR_COULOMB;Vetor;Ela cai com o *quadrado* da distância. Se dobrar a distância, a intensidade da força despenca para um quarto do valor original!
-VECTOR_COULOMB;Herói;Um quarto? Isso é uma queda enorme de impacto.
-VECTOR_COULOMB;Vetor;Exatamente! Além disso, a força depende do produto das duas cargas envolvidas. Cargas maiores, impactos devastadores.
-VECTOR_COULOMB;Herói;Deixe-me ver se entendi. Um passo tático para trás pode enfraquecer o golpe elétrico de um inimigo drasticamente. Mas... e se eu for cercado por vários?
-VECTOR_COULOMB;Vetor;Aí entra o princípio da superposição! A força total que atuará sobre você será a soma vetorial de cada contribuição individual.
-VECTOR_COULOMB;Herói;Soma vetorial? Quer dizer que a direção de onde o golpe vem também importa?
-VECTOR_COULOMB;Vetor;Sim! Se duas Cargas Descontroladas empurrarem você em direções exatamente opostas e com mesma força, elas se anulam! Mas se te empurrarem na mesma direção...
-VECTOR_COULOMB;Herói;Eu viro poeira cósmica.
-VECTOR_COULOMB;Vetor;Uma analogia colorida, mas precisa! Jamais fique no ponto onde múltiplas forças se somam contra você.
+GUARDIAN_INTRO;Narração;Uma luz violeta pulsa na Câmara. O chão estremece.
+GUARDIAN_INTRO;Guardião;Então você é o viajante que vem interferindo nos meus planos.
+GUARDIAN_INTRO;Herói;Sera descobriu que a energia das anomalias está sendo direcionada para cá. É você quem a está acumulando?
+GUARDIAN_INTRO;Guardião;Sou o Guardião da Ruptura. Toda essa energia está sob meu controle.
+GUARDIAN_INTRO;Herói;Foi você quem sabotou as máquinas e colocou Prótons e Elétrons uns contra os outros?
+GUARDIAN_INTRO;Guardião;Enquanto eles se acusavam, ninguém percebia o que eu fazia. Cada perturbação tornava meu poder maior.
+GUARDIAN_INTRO;Guardião;Fortaleci criaturas com a energia das anomalias para vigiar os caminhos e impedir as investigações. Não permitiria que alguém chegasse até aqui.
+GUARDIAN_INTRO;Herói;Então foi você quem destruiu o Núcleo do Equilíbrio?
+GUARDIAN_INTRO;Guardião;Não fui eu. Mas a ruptura me ofereceu uma oportunidade que eu não deixaria escapar.
+GUARDIAN_INTRO;Guardião;Vocês chamam isso de desequilíbrio. Eu chamo de liberdade. Enquanto aquele Núcleo existia, meu poder era limitado. Por que eu permitiria que vocês o restaurassem?
+GUARDIAN_INTRO;Herói;Você está colocando toda uma região em perigo só para manter seu poder.
+GUARDIAN_INTRO;Guardião;E você acredita que pode tirar isso de mim?
+GUARDIAN_INTRO;Herói;Vou recuperar o Fragmento. Não vou deixar que continue usando as anomalias contra os habitantes.
+GUARDIAN_INTRO;Guardião;Está vendo aquela barreira? Ela protege a passagem para o Fragmento e é sustentada pelo meu poder.
+GUARDIAN_INTRO;Herói;Então, para chegar ao Fragmento, preciso derrotar você.
+GUARDIAN_INTRO;Guardião;Exatamente, viajante. Vamos descobrir se tudo o que aprendeu será suficiente para me deter.
+GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia. O fluxo de energia que alimentava seu poder começa a enfraquecer, e a barreira desaparece.
+GUARDIAN_DEFEATED;Herói;A passagem está livre! Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso recuperar o primeiro Fragmento.
+FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.
+FRAGMENT_RECOVERED;Narração;Ao tocar o Fragmento, uma intensa luz envolve o viajante. Por um instante, tudo ao seu redor parece entrar em equilíbrio.
+FRAGMENT_RECOVERED;Herói;Essa luz... É a mesma que vi naquela noite, antes de chegar a Eletéria!
+FRAGMENT_RECOVERED;Herói;Será que a destruição do Núcleo tem alguma relação com a minha chegada?
+FRAGMENT_RECOVERED;Narração;O Fragmento repousa nas mãos do viajante, enquanto seu brilho se torna mais suave.
+FRAGMENT_RECOVERED;Herói;Nilo tinha razão. Talvez restaurar o Núcleo seja a maneira de voltar para casa.
+FRAGMENT_RECOVERED;Herói;Ainda preciso encontrar os outros dois Fragmentos. Mas agora tenho outro motivo para continuar essa jornada.
+FRAGMENT_RECOVERED;Herói;Depois de conhecer os habitantes de Eletéria, também quero ajudá-los a restaurar o equilíbrio deste mundo.
+FRAGMENT_RECOVERED;Herói;Preciso descobrir quem destruiu o Núcleo e impedir que isso aconteça novamente.
+CHAMBER_MONOLITH_INTERACTION;Herói;Um lugar seguro. No primeiro uso, este monólito restaura toda a minha vida e registra meu progresso.
+CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
 
-VECTOR_FIELD;Vetor;Viajante, olhe para o chão! Olhe para o ar!
-VECTOR_FIELD;Herói;Eu estou vendo essas correntes brilhantes. É como se houvesse uma 'correnteza' invisível puxando a energia.
-VECTOR_FIELD;Vetor;Isso é o campo elétrico visível! Ele está mapeando todo o planalto.
-VECTOR_FIELD;Herói;Campo elétrico?
-VECTOR_FIELD;Vetor;Imagine que a região inteira está preenchida por essa aura. O campo indica a força, e em qual direção, uma carga de teste positiva seria empurrada se fosse jogada ali.
-VECTOR_FIELD;Herói;Então é como um mapa de trânsito da energia?
-VECTOR_FIELD;Vetor;Perfeito! E como a força é uma grandeza vetorial, o campo também tem direção. É por isso que você está vendo essas linhas de força desenhadas no ar.
-VECTOR_FIELD;Herói;E qual é a regra para ler essas linhas de força? Como eu sei para onde a correnteza vai me levar?
-VECTOR_FIELD;Vetor;É simples: as linhas do campo elétrico sempre apontam para fora de uma carga positiva, e entram em uma carga negativa.
-VECTOR_FIELD;Herói;Elas nascem no 'mais' e morrem no 'menos'.
-VECTOR_FIELD;Vetor;Exatamente. E com várias cargas espalhadas pelo planalto, o campo elétrico que você vê é a soma vetorial das contribuições de todas elas.
-VECTOR_FIELD;Herói;Essas correntes mais intensas ali na frente... elas convergem todas para aquelas ruínas ao longe.
-VECTOR_FIELD;Vetor;O epicentro do distúrbio está lá. Mas preste atenção: não lute às cegas neste lugar. Leia as setas e as linhas de campo no chão da arena.
-VECTOR_FIELD;Vetor;Se você souber ler a direção do campo antes de agir, poderá prever o movimento da energia inimiga. O entendimento lhe dará a vantagem tática antes mesmo do golpe!
+FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o silêncio toma conta do ambiente. Uma luz serena envolve o antigo santuário.
+FRAGMENT_SANCTUARY_INTRO;Herói;Finalmente... Depois de tudo o que aconteceu, cheguei até aqui.
+FRAGMENT_SANCTUARY_INTRO;Herói;Aquele brilho... Deve ser o primeiro Fragmento do Núcleo.
+FINAL_WHITE_EXIT;Narração;Com a derrota do Guardião da Ruptura, a Terra das Cargas começa a recuperar seu equilíbrio.
+CHAPTER_EPILOGUE;Narração;O viajante compreendeu que o conhecimento pode transformar aquilo que antes parecia uma ameaça em uma ferramenta para superar obstáculos.
+CHAPTER_EPILOGUE;Narração;Entretanto, o verdadeiro responsável pela destruição do Núcleo permanece desconhecido.
+NEXT_CHAPTER_MESSAGE;Narração;Dois Fragmentos. Duas regiões. Um mistério ainda sem resposta.
+SANCTUARY_EXIT_NEED_FRAGMENT;Herói;Ainda não. O Fragmento está aqui. Não posso partir sem ele.
 
-ION_INTRO_II;Íon;Ora, ora, o nosso viajante não virou poeira cósmica afinal.
-ION_INTRO_II;Herói;Quase. Mas os conselhos do Vetor me mantiveram inteiro.
-ION_INTRO_II;Íon;Ele é um entusiasta das setas, mas tem o seu valor. Vejo que já está observando as correntes invisíveis que cruzam este planalto.
-ION_INTRO_II;Herói;O campo elétrico. Sim.
-ION_INTRO_II;Íon;Como já lhe disse, o conhecimento vale mais do que a moeda. Mostre-me que compreendeu a força invisível que rege as distâncias e as direções por aqui.
-ION_INTRO_II;Íon;Está pronto para um novo teste? Tenho uma técnica de combate que se adequa perfeitamente a quem sabe ler o campo de batalha.
-ION_INTRO_II;Herói;Pode fazer as perguntas, Íon.
+ELIA_REPEAT_BRIDGE_COMPLETE;Élia;Continue pela cerâmica, viajante.
+SOLDIER_CONFLICT_RESOLUTION;Herói;A máquina voltou a funcionar. Os registros apontam para uma perturbação externa. Não temos provas suficientes contra nenhuma das facções.
+SOLDIER_CONFLICT_RESOLUTION;Soldado;Então estávamos brigando enquanto a investigação parava?
+SOLDIER_CONFLICT_RESOLUTION;Herói;É possível. Vou continuar investigando a origem das perturbações. Avise os outros e deixem as acusações de lado.
+SOLDIER_CONFLICT_RESOLUTION;Soldado;Entendido. Boa sorte na sua investigação, viajante!
+SOLDIER_PEACEFUL;Soldado;Boa sorte na sua investigação, viajante!
+CROSSROADS_EXIT_NEED_SOLDIERS;Herói;Élia pediu que eu contasse aos soldados o que descobrimos. Preciso avisá-los antes de partir.
 
-SERA_POTENTIAL;Sera;Pare. Não dê mais nenhum passo, a menos que saiba exatamente onde está pisando, viajante.
-SERA_POTENTIAL;Herói;O chão deste santuário... está marcado por anéis e arcos concêntricos de luz.
-SERA_POTENTIAL;Sera;Aproxime-se com reverência. Esta é a malha da estabilidade. As antigas superfícies equipotenciais.
-SERA_POTENTIAL;Herói;Equipotenciais? O Vetor acabou de me ensinar sobre os vetores do campo elétrico. Isso é mais uma corrente com direção?
-SERA_POTENTIAL;Sera;Não. As setas do campo elétrico contam uma história de direção. Mas o potencial elétrico conta outra: ele é uma grandeza escalar, um valor puramente energético, sem direção.
-SERA_POTENTIAL;Herói;Então essas curvas indicam o nível de energia?
-SERA_POTENTIAL;Sera;Elas marcam os lugares no espaço onde o potencial elétrico é exatamente o mesmo em todos os pontos. Por isso o nome 'equipotencial'.
-SERA_POTENTIAL;Herói;Isso significa que, se eu caminhar pisando sempre em cima da mesma linha ininterrupta...
-SERA_POTENTIAL;Sera;O seu potencial não muda. Mover-se ao longo de uma mesma equipotencial não exige nenhum trabalho da força elétrica do campo. É andar em perfeito equilíbrio.
-SERA_POTENTIAL;Herói;Mas essas luzes estão distorcidas ali no centro. Cheias de fissuras e faíscas violetas.
-SERA_POTENTIAL;Sera;A distorção do Fragmento corrompido está rasgando as equipotenciais. O Guardião da Ruptura aguarda você logo adiante, envolto no caos.
-SERA_POTENTIAL;Herói;Vou ter que enfrentá-lo se quiser recuperar o Fragmento e consertar o equilíbrio.
-SERA_POTENTIAL;Sera;Lembre-se disto na batalha final: nem toda defesa exige rebater o impacto com força bruta. Criar um escudo que estabilize a diferença de potencial ao seu redor pode neutralizar os piores ataques.
+ELIA_CROSSROADS_RESOLVED;Élia;Obrigada por esclarecer as coisas entre as facções, viajante. Agora podemos retomar nossas pesquisas. Espero que a investigação com Vetor avance.
+COULOMB_MONOLITH_FIRST;Herói;Olha, um monólito! Há uma inscrição na pedra.
+COULOMB_MONOLITH_FIRST;Herói;Vamos ver o que está escrito aqui...
+COULOMB_MONOLITH_FIRST;Herói;A força elétrica aumenta com o módulo das cargas, à mesma distância. Mantidas as cargas, quanto maior a distância, menor a força.
+COULOMB_MONOLITH_FIRST;Herói;Interessante! O monólito também recupera até metade da minha vida máxima no primeiro uso.
+ION_FIELD_REPEAT;Íon;Sera conhece as Ruínas Equipotenciais melhor do que ninguém. Espero que a investigação esteja avançando, viajante.
+SOLDIER_CONFLICT_RESOLUTION_PROTON;Herói;A máquina voltou a funcionar. Os registros apontam para uma perturbação externa. Não temos provas suficientes contra nenhuma das facções.
+SOLDIER_CONFLICT_RESOLUTION_PROTON;Soldado Próton;Então estávamos brigando enquanto a investigação parava?
+SOLDIER_CONFLICT_RESOLUTION_PROTON;Herói;É possível. Vou continuar investigando a origem das perturbações. Avise os outros e deixem as acusações de lado.
+SOLDIER_CONFLICT_RESOLUTION_PROTON;Soldado Próton;Entendido. Boa sorte na sua investigação, viajante!
+SOLDIER_CONFLICT_RESOLUTION_ELECTRON;Herói;A máquina voltou a funcionar. Os registros apontam para uma perturbação externa. Não temos provas suficientes contra nenhuma das facções.
+SOLDIER_CONFLICT_RESOLUTION_ELECTRON;Soldado Elétron;Então estávamos brigando enquanto a investigação parava?
+SOLDIER_CONFLICT_RESOLUTION_ELECTRON;Herói;É possível. Vou continuar investigando a origem das perturbações. Avise os outros e deixem as acusações de lado.
+SOLDIER_CONFLICT_RESOLUTION_ELECTRON;Soldado Elétron;Entendido. Boa sorte na sua investigação, viajante!
+SOLDIER_PEACEFUL_PROTON;Soldado Próton;Boa sorte na sua investigação, viajante!
+SOLDIER_PEACEFUL_ELECTRON;Soldado Elétron;Boa sorte na sua investigação, viajante!
+FIELD_EXIT_NEED_DISCOVERY;Herói;Já atravessei os campos. Preciso ouvir o que Vetor descobriu antes de continuar.
+COULOMB_EXIT_NEED_DISCOVERY;Herói;Os obeliscos estão estáveis. Preciso ouvir o que Vetor encontrou nos registros.
 
-ION_INTRO_III;Íon;Chegamos ao coração da instabilidade, viajante. A tensão no ar é quase sufocante.
-ION_INTRO_III;Herói;O Fragmento e o Guardião estão logo além daquelas portas. O Guardião não vai me deixar passar só porque vou pedir com educação.
-ION_INTRO_III;Íon;Por isso mesmo, vamos fazer a nossa última troca.
-ION_INTRO_III;Herói;Se eu dominar as leis do potencial que a Sera ensinou, você tem a última técnica?
-ION_INTRO_III;Íon;Você aprende rápido. E vai precisar dela para não ser despedaçado lá dentro. Vamos às perguntas.
+RUINS_CENTRAL_OBELISK_UNBRIEFED;Herói;Que obelisco imponente... Parece que todos esses círculos estão relacionados a ele.
+RUINS_CENTRAL_OBELISK_UNBRIEFED;Herói;Estranho. Sua energia parece instável. Talvez Sera saiba o que aconteceu aqui.
+RUINS_CENTRAL_OBELISK_BEFORE;Herói;Que obelisco imponente... Parece que todos esses círculos estão relacionados a ele.
+RUINS_CENTRAL_OBELISK_BEFORE;Herói;Estranho. Sua energia parece instável. Talvez eu descubra alguma coisa quando restaurar os selos.
+RUINS_CENTRAL_OBELISK_AFTER;Herói;O obelisco voltou a funcionar, mas sua energia parece estar sendo direcionada para outro lugar.
+RUINS_CENTRAL_OBELISK_AFTER;Herói;Preciso conversar com Sera.
+RUINS_CENTRAL_OBELISK_RESOLVED;Herói;Então era por aqui que a energia estava sendo direcionada para aquela câmara.
+SERA_RUINS_REPEAT;Sera;Os registros da transferência para a antiga câmara foram uma descoberta importante. Cuide-se, viajante.
+ION_RUINS_NEED_DISCOVERY;Íon;Vejo que restaurou os selos. Converse novamente com Sera. Talvez ela tenha descoberto algo importante.
+ION_RUINS_REPEAT;Íon;Boa sorte, viajante. Que o equilíbrio esteja com você.
+RUINS_EXIT_NEED_DISCOVERY;Herói;Os selos estão restaurados. Preciso ouvir o que Sera descobriu antes de seguir.
+RUINS_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon antes de partir.
 
-POST_BOSS_ENDING;Herói;Acabou. O Guardião tombou e o núcleo corrompido se acalmou.
-POST_BOSS_ENDING;Élia;Minhas ferramentas confirmam! O campo anômalo e as descargas desapareceram completamente.
-POST_BOSS_ENDING;Mara;Então o epicentro era mesmo este Fragmento. Os nossos registros batiam porque fomos todos atingidos pela mesma fonte externa.
-POST_BOSS_ENDING;Élia;Sim... A culpa pela corrupção da região não foi dos Elétrons. E nem de uma sabotagem dos Prótons.
-POST_BOSS_ENDING;Mara;Estávamos tão obcecados com as nossas diferenças que não vimos a verdadeira ameaça no centro do vale.
-POST_BOSS_ENDING;Nilo;Como eu lhes disse no começo, a natureza não julga e não toma partido. Sinais, atração, campo e potencial apenas respondem às leis imutáveis do universo.
-POST_BOSS_ENDING;Herói;O que quer que tenha corrompido este Fragmento para alterar a conservação do vale, ignorou o equilíbrio de todos vocês.
-POST_BOSS_ENDING;Élia;Mas a anomalia se foi. Você salvou Eletéria, viajante.
-POST_BOSS_ENDING;Herói;Salvei apenas a Fronteira. A luz que me trouxe aqui emanava essa mesma energia. Este é apenas o primeiro Fragmento do Núcleo do Equilíbrio.
-POST_BOSS_ENDING;Mara;Isso significa que há outros espalhados pelo mundo?
-POST_BOSS_ENDING;Herói;Provavelmente. E eu vou guardá-lo comigo até encontrar o próximo. Há muito mais a ser descoberto... e consertado, se eu quiser voltar para casa.
+ENEMY_SPARK_INTRO;Faísca Errante;Pare aí. Ninguém atravessa por este caminho.
+ENEMY_SPARK_INTRO;Herói;Desde quando uma faísca guarda uma passagem?
+ENEMY_SPARK_INTRO;Faísca Errante;Desde que aprendi a fazer os curiosos voltarem pelo mesmo caminho.
+ENEMY_CHARGE_INTRO;Carga Descontrolada;Não gosto de gente fazendo perguntas.
+ENEMY_CHARGE_INTRO;Herói;Só estou tentando passar.
+ENEMY_CHARGE_INTRO;Carga Descontrolada;Então mostre que sabe lidar com minha carga.
+ENEMY_CONDUCTOR_INTRO;Condutor Instável;Afaste-se. Estou acumulando energia.
+ENEMY_CONDUCTOR_INTRO;Herói;Para que você precisa de tanta energia?
+ENEMY_CONDUCTOR_INTRO;Condutor Instável;Não é da sua conta. Mais um passo e você sentirá a descarga.
+ENEMY_DIPOLE_INTRO;Dipolo Corrompido;Curioso demais para o seu próprio bem, viajante.
+ENEMY_DIPOLE_INTRO;Herói;Por que está tentando me impedir?
+ENEMY_DIPOLE_INTRO;Dipolo Corrompido;Há lugares que não devem ser investigados. Observe bem minha polaridade... ela não fica igual por muito tempo.
 
-COULOMB_MONOLITH_INTERACTION;Herói;Um monólito ancestral ressoando com energia eletrostática!
-COULOMB_MONOLITH_INTERACTION;Herói;As inscrições na pedra revelam a fórmula da Lei de Coulomb: F = k · (|q₁·q₂| / d²).
-COULOMB_MONOLITH_INTERACTION;Herói;A força é diretamente proporcional ao produto das cargas e inversamente proporcional ao quadrado da distância.
-COULOMB_MONOLITH_INTERACTION;Herói;Ao sintonizar o monólito, minhas forças são restauradas e este local é salvo como meu novo checkpoint!
-COULOMB_MONOLITH_REPEAT;Herói;O Monólito de Coulomb pulsa suavemente, mantendo o checkpoint do vale seguro.
-
-COULOMB_TORSION_BALANCE;Herói;Uma autêntica Balança de Torção de Coulomb!
-COULOMB_TORSION_BALANCE;Herói;O instrumento usa duas esferas metálicas suspensas por uma fibra de torção para medir forças elétricas minúsculas.
-COULOMB_TORSION_BALANCE;Herói;Foi com este dispositivo histórico que Charles-Augustin de Coulomb comprovou que a força elétrica decai com o quadrado da distância.
-
-COULOMB_MARKER_D;Herói;Estação de Medição d: Distância inicial de referência.
-COULOMB_MARKER_D;Herói;A força de interação entre as cargas aqui é máxima (F = F₀). A proximidade eleva a repulsão ou atração ao ápice!
-
-COULOMB_MARKER_2D;Herói;Estação de Medição 2d: O dobro da distância de referência.
-COULOMB_MARKER_2D;Herói;O mostrador registra F = F₀ / 4 (25%). Como a força cai com o quadrado da distância (2²), ela despenca para um quarto!
-
-COULOMB_MARKER_3D;Herói;Estação de Medição 3d: O triplo da distância de referência.
-COULOMB_MARKER_3D;Herói;O mostrador registra F = F₀ / 9 (~11%). Na distância tripla (3²), a força é reduzida em nove vezes.
-
-COULOMB_PYLON_POS;Herói;Um obelisco concentrador de carga positiva (+). O ar em volta chia com ozônio e repele cargas do mesmo sinal.
-
-COULOMB_PYLON_NEG;Herói;Um obelisco concentrador de carga negativa (−). As linhas de força convergem em direção à sua base.
+ELIA_CROSSROADS_REMINDER;Élia;Os registros apontam para uma perturbação externa. Se encontrar um soldado, conte a ele o que descobrimos.
+VECTOR_CORRIDOR_REPEAT;Vetor;Os registros do Vale nos deram uma pista importante sobre a origem das perturbações.
+VECTOR_FIELD_REPEAT;Vetor;Os testes indicaram que os campos foram reorganizados para conduzir cargas a uma mesma região. Espero que essa pista ajude você.
+ION_FIELD_NEED_DISCOVERY;Íon;Você conseguiu atravessar as faixas! Converse novamente com Vetor antes de fazermos o teste.
+ION_CROSSROADS_REPEAT;Íon;Lembre-se de observar o sinal das cargas antes de usar o Pulso de Repulsão. Boa sorte, viajante!
+CROSSROADS_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon sobre a habilidade antes de seguir.
+FIELD_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon sobre o Impulso de Campo antes de partir.
+MARA_CROSSROADS_RESEARCH;Mara;A máquina voltou a funcionar graças à sua ajuda. Podemos retomar nossas pesquisas.

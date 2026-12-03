@@ -41,7 +41,6 @@ public final class TileMapRenderer {
 
     // Zona 5: Planalto do Campo
     private static final String TILE_PLATEAU_GROUND = "/images/tile_field_plateau_ground.png";
-    private static final String TILE_PLATEAU_PATH = "/images/tile_field_plateau_path.png";
     private static final String TILE_PLATEAU_ROCK = "/images/tile_field_plateau_rock.png";
 
     // Zona 6: Ruínas Equipotenciais
@@ -94,7 +93,17 @@ public final class TileMapRenderer {
         int rows = (int) (height / tileSize);
 
         ZoneTheme theme = getThemeForZone(zone, resourceManager);
-        Random rand = new Random(101 + zone.ordinal());
+        if (zone == ExplorationZone.FIELD_PLATEAU) {
+            PlateauTerrain.draw(gc, columns, rows, tileSize, theme.ground, theme.path, theme.wall,
+                    resourceManager.getImage(TILE_GROUND_01));
+            root.getChildren().add(0, canvas);
+            return;
+        }
+
+        boolean ruins = zone == ExplorationZone.EQUIPOTENTIAL_RUINS;
+        Image obsidian = ruins ? resourceManager.getImage(TILE_CHAMBER_OBSIDIAN) : null;
+        Image paving = ruins ? resourceManager.getImage(TILE_PATH) : null;
+        if (ruins || zone == ExplorationZone.FRAGMENT_CHAMBER || zone == ExplorationZone.FRAGMENT_VAULT) gc.setImageSmoothing(false);
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
@@ -103,10 +112,18 @@ public final class TileMapRenderer {
 
                 // 1. Limites e obstáculos do cenário
                 boolean isWall;
-                if (zone == ExplorationZone.INSULATOR_TRAIL) {
+                if (zone == ExplorationZone.FRAGMENT_CHAMBER) {
+                    isWall = FragmentChamberLayout.wall(col, row);
+                } else if (zone == ExplorationZone.FRAGMENT_VAULT) {
+                    isWall = FragmentVaultLayout.wall(col, row);
+                } else if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+                    isWall = EquipotentialRuinsLayout.wall(col, row);
+                } else if (zone == ExplorationZone.INSULATOR_TRAIL) {
                     isWall = InsulatorTrailLayout.isWallTile(col, row, columns, rows);
                 } else if (zone == ExplorationZone.COULOMB_VALLEY) {
                     isWall = CoulombValleyLayout.isWallTile(col, row, columns, rows);
+                } else if (zone == ExplorationZone.FACTION_CROSSROADS) {
+                    isWall = FactionCrossroadsLayout.isWallTile(col, row, columns, rows);
                 } else {
                     boolean isNorthWall = row <= 2;
                     boolean isSouthWall = row >= rows - 2;
@@ -116,8 +133,37 @@ public final class TileMapRenderer {
                     boolean isWestWall = (col <= 1) && (!hasWestReturn || (row < 36 || row > 41));
                     isWall = isNorthWall || isSouthWall || isWestWall || isEastWall;
                 }
+                if (zone == ExplorationZone.FRAGMENT_VAULT) {
+                    if (isWall) {
+                        boolean rim = !FragmentVaultLayout.wall(col - 1, row)
+                                || !FragmentVaultLayout.wall(col + 1, row)
+                                || !FragmentVaultLayout.wall(col, row - 1)
+                                || !FragmentVaultLayout.wall(col, row + 1);
+                        if (rim) {
+                            gc.drawImage(theme.wall, x, y, tileSize, tileSize);
+                            gc.setFill(javafx.scene.paint.Color.web("#857e71", .40));
+                        } else {
+                            gc.setFill(javafx.scene.paint.Color.web("#181a21"));
+                        }
+                    } else {
+                        gc.drawImage(FragmentVaultLayout.inlay(col, row) ? theme.path : theme.ground,
+                                x, y, tileSize, tileSize);
+                        gc.setFill(javafx.scene.paint.Color.web("#e4d9bb", .27));
+                    }
+                    gc.fillRect(x, y, tileSize, tileSize);
+                    continue;
+                }
                 if (isWall) {
                     gc.drawImage(theme.wall, x, y, tileSize, tileSize);
+                    if (zone == ExplorationZone.FRAGMENT_CHAMBER) {
+                        boolean rim = !FragmentChamberLayout.wall(col, row + 1)
+                                || !FragmentChamberLayout.wall(col, row - 1)
+                                || !FragmentChamberLayout.wall(col - 1, row)
+                                || !FragmentChamberLayout.wall(col + 1, row);
+                        gc.setFill(rim ? javafx.scene.paint.Color.rgb(36, 19, 49, .18)
+                                : javafx.scene.paint.Color.rgb(12, 10, 20, .84));
+                        gc.fillRect(x, y, tileSize, tileSize);
+                    }
                     continue;
                 }
 
@@ -135,11 +181,36 @@ public final class TileMapRenderer {
                     continue;
                 }
 
+                if (ruins && EquipotentialRuinsLayout.sanctuaryFloor(col, row)) {
+                    gc.drawImage(obsidian, x, y, tileSize, tileSize);
+                    continue;
+                }
+                if (ruins && EquipotentialRuinsLayout.galleryFloor(col, row)) {
+                    gc.drawImage(paving, x, y, tileSize, tileSize);
+                    gc.setFill(javafx.scene.paint.Color.rgb(48, 32, 70, .48));
+                    gc.fillRect(x, y, tileSize, tileSize);
+                    continue;
+                }
+                if (ruins) {
+                    // Quatro lajes formam um medalhão de pedra em vez de repetir o mesmo arco.
+                    gc.save();
+                    gc.translate(x + tileSize / 2, y + tileSize / 2);
+                    gc.scale(col % 2 == 0 ? 1 : -1, row % 2 == 0 ? 1 : -1);
+                    gc.drawImage(theme.ground, -tileSize / 2, -tileSize / 2, tileSize, tileSize);
+                    gc.restore();
+                    continue;
+                }
+
                 // 4. Solo padrão da zona
                 gc.drawImage(theme.ground, x, y, tileSize, tileSize);
             }
         }
 
+        if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+            for (var jamb : EquipotentialRuinsLayout.WEST_JAMBS) {
+                gc.drawImage(theme.wall, jamb.getMinX(), jamb.getMinY(), jamb.getWidth(), jamb.getHeight());
+            }
+        }
         root.getChildren().add(0, canvas);
     }
 
@@ -235,36 +306,19 @@ public final class TileMapRenderer {
                 InsulatorTrailLayout.isCeramicTile(col, row);
 
             case FACTION_CROSSROADS ->
-                // Encruzilhada: via horizontal principal e grande avenida perpendicular
-                (row >= 39 && row <= 42 && col >= 2 && col <= 77)
-                || (col >= 38 && col <= 42 && row >= 4 && row <= 42);
+                FactionCrossroadsLayout.isPathTile(col, row);
 
             case COULOMB_VALLEY ->
                 CoulombValleyLayout.isPathTile(col, row);
 
             case FIELD_PLATEAU ->
-                // Planalto do Campo: pista elevada acompanhando os vetores de campo
-                (row >= 37 && row <= 40 && col >= 2 && col <= 25)
-                || (row >= 28 && row <= 32 && col >= 26 && col <= 60)
-                || (row >= 35 && row <= 39 && col >= 58 && col <= 77)
-                || (col >= 24 && col <= 28 && row >= 30 && row <= 39);
+                FieldPlateauLayout.isPathTile(col, row);
 
-            case EQUIPOTENTIAL_RUINS ->
-                // Ruínas: calçada rúnica de ouro e círculos equipotenciais concêntricos em torno de (col 42, row 26)
-                (row >= 38 && row <= 41 && col >= 2 && col <= 77)
-                || isEquipotentialCircle(col, row, 42, 26, 6)
-                || isEquipotentialCircle(col, row, 42, 26, 10);
+            case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.rune(col, row);
 
-            case FRAGMENT_CHAMBER ->
-                // Câmara do Fragmento: corredor de acesso e grande arena circular central
-                (row >= 38 && row <= 41 && col >= 2 && col <= 28)
-                || (Math.hypot(col - 42, row - 22) <= 12);
+            case FRAGMENT_CHAMBER -> FragmentChamberLayout.inlay(col, row);
+            case FRAGMENT_VAULT -> FragmentVaultLayout.inlay(col, row);
         };
-    }
-
-    private static boolean isEquipotentialCircle(int col, int row, int centerCol, int centerRow, int radius) {
-        double dist = Math.hypot(col - centerCol, row - centerRow);
-        return Math.abs(dist - radius) < 0.9;
     }
 
     /**
@@ -422,10 +476,15 @@ public final class TileMapRenderer {
             );
             case FIELD_PLATEAU -> new ZoneTheme(
                     rm.getImage(TILE_PLATEAU_GROUND),
-                    rm.getImage(TILE_PLATEAU_PATH),
+                    rm.getImage(TILE_PATH),
                     rm.getImage(TILE_PLATEAU_ROCK)
             );
             case EQUIPOTENTIAL_RUINS -> new ZoneTheme(
+                    rm.getImage(TILE_RUINS_SLAB),
+                    rm.getImage(TILE_RUINS_GOLD),
+                    rm.getImage(TILE_RUINS_WALL)
+            );
+            case FRAGMENT_VAULT -> new ZoneTheme(
                     rm.getImage(TILE_RUINS_SLAB),
                     rm.getImage(TILE_RUINS_GOLD),
                     rm.getImage(TILE_RUINS_WALL)

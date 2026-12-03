@@ -19,9 +19,13 @@ import java.util.StringJoiner;
 import com.alemdoequilibrio.game.Ability;
 import com.alemdoequilibrio.game.AbilityRegistry;
 import com.alemdoequilibrio.game.ChapterProgress;
+import com.alemdoequilibrio.game.ChargeType;
+import com.alemdoequilibrio.game.CoulombCorridorPuzzle;
 import com.alemdoequilibrio.game.ExplorationZone;
+import com.alemdoequilibrio.game.EnemyIntroType;
 import com.alemdoequilibrio.game.Hero;
 import com.alemdoequilibrio.game.KnowledgeTopic;
+import com.alemdoequilibrio.game.PlanaltoFieldMechanics.Id;
 
 /**
  * C1-054 - Gerenciador de persistencia.
@@ -32,7 +36,7 @@ import com.alemdoequilibrio.game.KnowledgeTopic;
 public class SaveManager {
 
     private static final int
-            SAVE_VERSION = 1;
+            SAVE_VERSION = 5;
 
     private static final int
             CHAPTER = 1;
@@ -168,6 +172,38 @@ public class SaveManager {
                 + progress.hasSeenInsulatorTrailIntro()
         );
 
+        lines.add("chapterCompleted=" + progress.isChapterCompleted());
+        lines.add("finalWhiteExitCrossed=" + progress.hasCrossedFinalWhiteExit());
+        lines.add("sanctuaryIntroSeen=" + progress.hasSeenSanctuaryIntro());
+        lines.add("guardianIntroSeen=" + progress.hasSeenGuardianIntro());
+        lines.add("seenEnemyIntros=" + progress.getSeenEnemyIntros().stream()
+                .map(Enum::name).sorted().collect(java.util.stream.Collectors.joining(",")));
+        lines.add("guardianAftermathSeen=" + progress.hasSeenGuardianAftermath());
+        lines.add("fragmentRecoverySeen=" + progress.hasSeenFragmentRecovery());
+        lines.add("endingDialoguesCompleted=" + progress.getEndingDialoguesCompleted());
+        lines.add("chamberMonolithActivated=" + progress.isChamberMonolithActivated());
+        lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
+        lines.add("ruinsDiscoveryCompleted=" + progress.hasCompletedRuinsDiscovery());
+        lines.add("heroCharge=" + hero.getChargeType().name());
+        lines.add("coulombMonolithActivated=" + progress.isCoulombMonolithActivated());
+        lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
+        int crossed = progress.getFieldSectorsCompleted();
+        lines.add("plateauLastSector=" + (crossed == 0 ? "NONE" : Id.values()[crossed - 1].name()));
+        CoulombCorridorPuzzle corridor = progress.getCorridor();
+        lines.add("coulombVectorMet=" + corridor.briefed());
+        lines.add("coulombPositiveDistance=" + corridor.positiveDistance());
+        lines.add("coulombNegativeDistance=" + corridor.negativeDistance());
+
+        lines.add(
+                "crossroadsEliaConsulted="
+                + progress.hasConsultedCrossroadsElia()
+        );
+        lines.add("factionConflictResolved=" + progress.isFactionConflictResolved());
+        lines.add("coulombDiscoveryCompleted=" + progress.hasCompletedCoulombDiscovery());
+        lines.add("fieldDiscoveryCompleted=" + progress.hasCompletedFieldDiscovery());
+        for (KnowledgeTopic topic : new KnowledgeTopic[]{KnowledgeTopic.KNOW_CHARGE_SIGNS, KnowledgeTopic.KNOW_FIELD, KnowledgeTopic.KNOW_POTENTIAL})
+            lines.add("rewardDialogue_" + topic.name() + "=" + progress.hasCompletedRewardDialogue(topic));
+
         lines.add(
                 "ceramicBridgePlatesPlaced="
                 + progress.getBridgePlatesPlaced()
@@ -245,8 +281,7 @@ public class SaveManager {
                         "saveVersion"
                 );
 
-        if (saveVersion
-                != SAVE_VERSION) {
+        if (saveVersion < 1 || saveVersion > SAVE_VERSION) {
 
             throw new SaveFormatException(
                     "Versao de save incompatível: "
@@ -370,6 +405,22 @@ public class SaveManager {
                 ? parseBoolean(trailIntroValue, "insulatorTrailIntroSeen")
                 : learnedTopics.contains(KnowledgeTopic.KNOW_ELECTRIZATION);
 
+        // Saves anteriores não registravam a conversa final desta região.
+        String crossroadsEliaValue = values.get("crossroadsEliaConsulted");
+        boolean crossroadsEliaConsulted = crossroadsEliaValue != null
+                && parseBoolean(crossroadsEliaValue, "crossroadsEliaConsulted");
+        if (crossroadsEliaConsulted
+                && (!learnedTopics.contains(KnowledgeTopic.KNOW_FACTION_CONFLICT)
+                    || !learnedTopics.contains(KnowledgeTopic.KNOW_CHARGE_CONSERVATION))) {
+            throw new SaveFormatException(
+                    "A conversa final com Élia exige Mara e a máquina estabilizada.");
+        }
+
+        boolean factionConflictResolved = parseBoolean(values.getOrDefault("factionConflictResolved", "false"), "factionConflictResolved");
+        if (factionConflictResolved && !crossroadsEliaConsulted) {
+            throw new SaveFormatException("Conflito resolvido sem a conversa final com Élia.");
+        }
+
         // Ausentes em versões anteriores do save: nenhuma placa instalada.
         String placedValue = values.get("ceramicBridgePlatesPlaced");
         int ceramicBridgePlatesPlaced = placedValue == null
@@ -393,6 +444,7 @@ public class SaveManager {
         boolean monolithActivated = monolithValue != null
                 && parseBoolean(monolithValue, "monolithActivated");
 
+        Set<EnemyIntroType> seenEnemyIntros = parseEnemyIntros(values.getOrDefault("seenEnemyIntros", ""));
         Set<Integer> defeatedEnemyIds = parseEnemyIds(
                 values.getOrDefault("defeatedEnemyIds", "")
         );
@@ -410,6 +462,96 @@ public class SaveManager {
          * Somente depois de validar o arquivo inteiro
          * alteramos o estado real do jogo.
          */
+        CoulombCorridorPuzzle corridor;
+        if (saveVersion == 1) {
+            boolean beyondValley = checkpoint.compareTo(ExplorationZone.COULOMB_VALLEY) > 0 || bossDefeated;
+            corridor = beyondValley ? new CoulombCorridorPuzzle(true, 2, 3) : CoulombCorridorPuzzle.initial();
+            if (beyondValley) learnedTopics.add(KnowledgeTopic.KNOW_COULOMB);
+        } else {
+            boolean briefed = parseBoolean(required(values, "coulombVectorMet"), "coulombVectorMet");
+            int positive = parseInteger(required(values, "coulombPositiveDistance"), "coulombPositiveDistance");
+            int negative = parseInteger(required(values, "coulombNegativeDistance"), "coulombNegativeDistance");
+            if (briefed && !learnedTopics.contains(KnowledgeTopic.KNOW_COULOMB)) {
+                throw new SaveFormatException("A conversa com Vetor exige o conceito de Coulomb.");
+            }
+            try {
+                corridor = new CoulombCorridorPuzzle(briefed, positive, negative);
+            } catch (IllegalArgumentException invalid) {
+                throw new SaveFormatException(invalid.getMessage(), invalid);
+            }
+        }
+        int crossed = 0;
+        if (saveVersion >= 3) {
+            String last = required(values, "plateauLastSector");
+            if (!"NONE".equals(last)) {
+                try {
+                    crossed = Id.valueOf(last).ordinal() + 1;
+                } catch (IllegalArgumentException invalid) {
+                    throw new SaveFormatException("Setor do Planalto desconhecido: " + last, invalid);
+                }
+                if (!learnedTopics.contains(KnowledgeTopic.KNOW_FIELD)) {
+                    throw new SaveFormatException("A travessia exige a orientação de Vetor.");
+                }
+            }
+        } else if (checkpoint.compareTo(ExplorationZone.FIELD_PLATEAU) > 0 || bossDefeated
+                || completedQuizzes.contains(KnowledgeTopic.KNOW_FIELD)) {
+            learnedTopics.add(KnowledgeTopic.KNOW_FIELD);
+            crossed = Id.values().length;
+        }
+        // Saves antigos já avançados não perdem a progressão; saves na própria região retomam a fala.
+        boolean coulombDiscovery = parseBoolean(values.getOrDefault("coulombDiscoveryCompleted", Boolean.toString(corridor.stabilized() && (checkpoint.compareTo(ExplorationZone.COULOMB_VALLEY) > 0 || bossDefeated))), "coulombDiscoveryCompleted");
+        boolean fieldDiscovery = parseBoolean(values.getOrDefault("fieldDiscoveryCompleted", Boolean.toString(crossed == Id.values().length && (checkpoint.compareTo(ExplorationZone.FIELD_PLATEAU) > 0 || bossDefeated))), "fieldDiscoveryCompleted");
+        if ((coulombDiscovery && !corridor.stabilized()) || (fieldDiscovery && crossed != Id.values().length)) throw new SaveFormatException("Descoberta narrativa sem desafio concluído.");
+        java.util.EnumSet<KnowledgeTopic> rewardDialogues = java.util.EnumSet.noneOf(KnowledgeTopic.class);
+        KnowledgeTopic[] rewardTopics = {KnowledgeTopic.KNOW_CHARGE_SIGNS, KnowledgeTopic.KNOW_FIELD, KnowledgeTopic.KNOW_POTENTIAL};
+        ExplorationZone[] rewardZones = {ExplorationZone.FACTION_CROSSROADS, ExplorationZone.FIELD_PLATEAU, ExplorationZone.EQUIPOTENTIAL_RUINS};
+        for (int i = 0; i < rewardTopics.length; i++) {
+            KnowledgeTopic topic = rewardTopics[i];
+            String key = "rewardDialogue_" + topic.name();
+            boolean done = parseBoolean(values.getOrDefault(key, Boolean.toString(completedQuizzes.contains(topic) && (checkpoint.compareTo(rewardZones[i]) > 0 || bossDefeated))), key);
+            if (done && !completedQuizzes.contains(topic)) throw new SaveFormatException("Orientação de habilidade sem aprovação.");
+            if (done) rewardDialogues.add(topic);
+        }
+        // Campos opcionais mantêm a compatibilidade com saves anteriores da versão 3.
+        int seals = values.containsKey("ruinsSealsCompleted")
+                ? parseInteger(values.get("ruinsSealsCompleted"), "ruinsSealsCompleted")
+                : (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) ? 2 : 0);
+        ChargeType savedCharge;
+        try { savedCharge = ChargeType.valueOf(values.getOrDefault("heroCharge", "NEUTRAL")); }
+        catch (IllegalArgumentException ex) { throw new SaveFormatException("Carga inválida do herói."); }
+        boolean coulombMonolith = parseBoolean(values.getOrDefault("coulombMonolithActivated", "false"), "coulombMonolithActivated");
+        boolean ruinsMonolith = parseBoolean(values.getOrDefault("ruinsMonolithActivated", "false"), "ruinsMonolithActivated");
+        if (seals < 0 || seals > 2 || (seals > 0 && !learnedTopics.contains(KnowledgeTopic.KNOW_POTENTIAL))
+                || (ruinsMonolith && seals != 2)
+                || (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) && seals != 2)) {
+            throw new SaveFormatException("Progresso inválido dos selos das Ruínas.");
+        }
+        // Saves antigos que já seguiram para a Câmara não precisam voltar para Sera.
+        boolean ruinsDiscovery = parseBoolean(values.getOrDefault("ruinsDiscoveryCompleted", Boolean.toString(seals == 2 && (checkpoint.compareTo(ExplorationZone.EQUIPOTENTIAL_RUINS) > 0 || bossDefeated || fragmentObtained))), "ruinsDiscoveryCompleted");
+        if (ruinsDiscovery && (seals != 2 || !learnedTopics.contains(KnowledgeTopic.KNOW_POTENTIAL))) throw new SaveFormatException("Descoberta de Sera sem selos restaurados.");
+        boolean chapterCompleted = saveVersion < 4 ? fragmentObtained
+                : parseBoolean(required(values, "chapterCompleted"), "chapterCompleted");
+        boolean chamberMonolith = saveVersion >= 4
+                && parseBoolean(required(values, "chamberMonolithActivated"), "chamberMonolithActivated");
+        boolean finalExit = saveVersion >= 5
+                ? parseBoolean(required(values, "finalWhiteExitCrossed"), "finalWhiteExitCrossed") : chapterCompleted;
+        boolean sanctuaryIntro = saveVersion >= 5
+                && parseBoolean(required(values, "sanctuaryIntroSeen"), "sanctuaryIntroSeen");
+        boolean guardianIntro = parseBoolean(values.getOrDefault("guardianIntroSeen", Boolean.toString(bossDefeated)), "guardianIntroSeen");
+        boolean guardianAftermath = parseBoolean(values.getOrDefault("guardianAftermathSeen", Boolean.toString(bossDefeated && (fragmentObtained || checkpoint == ExplorationZone.FRAGMENT_VAULT))), "guardianAftermathSeen");
+        boolean fragmentRecovery = parseBoolean(values.getOrDefault("fragmentRecoverySeen", Boolean.toString(finalExit)), "fragmentRecoverySeen");
+        int endingDialogues = parseInteger(values.getOrDefault("endingDialoguesCompleted", chapterCompleted ? "3" : "0"), "endingDialoguesCompleted");
+        if ((guardianAftermath && !bossDefeated) || (fragmentRecovery && !fragmentObtained) || endingDialogues < 0 || endingDialogues > 3 || (endingDialogues > 0 && !finalExit)) throw new SaveFormatException("Progresso narrativo final inválido.");
+        if ((finalExit && !fragmentObtained) || (chapterCompleted && !finalExit))
+            throw new SaveFormatException("Saída final incompatível com progresso do capítulo.");
+        if (chapterCompleted && !fragmentObtained) {
+            throw new SaveFormatException("Capítulo concluído sem Fragmento.");
+        }
+        if (bossDefeated && !fragmentObtained && checkpoint != ExplorationZone.FRAGMENT_VAULT)
+            checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
+        if (fragmentObtained) checkpoint = ExplorationZone.FRAGMENT_VAULT;
+        if (!bossDefeated && checkpoint == ExplorationZone.FRAGMENT_VAULT)
+            checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
         progress.restoreFromSave(
                 checkpoint,
                 learnedTopics,
@@ -424,6 +566,25 @@ public class SaveManager {
                 monolithActivated,
                 defeatedEnemyIds
         );
+
+        progress.restoreSeenEnemyIntros(seenEnemyIntros);
+        progress.restoreChamber(chapterCompleted, chamberMonolith);
+        progress.restoreSanctuary(finalExit, chapterCompleted, sanctuaryIntro);
+        // A conclusão histórica do capítulo é preservada mesmo se o contador antigo era incompleto.
+        progress.restoreEndingNarrative(guardianAftermath, fragmentRecovery, chapterCompleted ? 3 : endingDialogues);
+        if (guardianIntro || bossDefeated) progress.markGuardianIntroSeen();
+        progress.restoreRuins(seals, ruinsMonolith);
+        progress.restoreCoulombMonolith(coulombMonolith);
+        if (ruinsDiscovery) progress.completeRuinsDiscovery();
+        progress.restoreCorridor(corridor);
+        for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
+        if (crossroadsEliaConsulted) {
+            progress.markCrossroadsEliaConsulted();
+        }
+        if (factionConflictResolved) progress.resolveFactionConflict();
+        if (coulombDiscovery) progress.completeCoulombDiscovery();
+        if (fieldDiscovery) progress.completeFieldDiscovery();
+        for (KnowledgeTopic topic : rewardDialogues) progress.completeRewardDialogue(topic);
 
         hero.clearAbilities();
 
@@ -449,6 +610,7 @@ public class SaveManager {
         hero.setHealth(
                 health
         );
+        hero.setChargeType(savedCharge);
     }
 
     private Map<String, String>
@@ -752,6 +914,20 @@ public class SaveManager {
                 + ": "
                 + value
         );
+    }
+
+    private Set<EnemyIntroType> parseEnemyIntros(String value) throws SaveFormatException {
+        EnumSet<EnemyIntroType> types = EnumSet.noneOf(EnemyIntroType.class);
+        if (value.isBlank()) return types;
+        for (String part : value.split(",", -1)) {
+            try {
+                if (!types.add(EnemyIntroType.valueOf(part.trim())))
+                    throw new IllegalArgumentException("Tipo repetido");
+            } catch (IllegalArgumentException ex) {
+                throw new SaveFormatException("Tipo de encontro introdutório inválido: " + part);
+            }
+        }
+        return types;
     }
 
     private Set<Integer> parseEnemyIds(String value)

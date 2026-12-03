@@ -322,65 +322,10 @@ public class HUD {
          * apenas a ação e o alvo, permitindo reutilizar o mesmo HUD
          * para conversar, examinar e futuras interações.
          */
-        Image interactionImage =
-                resourceManager.getImage(
-                        PRESS_E_HUD_IMAGE
-                );
-
-        double interactionWidth =
-                280;
-
-        double interactionHeight =
-                interactionWidth
-                * interactionImage.getHeight()
-                / interactionImage.getWidth();
-
-        ImageView interactionBackground =
-                new ImageView(
-                        interactionImage
-                );
-
-        interactionBackground.setFitWidth(
-                interactionWidth
-        );
-
-        interactionBackground.setPreserveRatio(
-                true
-        );
-
-        interactionBackground.setSmooth(
-                false
-        );
-
-        interactionLabel =
-                new Label(
-                        "Interagir"
-                );
-
-        interactionLabel.getStyleClass().add(
-                "hud-interaction-text"
-        );
-
-        interactionLabel.setMaxWidth(
-                interactionWidth * 0.64
-        );
-
-        interactionLabel.relocate(
-                interactionWidth * 0.287,
-                interactionHeight * 0.37
-        );
-
-        interactionPrompt =
-                new Pane(
-                        interactionBackground,
-                        interactionLabel
-                );
-
-        interactionPrompt.setPrefSize(
-                interactionWidth,
-                interactionHeight
-        );
-
+        InteractionPromptArt art = new InteractionPromptArt(resourceManager, "Interagir");
+        interactionLabel = art.textLabel();
+        interactionPrompt = art;
+        double interactionWidth = InteractionPromptArt.WIDTH;
         interactionPrompt.setLayoutX(
                 (LOGICAL_WIDTH
                         - interactionWidth)
@@ -451,7 +396,9 @@ public class HUD {
                 + "-fx-font-weight: bold; -fx-padding: 10px 14px;");
         ceramicActionLabel.setWrapText(true);
         ceramicActionLabel.setMaxWidth(580);
-        ceramicActionLabel.relocate(360, 115);
+        ceramicActionLabel.setLayoutY(115);
+        ceramicActionLabel.layoutXProperty().bind(javafx.beans.binding.Bindings.createDoubleBinding(
+                () -> (LOGICAL_WIDTH - ceramicActionLabel.getWidth()) / 2.0, ceramicActionLabel.widthProperty()));
         ceramicActionLabel.setVisible(false);
 
         this.hudLayer
@@ -534,11 +481,7 @@ public class HUD {
                         ? targetName
                         : "objeto";
 
-        interactionLabel.setText(
-                safeAction
-                + " "
-                + name
-        );
+        ((InteractionPromptArt) interactionPrompt).setPrompt(safeAction + " " + name);
 
         interactionPrompt.setVisible(
                 true
@@ -686,22 +629,27 @@ public class HUD {
         return switch (topic) {
 
             case KNOW_CHARGE_SIGNS ->
-                    "Sinais das Cargas Elétricas (+ e −)";
+                    "Sinais das cargas (+ e −)";
 
             case KNOW_ELECTRIZATION ->
                     "Processos de Eletrização";
 
             case KNOW_FACTION_CONFLICT ->
-                    "Conflito das Facções e Propriedades da Carga";
+                    "Facções e propriedades da carga";
+
+            case KNOW_CHARGE_CONSERVATION ->
+                    "Conservação da carga elétrica";
 
             case KNOW_COULOMB ->
-                    "Lei de Coulomb e Força Eletrostática";
+                    "Lei de Coulomb e força elétrica";
 
             case KNOW_FIELD ->
-                    "Campo Elétrico e Linhas de Força";
+                    "Campo elétrico e linhas de força";
+
+            case KNOW_SUPERPOSITION -> "Superposição dos campos elétricos";
 
             case KNOW_POTENTIAL ->
-                    "Potencial Elétrico e Superfícies Equipotenciais";
+                    "Potencial e equipotenciais";
         };
     }
 }

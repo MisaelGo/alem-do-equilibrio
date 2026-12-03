@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import com.alemdoequilibrio.core.ResourceManager;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -95,6 +96,13 @@ public class ZoneManager {
 
     private final ChapterProgress chapterProgress;
 
+    private Group coulombPositive, coulombNegative, coulombArc;
+    private java.util.List<RuinsSanctuaryView.ElevatedRelic> ruinsObelisks = java.util.List.of();
+    private java.util.List<FragmentChamberView.ElevatedFixture> chamberFixtures = java.util.List.of();
+    private record PlateauRedPylon(ImageView sprite, double x, double footY, double height) {}
+    private final java.util.List<PlateauRedPylon> plateauRedPylons = new java.util.ArrayList<>();
+    private Circle positiveLamp, negativeLamp;
+
     private Group ceramicPileVisual;
 
     private Group ceramicBridgeVisual;
@@ -169,21 +177,32 @@ public class ZoneManager {
         returnArea = null;
         checkpointArea = null;
 
+        plateauRedPylons.clear();
+        ruinsObelisks = java.util.List.of();
+        chamberFixtures = java.util.List.of();
+        coulombPositive = null;
+        coulombNegative = null;
+        coulombArc = null;
         ceramicPileVisual = null;
         ceramicBridgeVisual = null;
         worldLayer
                 .getChildren()
                 .clear();
 
-        currentWorldWidth =
-                zone == ExplorationZone.NEUTRAL_BORDER
-                        ? NEUTRAL_BORDER_WIDTH
-                        : WORLD_WIDTH;
-
-        currentWorldHeight =
-                zone == ExplorationZone.NEUTRAL_BORDER
-                        ? NEUTRAL_BORDER_HEIGHT
-                        : WORLD_HEIGHT;
+        currentWorldWidth = switch (zone) {
+            case NEUTRAL_BORDER -> NEUTRAL_BORDER_WIDTH;
+            case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.SIZE;
+            case FRAGMENT_CHAMBER -> FragmentChamberLayout.SIZE;
+            case FRAGMENT_VAULT -> FragmentVaultLayout.WIDTH;
+            default -> WORLD_WIDTH;
+        };
+        currentWorldHeight = switch (zone) {
+            case NEUTRAL_BORDER -> NEUTRAL_BORDER_HEIGHT;
+            case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.SIZE;
+            case FRAGMENT_CHAMBER -> FragmentChamberLayout.SIZE;
+            case FRAGMENT_VAULT -> FragmentVaultLayout.HEIGHT;
+            default -> WORLD_HEIGHT;
+        };
 
         worldLayer.setPrefSize(
                 currentWorldWidth,
@@ -221,15 +240,12 @@ public class ZoneManager {
 
             case FRAGMENT_CHAMBER ->
                 buildFragmentChamber();
+            case FRAGMENT_VAULT -> buildFragmentVault();
         }
 
     }
 
     private void buildNeutralBorder() {
-
-        addZoneTitle(
-                "FRONTEIRA NEUTRA"
-        );
 
         addNeutralHouse();
 
@@ -297,8 +313,6 @@ public class ZoneManager {
     }
 
     private void buildInsulatorTrail() {
-        addZoneTitle("TRILHA DOS ISOLANTES");
-
         // Elementos da etapa visual: paredes e cerâmica estão no tilemap.
         addInsulatorHouse();
         addCeramicPile();
@@ -486,27 +500,28 @@ public class ZoneManager {
         );
     }
 
+    /** Associa a conversa de Mara ao conhecimento desta região. */
+    static NPC createFactionCrossroadsMara() {
+        return new NPC(
+                "Mara",
+                FactionCrossroadsLayout.MARA_X,
+                FactionCrossroadsLayout.NPC_Y,
+                40,
+                50,
+                KnowledgeTopic.KNOW_FACTION_CONFLICT,
+                "MARA_CROSSROADS"
+        );
+    }
+
     private void buildFactionCrossroads() {
 
-        addZoneTitle(
-                "ENCRUZILHADA DAS FACÇÕES"
-        );
-
-        NPC mara =
-                new NPC(
-                        "Mara",
-                        600,
-                        1650,
-                        40,
-                        50,
-                        "MARA_CROSSROADS"
-                );
+        NPC mara = createFactionCrossroadsMara();
 
         NPC elia =
                 new NPC(
                         "Élia",
-                        950,
-                        1650,
+                        FactionCrossroadsLayout.ELIA_X,
+                        FactionCrossroadsLayout.NPC_Y,
                         40,
                         50,
                         "ELIA_CROSSROADS"
@@ -517,6 +532,10 @@ public class ZoneManager {
                 Color.LIGHTCORAL
         );
 
+        addFactionVillages();
+        addChargeBalanceMachine();
+        addFactionSoldiers();
+
         addNpc(
                 elia,
                 Color.LIGHTBLUE
@@ -525,8 +544,8 @@ public class ZoneManager {
         Merchant ion =
                 new Merchant(
                         "Íon",
-                        1250,
-                        1650,
+                        FactionCrossroadsLayout.ION_X,
+                        FactionCrossroadsLayout.ION_Y,
                         40,
                         50,
                         "ION_QUIZ_I",
@@ -550,18 +569,133 @@ public class ZoneManager {
 
         createReturnArea(
                 0,
-                1450,
+                FactionCrossroadsLayout.GATE_Y,
                 15,
-                300
+                FactionCrossroadsLayout.GATE_HEIGHT
         );
 
         createExitArea(
                 "Vale de Coulomb",
                 WORLD_WIDTH - 15,
-                1450,
+                FactionCrossroadsLayout.GATE_Y,
                 15,
-                300
+                FactionCrossroadsLayout.GATE_HEIGHT
         );
+    }
+
+    /** Casas e quartéis sólidos, com diálogos de inspeção. */
+    static List<SceneryInteractable> createFactionBuildings() {
+        List<SceneryInteractable> buildings = new ArrayList<>();
+        for (boolean proton : new boolean[]{true, false}) {
+            String faction = proton ? "Prótons" : "Elétrons";
+            String prefix = proton ? "PROTON" : "ELECTRON";
+            for (int i = 0; i < FactionCrossroadsLayout.HOUSE_COUNT; i++) {
+                double x = FactionCrossroadsLayout.houseX(i);
+                double y = FactionCrossroadsLayout.houseY(i);
+                if (!proton) {
+                    x = WORLD_WIDTH - x - FactionCrossroadsLayout.HOUSE_SIZE;
+                }
+                buildings.add(new SceneryInteractable("a casa dos " + faction,
+                        prefix + "_HOUSE", x, y,
+                        FactionCrossroadsLayout.HOUSE_SIZE,
+                        FactionCrossroadsLayout.HOUSE_SIZE));
+            }
+            double x = FactionCrossroadsLayout.BARRACKS_X;
+            if (!proton) {
+                x = WORLD_WIDTH - x - FactionCrossroadsLayout.BARRACKS_WIDTH;
+            }
+            buildings.add(new SceneryInteractable("o quartel dos " + faction,
+                    prefix + "_BARRACKS", x, FactionCrossroadsLayout.BARRACKS_Y,
+                    FactionCrossroadsLayout.BARRACKS_WIDTH,
+                    FactionCrossroadsLayout.BARRACKS_HEIGHT));
+        }
+        return List.copyOf(buildings);
+    }
+
+    private void addFactionVillages() {
+        for (SceneryInteractable building : createFactionBuildings()) {
+            String path = switch (building.getDialogueId()) {
+                case "PROTON_HOUSE" -> "/images/proton_house.png";
+                case "ELECTRON_HOUSE" -> "/images/electron_house.png";
+                case "PROTON_BARRACKS" -> "/images/proton_barracks.png";
+                case "ELECTRON_BARRACKS" -> "/images/electron_barracks.png";
+                default -> throw new IllegalArgumentException("Construção desconhecida.");
+            };
+            ImageView image = new ImageView(resourceManager.getImage(path));
+            image.setFitWidth(building.getWidth());
+            image.setFitHeight(building.getHeight());
+            image.setPreserveRatio(true);
+            image.setSmooth(false);
+            // Centraliza a imagem no retângulo sólido, sem deformar a arte.
+            double scale = Math.min(building.getWidth() / image.getImage().getWidth(),
+                    building.getHeight() / image.getImage().getHeight());
+            double renderedWidth = image.getImage().getWidth() * scale;
+            double renderedHeight = image.getImage().getHeight() * scale;
+            image.setX(building.getX() + (building.getWidth() - renderedWidth) / 2);
+            image.setY(building.getY() + building.getHeight() - renderedHeight);
+            image.setMouseTransparent(true);
+            worldLayer.getChildren().add(image);
+            // CollisionManager registra automaticamente a área de cada interagível.
+            interactables.add(building);
+        }
+    }
+
+    /** Guardas estáticos, sólidos e interagíveis, sem iniciar combate. */
+    private void addFactionSoldiers() {
+        Image protonSprite = resourceManager.getImage("/images/npc_proton_warrior.png");
+        Image electronSprite = resourceManager.getImage("/images/npc_electron_warrior.png");
+        for (int i = 0; i < FactionCrossroadsLayout.SOLDIER_COUNT; i++) {
+            double y = FactionCrossroadsLayout.soldierY(i);
+            addFactionSoldier(protonSprite, true, y);
+            addFactionSoldier(electronSprite, false, y);
+        }
+    }
+
+    static NPC createFactionSoldier(boolean proton, double y, double width) {
+        double x = proton ? FactionCrossroadsLayout.PROTON_SOLDIER_X
+                : FactionCrossroadsLayout.ELECTRON_SOLDIER_X;
+        double height = FactionCrossroadsLayout.SOLDIER_SIZE;
+        return new NPC(proton ? "Soldado Próton" : "Soldado Elétron",
+                x + (height - width) / 2.0, y, width, height,
+                proton ? "PROTON_SOLDIER" : "ELECTRON_SOLDIER");
+    }
+
+    private void addFactionSoldier(Image sprite, boolean proton, double y) {
+        double height = FactionCrossroadsLayout.SOLDIER_SIZE;
+        double width = height * sprite.getWidth() / sprite.getHeight();
+        NPC npc = createFactionSoldier(proton, y, width);
+        ImageView soldier = new ImageView(sprite);
+        soldier.setFitHeight(height);
+        soldier.setPreserveRatio(true);
+        soldier.setSmooth(false);
+        soldier.setX(npc.getX());
+        soldier.setY(npc.getY());
+        soldier.setMouseTransparent(true);
+        worldLayer.getChildren().add(soldier);
+        // Sem nomes sobre as fileiras; a identificação aparece no diálogo.
+        interactables.add(npc);
+    }
+
+    /** Uma única máquina interagível, na área dos Elétrons. */
+    static SceneryInteractable createChargeBalanceMachine() {
+        return new SceneryInteractable("máquina", ChargeBalancePuzzle.INTERACTION_ID,
+                FactionCrossroadsLayout.MACHINE_X, FactionCrossroadsLayout.MACHINE_Y,
+                FactionCrossroadsLayout.MACHINE_WIDTH, FactionCrossroadsLayout.MACHINE_HEIGHT);
+    }
+
+    private void addChargeBalanceMachine() {
+        SceneryInteractable machine = createChargeBalanceMachine();
+        ImageView image = new ImageView(resourceManager.getImage("/images/maquina_encruzilhada.png"));
+        image.setFitWidth(machine.getWidth());
+        image.setFitHeight(machine.getHeight());
+        image.setPreserveRatio(true);
+        image.setSmooth(true);
+        image.setX(machine.getX());
+        image.setY(machine.getY());
+        image.setMouseTransparent(true);
+        worldLayer.getChildren().add(image);
+        // CollisionManager registra a colisão automaticamente.
+        interactables.add(machine);
     }
 
     /*
@@ -570,10 +704,7 @@ public class ZoneManager {
      */
     private void buildCoulombValley() {
 
-        addZoneTitle(
-                "VALE DE COULOMB"
-        );
-
+        addCoulombEquipment();
         // 1. Acampamento de medição do sábio Vetor
         NPC vector =
                 new NPC(
@@ -598,8 +729,9 @@ public class ZoneManager {
         // 3. Obeliscos de Carga Gêmeos (+ e -)
         addCoulombPylons();
 
-        // 4. Estações de Calibração de Distância (d, 2d, 3d)
-        addCoulombDistanceStations();
+        refreshCoulombCorridor();
+
+        // Os encaixes e marcas dos trilhos são visuais; não são interações.
 
         // 5. Monólito Eletrostático de Coulomb (Checkpoint e restauração)
         addCoulombMonolith();
@@ -634,208 +766,228 @@ public class ZoneManager {
         double w = CoulombValleyLayout.TORSION_BALANCE_WIDTH;
         double h = CoulombValleyLayout.TORSION_BALANCE_HEIGHT;
 
-        Group balanceVisual = new Group();
-
-        // Pedestal de pedra
-        Rectangle base = new Rectangle(w, 25);
-        base.setFill(Color.web("#5C4033"));
-        base.setStroke(Color.web("#2A1A0E"));
-        base.setStrokeWidth(2);
-        base.relocate(0, h - 25);
-
-        // Cúpula cilíndrica de vidro
-        Rectangle glass = new Rectangle(w - 20, h - 30);
-        glass.setFill(Color.web("#7FE8F0", 0.25));
-        glass.setStroke(Color.web("#D9A441"));
-        glass.setStrokeWidth(2);
-        glass.setArcWidth(10);
-        glass.setArcHeight(10);
-        glass.relocate(10, 5);
-
-        // Fio de torção e haste
-        Line wire = new Line(w / 2.0, 5, w / 2.0, h - 35);
-        wire.setStroke(Color.SILVER);
-        wire.setStrokeWidth(1.5);
-
-        Line rod = new Line(15, h - 35, w - 15, h - 35);
-        rod.setStroke(Color.web("#D9A441"));
-        rod.setStrokeWidth(2);
-
-        // Esferas carregadas suspensas
-        Circle spherePos = new Circle(15, h - 35, 6);
-        spherePos.setFill(Color.web("#FF6B6B"));
-        spherePos.setStroke(Color.web("#B22222"));
-
-        Circle sphereNeg = new Circle(w - 15, h - 35, 6);
-        sphereNeg.setFill(Color.web("#4D96FF"));
-        sphereNeg.setStroke(Color.web("#1E3F66"));
-
-        Label label = new Label("Balança de Torção");
-        label.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #E8D9B0; -fx-background-color: rgba(0,0,0,0.6); -fx-padding: 2px;");
-        label.relocate(0, h + 2);
-
-        balanceVisual.getChildren().addAll(base, glass, wire, rod, spherePos, sphereNeg, label);
-        balanceVisual.relocate(x, y);
-
-        worldLayer.getChildren().add(balanceVisual);
+        ImageView balance = coulombSprite("coulomb_torsion_balance.png", w);
+        balance.relocate(x, y + h - balance.getBoundsInLocal().getHeight());
+        worldLayer.getChildren().add(balance);
 
         interactables.add(
                 new SceneryInteractable(
                         "a Balança de Torção de Coulomb",
                         CoulombValleyLayout.TORSION_BALANCE_INTERACTION,
-                        x, y, w, h
+                        x, balance.getLayoutY(), w, balance.getBoundsInLocal().getHeight()
                 )
         );
+    }
+
+    private ImageView coulombSprite(String filename, double width) {
+        ImageView sprite = new ImageView(resourceManager.getImage("/images/" + filename));
+        sprite.setFitWidth(width);
+        sprite.setPreserveRatio(true);
+        sprite.setSmooth(false);
+        return sprite;
+    }
+
+    private static Rectangle metal(double x, double y, double w, double h, String color) {
+        Rectangle plate = new Rectangle(x, y, w, h);
+        plate.setFill(Color.web(color));
+        return plate;
+    }
+
+    private void addCoulombEquipment() {
+        int gateX = CoulombValleyLayout.BARRIER_X;
+        int gateY = CoulombValleyLayout.BARRIER_Y;
+        int gateEnd = gateY + CoulombValleyLayout.BARRIER_HEIGHT;
+        int left = CoulombValleyLayout.RAIL_LEFT;
+        int right = CoulombValleyLayout.RAIL_RIGHT;
+        Group floor = new Group();
+        for (boolean positive : new boolean[]{true, false}) {
+            double railY = positive
+                    ? CoulombValleyLayout.PYLON_POS_Y + CoulombValleyLayout.PYLON_POS_HEIGHT - 8
+                    : CoulombValleyLayout.PYLON_NEG_Y + CoulombValleyLayout.PYLON_NEG_HEIGHT - 8;
+            String copper = positive ? "#e59658" : "#72cccc";
+            int terminal = positive ? gateY - 8 : gateEnd + 8;
+            floor.getChildren().addAll(
+                    metal(right, railY - 3, gateX + 9 - right, 6, "#273136"),
+                    metal(right, railY - 1, gateX + 9 - right, 2, copper),
+                    metal(gateX + 5, Math.min(terminal, railY), 6,
+                            Math.abs(terminal - railY), copper));
+            for (int tie = left; tie <= right; tie += 20) {
+                floor.getChildren().add(metal(tie - 3, railY - 12, 7, 25, "#55443c"));
+            }
+            for (int offset : new int[]{-7, 6}) {
+                floor.getChildren().addAll(metal(left, railY + offset, right - left, 5, "#29353b"),
+                        metal(left, railY + offset, right - left, 2, "#a6a79a"));
+            }
+            for (int end : new int[]{left, right}) {
+                floor.getChildren().add(metal(end - 5, railY - 14, 10, 29, "#39434a"));
+            }
+            int direction = positive ? -1 : 1;
+            double initial = positive ? CoulombValleyLayout.PYLON_POS_X : CoulombValleyLayout.PYLON_NEG_X;
+            double fixed = initial + 40 - direction * CoulombValleyLayout.NOTCH;
+            floor.getChildren().addAll(metal(fixed - 12, railY - 20, 24, 24, "#be936a"),
+                    metal(fixed - 7, railY - 10, 14, 4, "#35414b"),
+                    metal(fixed - 2, railY - 15, 4, 14, "#35414b"));
+            for (int i = 1; i <= 3; i++) {
+                double slot = fixed + direction * i * CoulombValleyLayout.NOTCH;
+                floor.getChildren().add(metal(slot - 2, railY + 11, 4, 19, copper));
+            }
+            Circle lamp = new Circle(positive ? right : left, railY, 4);
+            floor.getChildren().add(lamp);
+            if (positive) positiveLamp = lamp;
+            else negativeLamp = lamp;
+            floor.getChildren().addAll(metal(gateX - 16, terminal - 9, 48, 18, "#29343e"),
+                    metal(gateX - 9, terminal - 5, 34, 10, "#848e8d"),
+                    metal(gateX + 2, terminal - 5, 12, 10, copper));
+        }
+        ImageView bench = coulombSprite("coulomb_research_bench.png", CoulombValleyLayout.BENCH_WIDTH);
+        bench.setFitHeight(CoulombValleyLayout.BENCH_HEIGHT);
+        bench.setPreserveRatio(false);
+        bench.relocate(CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y);
+        floor.getChildren().add(bench);
+        interactables.add(new SceneryInteractable("a bancada de pesquisa", "COULOMB_RESEARCH_BENCH",
+                CoulombValleyLayout.BENCH_X, CoulombValleyLayout.BENCH_Y,
+                CoulombValleyLayout.BENCH_WIDTH, CoulombValleyLayout.BENCH_HEIGHT));
+        worldLayer.getChildren().add(floor);
+
+        coulombArc = new Group();
+        int width = CoulombValleyLayout.BARRIER_WIDTH;
+        for (int dy = 0; dy < CoulombValleyLayout.BARRIER_HEIGHT; dy += 8) {
+            int bend = ((dy / 8) % 2) * (width - 8);
+            coulombArc.getChildren().addAll(metal(gateX + bend, gateY + dy, 8, 8, "#73c8ef"),
+                    metal(gateX + bend + 2, gateY + dy, 4, 8, "#e6ffff"),
+                    metal(gateX + 4, gateY + dy + 6, width - 8, 2, "#b1eeff"));
+        }
+        coulombArc.setVisible(false);
+        worldLayer.getChildren().add(coulombArc);
     }
 
     private void addCoulombPylons() {
-        double posX = CoulombValleyLayout.PYLON_POS_X;
-        double posY = CoulombValleyLayout.PYLON_POS_Y;
-        double w = CoulombValleyLayout.PYLON_POS_WIDTH;
-        double h = CoulombValleyLayout.PYLON_POS_HEIGHT;
-
-        Group pylonPosVisual = new Group();
-        Rectangle colPos = new Rectangle(w - 20, h - 30);
-        colPos.setFill(Color.web("#8B4513"));
-        colPos.setStroke(Color.web("#D9A441"));
-        colPos.setStrokeWidth(2);
-        colPos.relocate(10, 30);
-
-        Circle orbPos = new Circle(w / 2.0, 20, 18);
-        orbPos.setFill(Color.web("#FF4D4D"));
-        orbPos.setStroke(Color.web("#FFD700"));
-        orbPos.setStrokeWidth(2);
-
-        Label labelPos = new Label("[ + ]");
-        labelPos.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: white;");
-        labelPos.relocate(w / 2.0 - 18, 10);
-
-        Label titlePos = new Label("Pilar Positivo (+)");
-        titlePos.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #FF8888; -fx-background-color: rgba(0,0,0,0.6); -fx-padding: 2px;");
-        titlePos.relocate(-6, h + 2);
-
-        pylonPosVisual.getChildren().addAll(colPos, orbPos, labelPos, titlePos);
-        pylonPosVisual.relocate(posX, posY);
-        worldLayer.getChildren().add(pylonPosVisual);
-
-        interactables.add(
-                new SceneryInteractable(
-                        "o Obelisco de Carga Positiva (+)",
-                        CoulombValleyLayout.PYLON_POS_INTERACTION,
-                        posX, posY, w, h
-                )
-        );
-
-        double negX = CoulombValleyLayout.PYLON_NEG_X;
-        double negY = CoulombValleyLayout.PYLON_NEG_Y;
-
-        Group pylonNegVisual = new Group();
-        Rectangle colNeg = new Rectangle(w - 20, h - 30);
-        colNeg.setFill(Color.web("#8B4513"));
-        colNeg.setStroke(Color.web("#4D96FF"));
-        colNeg.setStrokeWidth(2);
-        colNeg.relocate(10, 30);
-
-        Circle orbNeg = new Circle(w / 2.0, 20, 18);
-        orbNeg.setFill(Color.web("#1E90FF"));
-        orbNeg.setStroke(Color.web("#00FFFF"));
-        orbNeg.setStrokeWidth(2);
-
-        Label labelNeg = new Label("[ − ]");
-        labelNeg.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: white;");
-        labelNeg.relocate(w / 2.0 - 18, 10);
-
-        Label titleNeg = new Label("Pilar Negativo (−)");
-        titleNeg.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #7FE8F0; -fx-background-color: rgba(0,0,0,0.6); -fx-padding: 2px;");
-        titleNeg.relocate(-6, h + 2);
-
-        pylonNegVisual.getChildren().addAll(colNeg, orbNeg, labelNeg, titleNeg);
-        pylonNegVisual.relocate(negX, negY);
-        worldLayer.getChildren().add(pylonNegVisual);
-
-        interactables.add(
-                new SceneryInteractable(
-                        "o Obelisco de Carga Negativa (−)",
-                        CoulombValleyLayout.PYLON_NEG_INTERACTION,
-                        negX, negY, w, h
-                )
-        );
-
-        Line fieldLine = new Line(posX + w, posY + 20, negX, negY + 20);
-        fieldLine.setStroke(Color.web("#FFD700", 0.6));
-        fieldLine.setStrokeWidth(3);
-        fieldLine.getStrokeDashArray().addAll(8.0, 4.0);
-        worldLayer.getChildren().add(fieldLine);
+        coulombPositive = addCoulombPylon(true, CoulombValleyLayout.PYLON_POS_X);
+        coulombNegative = addCoulombPylon(false, CoulombValleyLayout.PYLON_NEG_X);
+        blueOriginalIndex = worldLayer.getChildren().indexOf(coulombNegative);
     }
 
-    private void addCoulombDistanceStations() {
-        addDistanceStation(
-                CoulombValleyLayout.MARKER_D_X,
-                CoulombValleyLayout.MARKER_D_Y,
-                "Marco d (F = F₀)",
-                "Intensidade: 100%",
-                CoulombValleyLayout.MARKER_D_INTERACTION,
-                Color.web("#FF4D4D")
-        );
-
-        addDistanceStation(
-                CoulombValleyLayout.MARKER_2D_X,
-                CoulombValleyLayout.MARKER_2D_Y,
-                "Marco 2d (F = F₀/4)",
-                "Intensidade: 25%",
-                CoulombValleyLayout.MARKER_2D_INTERACTION,
-                Color.web("#FFD700")
-        );
-
-        addDistanceStation(
-                CoulombValleyLayout.MARKER_3D_X,
-                CoulombValleyLayout.MARKER_3D_Y,
-                "Marco 3d (F = F₀/9)",
-                "Intensidade: ~11%",
-                CoulombValleyLayout.MARKER_3D_INTERACTION,
-                Color.web("#4D96FF")
-        );
+    private static Polygon facet(String color, double... points) {
+        Polygon face = new Polygon(points);
+        face.setFill(Color.web(color));
+        return face;
     }
 
-    private void addDistanceStation(
-            double x,
-            double y,
-            String title,
-            String sub,
-            String interactionId,
-            Color glowColor) {
+    private Group addCoulombPylon(boolean positive, double x) {
+        double y = positive ? CoulombValleyLayout.PYLON_POS_Y : CoulombValleyLayout.PYLON_NEG_Y;
+        Group trolley = new Group(
+                metal(0, 100, 80, 16, "#313c42"), metal(4, 100, 72, 4, "#a3a7a1"),
+                metal(8, 116, 12, 4, "#273036"), metal(60, 116, 12, 4, "#273036"));
+        String rim = positive ? "#efad80" : "#9cdae5";
+        String light = positive ? "#ffdabb" : "#c9f8ff";
+        String gem = positive ? "#e85b48" : "#39b7e2";
+        String shade = positive ? "#973944" : "#28658e";
+        Group stone = new Group(
+                facet("#303840", 10,100, 13,85, 20,80, 25,43, 19,33, 26,22,
+                        54,22, 61,33, 55,43, 60,80, 67,85, 70,100),
+                facet("#657178", 18,86, 27,79, 31,43, 49,43, 54,79, 62,86),
+                facet("#46505b", 41,44, 50,43, 55,80, 62,86, 42,81),
+                metal(38, 45, 4, 37, gem),
+                facet(shade, 26,24, 40,0, 54,24, 49,36, 40,43, 31,36),
+                facet(gem, 26,24, 40,0, 43,25, 40,39),
+                facet(light, 29,23, 39,6, 37,24),
+                facet(rim, 20,28, 29,33, 40,42, 51,33, 60,28, 54,42, 40,48, 26,42),
+                facet("#262f39", 26,61, 32,53, 48,53, 54,61, 49,73, 31,73),
+                metal(33, 61, 14, 4, light),
+                metal(16, 86, 48, 4, rim), metal(12, 92, 56, 7, "#47515a"),
+                metal(28, 92, 24, 3, gem));
+        if (positive) stone.getChildren().add(metal(38, 56, 4, 14, light));
+        Group pylon = new Group(trolley, stone);
+        pylon.setLayoutX(x);
+        pylon.setLayoutY(y);
+        worldLayer.getChildren().add(pylon);
+        registerPylon(positive, y);
+        return pylon;
+    }
 
-        double w = CoulombValleyLayout.MARKER_WIDTH;
-        double h = CoulombValleyLayout.MARKER_HEIGHT;
+    /** A borda de operação é fixa, inclusive enquanto o carro se desloca. */
+    private void registerPylon(boolean positive, double y) {
+        String id = positive ? CoulombValleyLayout.PYLON_POS_INTERACTION
+                : CoulombValleyLayout.PYLON_NEG_INTERACTION;
+        interactables.add(new SceneryInteractable(positive ? "obelisco vermelho" : "obelisco azul",
+                id, CoulombValleyLayout.RAIL_LEFT, y + 100,
+                CoulombValleyLayout.RAIL_RIGHT - CoulombValleyLayout.RAIL_LEFT, 20));
+    }
 
-        Group station = new Group();
+    private int blueOriginalIndex = -1;
 
-        Rectangle pillar = new Rectangle(w - 20, h - 25);
-        pillar.setFill(Color.web("#5C4033"));
-        pillar.setStroke(glowColor);
-        pillar.setStrokeWidth(2);
-        pillar.relocate(10, 15);
+    /** Atualização localizada de profundidade: mantém a assinatura chamada pela câmera. */
+    void updateBlueObeliskDepth(Node hero, double heroX, double heroY) {
+        if (currentZone == ExplorationZone.FRAGMENT_CHAMBER) {
+            for (var object : chamberFixtures) {
+                boolean behind = chamberFixtureOccludes(heroX, heroY, object.fixture(), object.visualHeight());
+                // Na ordem normal, o objeto vem depois do piso e antes do herói.
+                object.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder());
+            }
+            return;
+        }
+        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+            updateRuinsObeliskDepth(hero, heroX, heroY);
+            return;
+        }
+        if (currentZone == ExplorationZone.FIELD_PLATEAU) {
+            for (var pylon : plateauRedPylons) {
+                boolean behind = plateauRedObeliskOccludes(heroX, heroY, pylon.x(), pylon.footY(), pylon.height());
+                pylon.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder());
+            }
+            return;
+        }
+        if (currentZone != ExplorationZone.COULOMB_VALLEY || coulombNegative == null) return;
+        boolean behind = blueObeliskOccludes(heroX, heroY, coulombNegative.getLayoutX(), coulombNegative.getLayoutY());
+        var nodes = worldLayer.getChildren();
+        int blue = nodes.indexOf(coulombNegative), player = nodes.indexOf(hero);
+        if (blue < 0 || player < 0) return;
+        if (behind && blue < player) {
+            nodes.remove(coulombNegative);
+            nodes.add(nodes.indexOf(hero) + 1, coulombNegative);
+        } else if (!behind && blue > player) {
+            nodes.remove(coulombNegative);
+            nodes.add(Math.min(blueOriginalIndex, nodes.size()), coulombNegative);
+        }
+    }
 
-        Circle crystal = new Circle(w / 2.0, 15, 12);
-        crystal.setFill(glowColor);
-        crystal.setStroke(Color.WHITE);
-        crystal.setStrokeWidth(1.5);
+    void updateRuinsObeliskDepth(Node hero, double heroX, double heroY) {
+        if (currentZone != ExplorationZone.EQUIPOTENTIAL_RUINS) return;
+        for (var obelisk : ruinsObelisks) {
+            boolean behind = ruinsObeliskOccludes(heroX, heroY, obelisk.relic());
+            obelisk.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder());
+        }
+    }
 
-        Label label = new Label(title + "\n" + sub);
-        label.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-size: 10px; -fx-text-fill: #E8D9B0; -fx-background-color: rgba(0,0,0,0.7); -fx-padding: 3px; -fx-alignment: center;");
-        label.relocate(-20, h + 2);
+    static boolean chamberFixtureOccludes(double heroX, double heroY, FragmentChamberLayout.Fixture f, double height) {
+        return heroX + 40 > f.x() - f.width() / 2.0 && heroX < f.x() + f.width() / 2.0
+                && heroY + 40 > f.foot() - height && heroY < f.foot() && heroY + 40 <= f.foot();
+    }
 
-        station.getChildren().addAll(pillar, crystal, label);
-        station.relocate(x, y);
-        worldLayer.getChildren().add(station);
+    static boolean ruinsObeliskOccludes(double heroX, double heroY, EquipotentialRuinsLayout.Relic relic) {
+        return relic.elevated() && heroX + 40 > relic.x() && heroX < relic.x() + relic.w()
+                && heroY + 40 > relic.y() && heroY + 40 <= relic.foot();
+    }
 
-        interactables.add(
-                new SceneryInteractable(
-                        title,
-                        interactionId,
-                        x, y, w, h
-                )
-        );
+    static boolean plateauRedObeliskOccludes(double heroX, double heroY, double x, double footY, double height) {
+        return heroX + 40 > x - 24 && heroX < x + 24
+                && heroY + 40 > footY - height && heroY + 40 <= footY;
+    }
+
+    static boolean blueObeliskOccludes(double heroX, double heroY, double blueX, double blueY) {
+        return heroX + 40 > blueX && heroX < blueX + 80
+                && heroY + 40 > blueY && heroY + 40 < blueY + 116;
+    }
+
+    void refreshCoulombCorridor() {
+        CoulombCorridorPuzzle state = chapterProgress.getCorridor();
+        coulombPositive.setLayoutX(CoulombValleyLayout.PYLON_POS_X
+                - (state.positiveDistance() - 1) * CoulombValleyLayout.NOTCH);
+        coulombNegative.setLayoutX(CoulombValleyLayout.PYLON_NEG_X
+                + (state.negativeDistance() - 1) * CoulombValleyLayout.NOTCH);
+        coulombArc.setVisible(!state.stabilized());
+        positiveLamp.setFill(Color.web(state.isSafe(CoulombCorridorPuzzle.Rail.POSITIVE) ? "#a6eac7" : "#ffae66"));
+        negativeLamp.setFill(Color.web(state.isSafe(CoulombCorridorPuzzle.Rail.NEGATIVE) ? "#a6eac7" : "#ffae66"));
     }
 
     private void addCoulombMonolith() {
@@ -844,13 +996,9 @@ public class ZoneManager {
         double w = CoulombValleyLayout.MONOLITH_WIDTH;
         double h = CoulombValleyLayout.MONOLITH_HEIGHT;
 
-        Circle aura = new Circle(x + w / 2.0, y + h - 20, 60);
-        aura.setFill(Color.web("#D9A441", 0.25));
-        aura.setStroke(Color.web("#F8D878", 0.7));
-        aura.setStrokeWidth(2);
-        worldLayer.getChildren().add(aura);
-
-        Image image = resourceManager.getImage("/images/monolito_isolante.png");
+        String path = ZoneManager.class.getResource("/images/coulomb_monolith.png") == null
+                ? "/images/monolito_isolante.png" : "/images/coulomb_monolith.png";
+        Image image = resourceManager.getImage(path);
         ImageView monolith = new ImageView(image);
         monolith.setFitWidth(w);
         monolith.setFitHeight(h);
@@ -859,16 +1007,11 @@ public class ZoneManager {
         monolith.relocate(x, y);
         worldLayer.getChildren().add(monolith);
 
-        Label label = new Label("Monólito de Coulomb");
-        label.setStyle("-fx-font-family: 'Consolas', monospace; -fx-font-weight: bold; -fx-font-size: 11px; -fx-text-fill: #FFD700; -fx-background-color: rgba(0,0,0,0.7); -fx-padding: 3px;");
-        label.relocate(x + 5, y + h + 2);
-        worldLayer.getChildren().add(label);
-
         interactables.add(
                 new SceneryInteractable(
                         "o Monólito de Coulomb",
                         CoulombValleyLayout.MONOLITH_INTERACTION,
-                        x, y, w, h
+                        x + 20, y + h - 28, w - 40, 28
                 )
         );
     }
@@ -878,15 +1021,32 @@ public class ZoneManager {
      */
     private void buildFieldPlateau() {
 
-        addZoneTitle(
-                "PLANALTO DO CAMPO"
-        );
+        for (var decoration : FieldPlateauLayout.DECORATIONS) {
+            ImageView sprite = coulombSprite(decoration.image(), decoration.width());
+            sprite.setFitHeight(decoration.height());
+            sprite.setPreserveRatio(false);
+            sprite.relocate(decoration.x(), decoration.y());
+            worldLayer.getChildren().add(sprite);
+        }
+
+
+        for (var sector : PlanaltoSectors.ALL) {
+            worldLayer.getChildren().add(new PlateauFieldView(sector));
+            for (var pylon : FieldPlateauLayout.pylons(sector)) {
+                String filename = pylon.positive() ? "coulomb_obelisk_pos.png" : "coulomb_obelisk_neg.png";
+                ImageView sprite = coulombSprite(filename, 48);
+                double height = 48 * sprite.getImage().getHeight() / sprite.getImage().getWidth();
+                sprite.relocate(pylon.x() - 24, pylon.footY() - height);
+                worldLayer.getChildren().add(sprite);
+                if (pylon.positive()) plateauRedPylons.add(new PlateauRedPylon(sprite, pylon.x(), pylon.footY(), height));
+            }
+        }
 
         NPC vector =
                 new NPC(
                         "Vetor",
-                        600,
-                        1650,
+                        FieldPlateauLayout.VETOR_X,
+                        FieldPlateauLayout.VETOR_Y,
                         40,
                         50,
                         KnowledgeTopic
@@ -902,8 +1062,8 @@ public class ZoneManager {
         Merchant ion =
                 new Merchant(
                         "Íon",
-                        1250,
-                        1650,
+                        FieldPlateauLayout.ION_X,
+                        FieldPlateauLayout.ION_Y,
                         40,
                         50,
                         "ION_INTRO_II",
@@ -925,52 +1085,19 @@ public class ZoneManager {
                 Color.GOLDENROD
         );
 
-        /*
-         * A direção é indicada pela própria
-         * geometria das setas e pelo símbolo E,
-         * não apenas por cor.
-         */
-        addFieldArrow(
-                1200,
-                1400,
-                180,
-                -100
-        );
-
-        addFieldArrow(
-                1550,
-                1200,
-                220,
-                0
-        );
-
-        addFieldArrow(
-                1950,
-                1000,
-                160,
-                130
-        );
-
-        addFieldArrow(
-                2350,
-                1350,
-                -180,
-                80
-        );
-
         createReturnArea(
                 0,
-                1450,
+                FieldPlateauLayout.GATE_Y,
                 15,
-                300
+                FieldPlateauLayout.GATE_HEIGHT
         );
 
         createExitArea(
                 "Ruínas Equipotenciais",
                 WORLD_WIDTH - 15,
-                1450,
+                FieldPlateauLayout.GATE_Y,
                 15,
-                300
+                FieldPlateauLayout.GATE_HEIGHT
         );
     }
 
@@ -979,15 +1106,16 @@ public class ZoneManager {
      */
     private void buildEquipotentialRuins() {
 
-        addZoneTitle(
-                "RUÍNAS EQUIPOTENCIAIS"
-        );
+        var sanctuary = new RuinsSanctuaryView(resourceManager);
+        worldLayer.getChildren().add(sanctuary);
+        ruinsObelisks = sanctuary.elevatedRelics();
+        for (var obelisk : ruinsObelisks) worldLayer.getChildren().add(obelisk.sprite());
 
         NPC sera =
                 new NPC(
                         "Sera",
-                        650,
-                        1650,
+                        EquipotentialRuinsLayout.SERA_X,
+                        EquipotentialRuinsLayout.SERA_Y,
                         40,
                         50,
                         KnowledgeTopic
@@ -1003,8 +1131,8 @@ public class ZoneManager {
         Merchant ion =
                 new Merchant(
                         "Íon",
-                        1250,
-                        1650,
+                        EquipotentialRuinsLayout.ION_X,
+                        EquipotentialRuinsLayout.ION_Y,
                         40,
                         50,
                         "ION_INTRO_III",
@@ -1024,111 +1152,47 @@ public class ZoneManager {
                 Color.GOLDENROD
         );
 
-        addEquipotentialRing(
-                1700,
-                1050,
-                140
-        );
-
-        addEquipotentialRing(
-                1700,
-                1050,
-                260
-        );
-
-        addEquipotentialRing(
-                1700,
-                1050,
-                380
-        );
-
-        Label ringLabel =
-                new Label(
-                        "Linhas equipotenciais"
-                );
-
-        ringLabel.relocate(
-                1550,
-                600
-        );
-
-        worldLayer
-                .getChildren()
-                .add(ringLabel);
-
-        createCheckpointArea(
-                2450,
-                1300,
-                220,
-                220
-        );
-
-        createReturnArea(
-                0,
-                1450,
-                15,
-                300
-        );
-
-        createExitArea(
-                "Câmara do Fragmento",
-                WORLD_WIDTH - 15,
-                1450,
-                15,
-                300
-        );
+        for (var seal : EquipotentialRuinsLayout.SEALS) {
+            interactables.add(new SceneryInteractable(seal.start() ? "o selo inicial" : "o selo final",
+                    seal.id(), EquipotentialRuinsLayout.CENTER_X - 18, seal.y() - 18, 36, 36));
+        }
+        var core = EquipotentialRuinsLayout.CORE.base();
+        interactables.add(new SceneryInteractable("obelisco", EquipotentialRuinsLayout.CENTRAL_OBELISK_INTERACTION,
+                core.getMinX(), core.getMinY(), core.getWidth(), core.getHeight()));
+        var base = EquipotentialRuinsLayout.MONOLITH.base();
+        interactables.add(new SceneryInteractable("o monólito das Ruínas", EquipotentialRuinsLayout.MONOLITH_INTERACTION,
+                base.getMinX(), base.getMinY(), base.getWidth(), base.getHeight()));
+        createReturnArea(0, EquipotentialRuinsLayout.WEST_Y, 15, EquipotentialRuinsLayout.GATE_HEIGHT);
+        createExitArea("Câmara do Fragmento", EquipotentialRuinsLayout.SIZE - 15,
+                EquipotentialRuinsLayout.EAST_Y, 15, EquipotentialRuinsLayout.GATE_HEIGHT);
     }
 
     private void buildFragmentChamber() {
 
-        addZoneTitle(
-                "CÂMARA DO FRAGMENTO"
-        );
-
-        createReturnArea(
-                0,
-                1450,
-                15,
-                300
-        );
-
-        Label label =
-                new Label(
-                        "O Guardião da Ruptura aguarda no centro da câmara."
-                );
-
-        label.relocate(
-                500,
-                1500
-        );
-
-        worldLayer
-                .getChildren()
-                .add(label);
+        var chamber = new FragmentChamberView(resourceManager, chapterProgress::isBossDefeated);
+        worldLayer.getChildren().add(chamber);
+        chamberFixtures = chamber.elevatedFixtures();
+        for (var fixture : chamberFixtures) worldLayer.getChildren().add(fixture.sprite());
+        addChamberInteraction("o monólito", FragmentChamberLayout.MONOLITH, FragmentChamberLayout.SAVE_STONE);
+        createReturnArea(0, FragmentChamberLayout.GATE_TOP, 15, FragmentChamberLayout.GATE_HEIGHT);
+        createExitArea("Santuário do Fragmento", FragmentChamberLayout.SIZE - 15,
+                FragmentChamberLayout.EAST_GATE_TOP, 15, FragmentChamberLayout.EAST_GATE_HEIGHT);
     }
 
-    private void addZoneTitle(
-            String text) {
-
-        Label title =
-                new Label(text);
-
-        title.setStyle(
-                "-fx-font-size: 28px;"
-                + "-fx-font-weight: bold;"
-        );
-
-        title.relocate(
-                80,
-                currentZone == ExplorationZone.NEUTRAL_BORDER
-                        ? 400
-                        : 1200
-        );
-
-        worldLayer
-                .getChildren()
-                .add(title);
+    private void buildFragmentVault() {
+        worldLayer.getChildren().add(new FragmentVaultView(chapterProgress::hasFragmentObtained));
+        addChamberInteraction("o Fragmento", FragmentChamberLayout.FRAGMENT, FragmentVaultLayout.ALTAR);
+        createReturnArea(0, FragmentVaultLayout.GATE_TOP, 15, FragmentVaultLayout.GATE_HEIGHT);
+        createExitArea("FINAL_WHITE_EXIT", FragmentVaultLayout.WIDTH - 15,
+                FragmentVaultLayout.EXIT_TOP, 15, FragmentVaultLayout.EXIT_HEIGHT);
     }
+
+    private void addChamberInteraction(String name, String id, FragmentChamberLayout.Fixture fixture) {
+        var base = fixture.base();
+        interactables.add(new SceneryInteractable(name, id, base.getMinX(), base.getMinY(),
+                base.getWidth(), base.getHeight()));
+    }
+
 
     private void addNeutralHouse() {
 
@@ -1310,30 +1374,6 @@ public class ZoneManager {
             visualNode = body;
         }
 
-        if (shouldShowNpcName(
-                npc.getName()
-        )) {
-
-            Label name =
-                    new Label(
-                            npc.getName()
-                    );
-
-            name.relocate(
-                    npc.getX(),
-                    npc.getY() - 25
-            );
-
-            worldLayer
-                    .getChildren()
-                    .addAll(
-                            visualNode,
-                            name
-                    );
-
-            return;
-        }
-
         worldLayer
                 .getChildren()
                 .add(
@@ -1464,186 +1504,6 @@ public class ZoneManager {
                 );
     }
 
-    private void addFieldArrow(
-            double x,
-            double y,
-            double dx,
-            double dy) {
-
-        double endX =
-                x + dx;
-
-        double endY =
-                y + dy;
-
-        Line line =
-                new Line(
-                        x,
-                        y,
-                        endX,
-                        endY
-                );
-
-        line.setStroke(
-                Color.DARKBLUE
-        );
-
-        line.setStrokeWidth(
-                6
-        );
-
-        double angle =
-                Math.atan2(
-                        dy,
-                        dx
-                );
-
-        double length =
-                20;
-
-        double spread =
-                Math.toRadians(
-                        28
-                );
-
-        double x1 =
-                endX
-                - length
-                * Math.cos(
-                        angle - spread
-                );
-
-        double y1 =
-                endY
-                - length
-                * Math.sin(
-                        angle - spread
-                );
-
-        double x2 =
-                endX
-                - length
-                * Math.cos(
-                        angle + spread
-                );
-
-        double y2 =
-                endY
-                - length
-                * Math.sin(
-                        angle + spread
-                );
-
-        Polygon arrowHead =
-                new Polygon(
-                        endX,
-                        endY,
-                        x1,
-                        y1,
-                        x2,
-                        y2
-                );
-
-        arrowHead.setFill(
-                Color.DARKBLUE
-        );
-
-        Label label =
-                new Label("E");
-
-        label.setStyle(
-                "-fx-font-size: 18px;"
-                + "-fx-font-weight: bold;"
-        );
-
-        label.relocate(
-                x + dx / 2.0,
-                y + dy / 2.0
-        );
-
-        worldLayer
-                .getChildren()
-                .addAll(
-                        line,
-                        arrowHead,
-                        label
-                );
-    }
-
-    private void addEquipotentialRing(
-            double centerX,
-            double centerY,
-            double radius) {
-
-        Circle ring =
-                new Circle(
-                        centerX,
-                        centerY,
-                        radius
-                );
-
-        ring.setFill(
-                Color.TRANSPARENT
-        );
-
-        ring.setStroke(
-                Color.DARKVIOLET
-        );
-
-        ring.setStrokeWidth(
-                5
-        );
-
-        worldLayer
-                .getChildren()
-                .add(ring);
-    }
-
-    private void createCheckpointArea(
-            double x,
-            double y,
-            double width,
-            double height) {
-
-        checkpointArea =
-                new Rectangle(
-                        x,
-                        y,
-                        width,
-                        height
-                );
-
-        checkpointArea.setFill(
-                Color.rgb(
-                        70,
-                        130,
-                        220,
-                        0.25
-                )
-        );
-
-        checkpointArea.setStroke(
-                Color.DODGERBLUE
-        );
-
-        Label label =
-                new Label(
-                        "CHECKPOINT"
-                );
-
-        label.relocate(
-                x + 45,
-                y - 30
-        );
-
-        worldLayer
-                .getChildren()
-                .addAll(
-                        checkpointArea,
-                        label
-                );
-    }
-
     private void createExitArea(
             String destination,
             double x,
@@ -1653,9 +1513,9 @@ public class ZoneManager {
 
         exitArea =
                 new Rectangle(
-                        x,
+                        x + width - 5,
                         y,
-                        width,
+                        5,
                         height
                 );
 
@@ -1663,45 +1523,37 @@ public class ZoneManager {
                 Color.TRANSPARENT
         );
 
-        Label exitLabel =
-                new Label(
-                        "→ " + destination
-                );
-
-        exitLabel.relocate(
-                currentZone == ExplorationZone.INSULATOR_TRAIL
-                        ? x - 270 : x - 40,
-                y - 35
-        );
-
-        if (currentZone == ExplorationZone.NEUTRAL_BORDER
-                || currentZone == ExplorationZone.INSULATOR_TRAIL) {
-
-            worldLayer
-                    .getChildren()
-                    .add(
-                            exitArea
-                    );
-
+        if (currentZone == ExplorationZone.FRAGMENT_VAULT) {
+            exitArea.setId("FINAL_WHITE_EXIT");
+            // A passagem é desenhada pelo FragmentVaultView; este retângulo só detecta a transição.
+            exitArea.setFill(Color.TRANSPARENT);
+            worldLayer.getChildren().add(exitArea);
+            return;
+        }
+        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS || currentZone == ExplorationZone.FRAGMENT_CHAMBER) {
+            worldLayer.getChildren().add(exitArea);
             return;
         }
 
-        worldLayer
-                .getChildren()
-                .addAll(
-                        exitArea,
-                        exitLabel
-                );
+        worldLayer.getChildren().add(exitArea);
     }
 
     /** Gatilho exclusivo da passagem oeste da Trilha dos Isolantes. */
     private void createReturnArea(
             double x, double y, double width, double height) {
 
-        returnArea = new Rectangle(x, y, width, height);
+        returnArea = new Rectangle(x, y, 5, height);
         returnArea.setFill(Color.TRANSPARENT);
 
         worldLayer.getChildren().add(returnArea);
+    }
+
+    /** Centro da abertura, com uma margem interior que evita retorno imediato. */
+    Rectangle2D passageSpawn(boolean returning, double size) {
+        Rectangle gate = returning ? exitArea : returnArea;
+        if (gate == null) return null;
+        double x = returning ? gate.getX() + gate.getWidth() - size - 20 : gate.getX() + 20;
+        return new Rectangle2D(x, gate.getY() + (gate.getHeight() - size) / 2, size, size);
     }
 
     public boolean intersectsReturn(

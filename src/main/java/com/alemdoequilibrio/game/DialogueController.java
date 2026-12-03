@@ -38,6 +38,9 @@ public class DialogueController {
     private static final String VETOR_PORTRAIT =
             "/images/vetor_dialogue.png";
 
+    private static final String SERA_PORTRAIT = "/images/sera_dialogue.png";
+    private static final String GUARDIAN_PORTRAIT = "/images/boss_capitulo1_dialogue.png";
+
     private static final String MARA_PORTRAIT =
             "/images/mara_dialogue.png";
 
@@ -52,6 +55,7 @@ public class DialogueController {
     private final StackPane portraitFrame;
 
     private final StackPane dialogueBox;
+    private final VBox textArea;
 
     private final ResourceManager
             resourceManager;
@@ -181,7 +185,7 @@ public class DialogueController {
                 + "-fx-font-weight: bold;"
         );
 
-        VBox textArea =
+        textArea =
                 new VBox(
                         5,
                         speakerLabel,
@@ -201,6 +205,7 @@ public class DialogueController {
                 )
         );
 
+        textArea.setMinWidth(0);
         HBox.setHgrow(
                 textArea,
                 Priority.ALWAYS
@@ -288,6 +293,8 @@ public class DialogueController {
      * Inicia um diálogo associado
      * a um objeto interagível.
      */
+    public boolean hasDialogue(String id) { return dialogueRepository.hasDialogue(id); }
+
     public void startDialogue(
             Interactable interactable) {
 
@@ -321,6 +328,26 @@ public class DialogueController {
         );
     }
 
+    /** Diálogo alternativo que preserva a identidade e a área do interlocutor. */
+    public void startDialogue(String dialogueId, Interactable source) {
+        Objects.requireNonNull(source);
+        startDialogue(new SceneryInteractable(source.getInteractionName(), dialogueId,
+                source.getX(), source.getY(), source.getWidth(), source.getHeight()));
+    }
+
+    static String resolveSpeaker(String speaker, Interactable source) {
+        if (speaker == null || !"Soldado".equalsIgnoreCase(speaker.trim()) || source == null) return speaker;
+        return switch (source.getDialogueId()) {
+            case "PROTON_SOLDIER" -> "Soldado Próton";
+            case "ELECTRON_SOLDIER" -> "Soldado Elétron";
+            default -> switch (source.getInteractionName().trim().toLowerCase(java.util.Locale.ROOT)) {
+            case "soldado próton" -> "Soldado Próton";
+                case "soldado elétron" -> "Soldado Elétron";
+                default -> speaker;
+            };
+        };
+    }
+
     private void startDialogueById(
             String dialogueId) {
 
@@ -338,6 +365,7 @@ public class DialogueController {
                                 dialogueId
                         );
 
+        currentLines = identifySoldier(currentLines, currentInteractable);
         currentLineIndex = 0;
 
         if (currentLines.isEmpty()) {
@@ -352,6 +380,17 @@ public class DialogueController {
         dialogueBox.setVisible(
                 true
         );
+    }
+
+    // Contrato funcional: o renderizador recebe o nome real do interlocutor.
+    static List<DialogueLine> identifySoldier(List<DialogueLine> lines, Interactable source) {
+        if (source == null) return lines;
+        String name = source.getInteractionName();
+        if (source instanceof NPC npc) name = npc.getName();
+        if (!"Soldado Próton".equals(name) && !"Soldado Elétron".equals(name)) return lines;
+        final String speaker = name;
+        return lines.stream().map(line -> "Soldado".equalsIgnoreCase(line.getSpeaker())
+                ? new DialogueLine(speaker, line.getText()) : line).toList();
     }
 
     public boolean advanceDialogue() {
@@ -391,7 +430,7 @@ public class DialogueController {
                 );
 
         String speaker =
-                line.getSpeaker();
+                resolveSpeaker(line.getSpeaker(), currentInteractable);
 
         /*
          * Narração continua sem nome e sem retrato.
@@ -410,9 +449,8 @@ public class DialogueController {
 
             hidePortrait();
 
-            dialogueLabel.setText(
-                    line.getText()
-            );
+            dialogueLabel.setText(line.getText());
+            fitDialogueBox();
 
             return;
         }
@@ -433,31 +471,42 @@ public class DialogueController {
                 speaker
         );
 
-        dialogueLabel.setText(
-                line.getText()
-        );
+        dialogueLabel.setText(line.getText());
+        fitDialogueBox();
+    }
+
+    private void fitDialogueBox() {
+        dialogueBox.applyCss();
+        double width = 1050 - dialogueBox.getInsets().getLeft() - dialogueBox.getInsets().getRight()
+                - (portraitFrame.isManaged() ? 136 : 0);
+        double height = Math.max(195, Math.ceil(textArea.prefHeight(width) + dialogueBox.getInsets().getTop()
+                + dialogueBox.getInsets().getBottom() + 8));
+        dialogueBox.setPrefSize(1050, height);
+        dialogueBox.resizeRelocate(115, 700 - height, 1050, height);
     }
 
     private void updatePortrait(
             String speaker) {
 
-        String portraitPath =
-                getPortraitPath(
-                        speaker
-                );
+        String portraitPath = currentInteractable instanceof EnemyIntroEncounter encounter
+                ? encounter.portraitPath(speaker) : null;
+        if (portraitPath == null) portraitPath = getPortraitPath(speaker);
 
-        if (portraitPath == null) {
+        if (portraitPath == null || DialogueController.class.getResource(portraitPath) == null) {
 
             hidePortrait();
 
             return;
         }
 
-        portraitView.setImage(
-                resourceManager.getImage(
-                        portraitPath
-                )
-        );
+        var image = resourceManager.getImage(portraitPath);
+        portraitView.setViewport(null);
+        if (VETOR_PORTRAIT.equals(portraitPath) || SERA_PORTRAIT.equals(portraitPath) || GUARDIAN_PORTRAIT.equals(portraitPath) || currentInteractable instanceof EnemyIntroEncounter) {
+            // Recorta somente margens alfa; mantém a proporção e os pixels originais.
+            portraitView.setViewport(currentInteractable instanceof EnemyIntroEncounter
+                    ? EnemyArtwork.contentBounds(image) : opaqueBounds(image));
+        }
+        portraitView.setImage(image);
 
         portraitFrame.setVisible(
                 true
@@ -468,7 +517,22 @@ public class DialogueController {
         );
     }
 
-    private String getPortraitPath(
+    static javafx.geometry.Rectangle2D opaqueBounds(javafx.scene.image.Image image) {
+        var pixels = image.getPixelReader();
+        int width = (int) image.getWidth(), height = (int) image.getHeight();
+        if (pixels == null) return new javafx.geometry.Rectangle2D(0, 0, width, height);
+        int left = width, top = height, right = -1, bottom = -1;
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
+            if ((pixels.getArgb(x, y) >>> 24) > 16) {
+                left = Math.min(left, x); top = Math.min(top, y);
+                right = Math.max(right, x); bottom = Math.max(bottom, y);
+            }
+        }
+        if (right < left) return new javafx.geometry.Rectangle2D(0, 0, width, height);
+        return new javafx.geometry.Rectangle2D(left, top, right - left + 1, bottom - top + 1);
+    }
+
+    static String getPortraitPath(
             String speaker) {
 
         if (speaker == null) {
@@ -479,7 +543,7 @@ public class DialogueController {
         String normalized =
                 speaker
                         .trim()
-                        .toLowerCase();
+                        .toLowerCase(java.util.Locale.ROOT);
 
         return switch (normalized) {
 
@@ -503,6 +567,17 @@ public class DialogueController {
 
             case "mara" ->
                     MARA_PORTRAIT;
+
+            case "sera" ->
+                    SERA_PORTRAIT;
+
+            case "guardião", "guardiao", "guardião da ruptura", "guardiao da ruptura" -> GUARDIAN_PORTRAIT;
+
+            case "soldado próton" ->
+                    "/images/proton_soldier_dialogue.png";
+
+            case "soldado elétron" ->
+                    "/images/electron_soldier_dialogue.png";
 
             default ->
                     null;

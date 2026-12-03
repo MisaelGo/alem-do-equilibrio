@@ -107,7 +107,8 @@ public final class MainMenuController {
         VBox contentBox = new VBox(18);
         contentBox.setAlignment(Pos.CENTER);
         contentBox.setPrefWidth(LOGICAL_WIDTH);
-        contentBox.setLayoutY(110);
+        contentBox.layoutYProperty().bind(Bindings.createDoubleBinding(
+                () -> (LOGICAL_HEIGHT - contentBox.getHeight()) / 2.0, contentBox.heightProperty()));
 
         // Título Principal com Brilho Dourado / Sombra Épica
         Label titleLabel = new Label("ALÉM DO EQUILÍBRIO");

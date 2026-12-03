@@ -20,6 +20,7 @@ import com.alemdoequilibrio.game.ChapterProgress;
 import com.alemdoequilibrio.game.Enemy;
 import com.alemdoequilibrio.game.ExplorationController;
 import com.alemdoequilibrio.game.PrologueController;
+import com.alemdoequilibrio.game.Soundtrack;
 
 import javafx.stage.Stage;
 
@@ -62,6 +63,9 @@ public class GameController {
             currentBattleView;
 
     private boolean battleResultTransitionScheduled;
+    private boolean coulombPreview;
+    private boolean bossPreview;
+    private final Soundtrack endingSoundtrack;
 
     public GameController(
             Stage stage) {
@@ -70,6 +74,7 @@ public class GameController {
 
         resourceManager =
                 new ResourceManager();
+        endingSoundtrack = new Soundtrack(resourceManager);
 
         sceneRouter =
                 new SceneRouter(
@@ -95,11 +100,7 @@ public class GameController {
                 new SaveManager();
 
         chapterCompleteView =
-                new ChapterCompleteView(
-                        () -> changeState(
-                                GameState.EXPLORATION
-                        )
-                );
+                new ChapterCompleteView();
 
         prologueController =
                 new PrologueController(
@@ -135,27 +136,42 @@ public class GameController {
 
                         this::saveProgress
                 );
+        explorationController.setOnChapterCompleted(() -> changeState(GameState.CHAPTER_COMPLETE));
     }
 
-    /** Abre sempre o menu antes de iniciar a partida. */
+    /** A prévia isolada do Vale pode ser iniciada com -Dalem.preview.coulomb=true. */
     public void startGame() {
         sceneRouter.setTitle("Além do Equilíbrio");
         try {
             sceneRouter.setIcon(resourceManager.getImage("/images/game_icon.png"));
         } catch (Exception ignored) {
         }
-        sceneRouter.show(mainMenuController.getScene());
+        coulombPreview = Boolean.getBoolean("alem.preview.coulomb");
+        bossPreview = Boolean.getBoolean("alem.preview.boss");
+        if (bossPreview) {
+            explorationController.prepareBossPreview();
+            changeState(GameState.EXPLORATION);
+        } else if (coulombPreview) {
+            explorationController.prepareCoulombPreview();
+            changeState(GameState.EXPLORATION);
+        } else {
+            enterState(GameState.MENU);
+        }
     }
 
     /** Continua o progresso salvo ou inicia o prólogo na primeira partida. */
     private void playGame() {
+        if (bossPreview) {
+            new GameController(stage).startGame();
+            return;
+        }
         boolean loaded = loadSavedProgress();
 
         if (loaded) {
             explorationController.restoreAtCheckpoint();
         }
 
-        if (chapterProgress.hasFragmentObtained()) {
+        if (chapterProgress.isChapterCompleted()) {
             changeState(GameState.CHAPTER_COMPLETE);
         } else if (loaded) {
             changeState(GameState.EXPLORATION);
@@ -175,6 +191,10 @@ public class GameController {
      * Os componentes Swing precisam rodar na Event Dispatch Thread.
      */
     private void restartGame() {
+        if (bossPreview) {
+            new GameController(stage).startGame();
+            return;
+        }
         if (!confirmRestartWithJOptionPane()) {
             return;
         }
@@ -306,9 +326,12 @@ public class GameController {
                 }
             }
 
+            case CHAPTER_COMPLETE -> {
+                chapterCompleteView.stop();
+                endingSoundtrack.stop();
+            }
             case MENU,
-                 PAUSED,
-                 CHAPTER_COMPLETE -> {
+                 PAUSED -> {
             }
         }
     }
@@ -327,16 +350,27 @@ public class GameController {
             case BATTLE ->
                 showBattle();
 
-            case CHAPTER_COMPLETE ->
-                sceneRouter.show(
-                        chapterCompleteView
-                                .getScene()
-                );
+            case CHAPTER_COMPLETE -> {
+                explorationController.stopZoneMusic();
+                // Captura a última imagem da exploração para escurecê-la suavemente.
+                var snapshot = stage.getScene() == explorationController.getScene()
+                        ? explorationController.getScene().getRoot().snapshot(null, null) : null;
+                sceneRouter.show(chapterCompleteView.getScene());
+                chapterCompleteView.start(snapshot, chapterProgress.getEndingDialoguesCompleted(),
+                        () -> endingSoundtrack.play(Soundtrack.ENDING, Soundtrack.OLD_POSITIVE, 0.30, true),
+                        index -> {
+                            if (chapterProgress.completeEndingDialogue(index)) saveProgress();
+                        },
+                        () -> {
+                            if (chapterProgress.completeChapter()) saveProgress();
+                            changeState(GameState.MENU);
+                        });
+            }
 
-            case MENU ->
-                sceneRouter.show(
-                        mainMenuController.getScene()
-                );
+            case MENU -> {
+                explorationController.stopZoneMusic();
+                sceneRouter.show(mainMenuController.getScene());
+            }
 
             case DIALOGUE,
                  QUIZ,
@@ -390,7 +424,7 @@ public class GameController {
 
                         enemy,
 
-                        this::finishBattle
+                        () -> {}
                 );
 
         battleResultTransitionScheduled = false;
@@ -401,6 +435,7 @@ public class GameController {
                         resourceManager,
                         explorationController.getCurrentZone()
                 );
+        currentBattleView.setOnResultShown(this::finishBattle);
 
         changeState(
                 GameState.BATTLE
@@ -479,14 +514,8 @@ public class GameController {
 
                 chapterProgress
                         .markBossDefeated();
+                chapterProgress.reachCheckpoint(com.alemdoequilibrio.game.ExplorationZone.FRAGMENT_CHAMBER);
 
-                /*
-                 * C1-053:
-                 * o fragmento e obtido
-                 * ao derrotar o Guardiao.
-                 */
-                chapterProgress
-                        .markFragmentObtained();
             }
 
             explorationController
@@ -509,13 +538,8 @@ public class GameController {
 
             battleResultTransitionScheduled = false;
 
-            changeState(
-                    bossVictory
-                            ? GameState
-                                    .CHAPTER_COMPLETE
-                            : GameState
-                                    .EXPLORATION
-            );
+            changeState(GameState.EXPLORATION);
+            if (bossVictory) explorationController.showGuardianDefeated();
 
             return;
         }
@@ -558,6 +582,7 @@ public class GameController {
      * estado incompativel com o formato.
      */
     private void saveProgress() {
+        if (coulombPreview || bossPreview) return;
 
         try {
 

@@ -1,7 +1,5 @@
 package com.alemdoequilibrio.game;
 
-import java.util.EnumSet;
-
 import org.junit.jupiter.api.Test;
 
 /**
@@ -13,52 +11,81 @@ public final class CombatScenarioChecks {
 
     @Test
     public void runAll() {
-        checkBossIsWinnableWithoutAbilities();
+        checkBossRequiresAllAbilities();
         checkRepulsionAndTurnOrder();
         checkChargeSelectionDuringBattle();
         checkFieldImpulseAndShield();
-        checkPotentialPhaseAlternates();
+
         checkDefeatRecovery();
         checkQuizQuestionAvailability();
         checkQuizRewards();
         System.out.println("Combate: todos os cenarios passaram.");
     }
 
-    private static void checkBossIsWinnableWithoutAbilities() {
+    private static void checkBossRequiresAllAbilities() {
         Hero hero = new Hero(0, 0, 200);
-        BossEnemy boss = new BossEnemy(701, "Guardiao", 5, 100.0f);
+        Ability pulse = new RepulsionPulse(), impulse = new FieldImpulse(), shield = new EquipotentialShield();
+        hero.learnAbility(pulse, true);
+        hero.learnAbility(impulse);
+        hero.learnAbility(shield);
+        BossEnemy boss = new BossEnemy(701, "Guardião", 5, 100);
         BattleController battle = new BattleController(hero, boss);
-        EnumSet<BossEnemy.Phase> phases = EnumSet.noneOf(
-                BossEnemy.Phase.class
-        );
-
-        for (int turn = 0; turn < 12 && !battle.isBattleFinished(); turn++) {
-            phases.add(boss.getPhase());
-            battle.performPlayerAttack(20.0f);
-
-            if (!battle.isBattleFinished()) {
-                phases.add(boss.getPhase());
-                battle.performEnemyTurn();
-            }
-        }
-
-        check(battle.getResult() == BattleController.BattleResult.VICTORY,
-                "O chefe deve ser vencivel sem habilidades.");
-        check(hero.isAlive(), "O Hero deve sobreviver ao chefe basico.");
-        check(phases.size() == 3, "As tres fases devem aparecer.");
+        battle.performPlayerAttack(1000);
+        check(boss.getPhase() == BossEnemy.Phase.POLARITY, "Não pode pular polaridade.");
+        battle.performEnemyTurn();
+        battle.setHeroChargeType(ChargeType.NEUTRAL);
+        battle.performPlayerAbility();
+        check(!boss.isMechanicDemonstrated(), "Neutro não produz repulsão.");
+        battle.performEnemyTurn();
+        check(!battle.performPlayerAbility(), "Pulso em recarga não consome turno.");
+        battle.performGrounding();
+        battle.performEnemyTurn();
+        battle.setHeroChargeType(boss.getChargeType());
+        battle.performPlayerAbility();
+        check(boss.getPhase() == BossEnemy.Phase.FIELD, "Pulso correto libera campo.");
+        battle.performEnemyTurn();
+        battle.performPlayerAttack(1000);
+        check(boss.getPhase() == BossEnemy.Phase.FIELD, "Não pode pular campo.");
+        battle.performEnemyTurn();
+        hero.getAbilityBook().equipAbility(impulse);
+        battle.setHeroChargeType(ChargeType.NEUTRAL);
+        battle.performPlayerAbility();
+        check(!boss.isMechanicDemonstrated(), "Carga neutra não recebe força.");
+        battle.performEnemyTurn();
+        check(!battle.performPlayerAbility(), "Impulso em recarga não consome turno.");
+        battle.performGrounding();
+        battle.performEnemyTurn();
+        battle.setHeroChargeType(boss.getFieldDirection() == BossEnemy.FieldDirection.LEFT
+                ? ChargeType.NEGATIVE : ChargeType.POSITIVE);
+        battle.performPlayerAbility();
+        check(boss.getPhase() == BossEnemy.Phase.POTENTIAL, "Impulso correto libera potencial.");
+        battle.performEnemyTurn();
+        battle.performPlayerAttack(1000);
+        check(boss.isAlive(), "Não pode vencer antes do escudo.");
+        battle.performEnemyTurn();
+        check(boss.getPotentialCycle() == BossEnemy.PotentialCycle.DISCHARGE, "Aviso antes da descarga.");
+        hero.getAbilityBook().equipAbility(shield);
+        battle.performPlayerAbility();
+        battle.performEnemyTurn();
+        check(boss.getPotentialCycle() == BossEnemy.PotentialCycle.VULNERABLE, "Escudo abre contra-ataque.");
+        battle.performPlayerAttack(1000);
+        check(battle.getResult() == BattleController.BattleResult.VICTORY, "Vitória após três mecanismos.");
+        check(hero.isAlive(), "Estratégia correta deve sobreviver.");
     }
 
     private static void checkRepulsionAndTurnOrder() {
         Hero hero = new Hero(0, 0, 200);
+        hero.setChargeType(ChargeType.POSITIVE); // A repulsão exige sinais iguais não nulos.
         hero.learnAbility(new RepulsionPulse(), true);
+        hero.setChargeType(ChargeType.POSITIVE);
         BattleController battle = new BattleController(
                 hero,
                 new UncontrolledCharge(1, ChargeType.POSITIVE)
         );
 
         battle.performPlayerAbility();
-        check(battle.getEnemy().getHealth() == 22.0f,
-                "O Pulso deve causar 8 de dano.");
+        check(battle.getEnemy().getHealth() == 18.0f,
+                "O Pulso de mesmo sinal deve causar 12 de dano.");
         check(battle.getCurrentTurn() == BattleController.BattleTurn.ENEMY_TURN,
                 "A habilidade deve consumir o turno do jogador.");
         battle.performEnemyTurn();
@@ -66,9 +93,10 @@ public final class CombatScenarioChecks {
                         && battle.wasLastEnemyTurnInterrupted(),
                 "A mesma polaridade deve interromper o ataque.");
 
-        battle.performPlayerAbility();
+        check(!battle.performPlayerAbility(), "Pulso deve aguardar uma rodada.");
+        battle.performPlayerAttack();
         battle.performEnemyTurn();
-        check(hero.getHealth() == 86.5f
+        check(hero.getHealth() == 96.0f
                         && !battle.wasLastEnemyTurnInterrupted(),
                 "A interrupcao nao pode ocorrer em rodadas consecutivas.");
 
@@ -88,13 +116,14 @@ public final class CombatScenarioChecks {
     private static void checkFieldImpulseAndShield() {
         Hero attacker = new Hero(0, 0, 200);
         attacker.learnAbility(new FieldImpulse(), true);
+        attacker.setChargeType(ChargeType.POSITIVE);
         BattleController impulseBattle = new BattleController(
                 attacker,
                 new UncontrolledCharge(3, ChargeType.NEGATIVE)
         );
         impulseBattle.performPlayerAbility();
         check(impulseBattle.getEnemy().getHealth() == 4.0f,
-                "O Impulso deve ter bonus contra carga negativa.");
+                "O Impulso deve ter bônus por acoplamento de cargas opostas.");
 
         Hero defender = new Hero(0, 0, 200);
         defender.markUnstable();
@@ -105,22 +134,10 @@ public final class CombatScenarioChecks {
         );
         shieldBattle.performPlayerAbility();
         shieldBattle.performEnemyTurn();
-        check(defender.getHealth() == 96.5f,
-                "O Escudo deve reduzir pela metade o dano de 7.");
-        check(!defender.isUnstable() && !defender.isEquipotentialShieldActive(),
-                "Instabilidade e protecao devem terminar corretamente.");
-
-        BossEnemy boss = new BossEnemy(8, "Guardiao", 5, 100.0f);
-        boss.takeDamage(40.0f);
-        boss.performTurn(attacker);
-        check(boss.getPhase() == BossEnemy.Phase.FIELD
-                        && boss.getFieldDirection()
-                                == BossEnemy.FieldDirection.RIGHT,
-                "O campo do chefe deve alternar a direcao.");
-        BattleController fieldBattle = new BattleController(attacker, boss);
-        fieldBattle.performPlayerAbility();
-        check(boss.getHealth() == 34.0f,
-                "O Impulso deve aproveitar o campo favoravel do chefe.");
+        check(Math.abs(defender.getHealth() - 98.6f) < .001f,
+                "O Escudo deve reduzir em 80% o dano de 7.");
+        check(!defender.isUnstable() && defender.isEquipotentialShieldActive(),
+                "Instabilidade limpa e proteção mantida por mais uma rodada.");
 
         Hero protectedHero = new Hero(0, 0, 200);
         protectedHero.learnAbility(new EquipotentialShield(), true);
@@ -131,7 +148,7 @@ public final class CombatScenarioChecks {
         );
         conductorBattle.performPlayerAbility();
         conductorBattle.performEnemyTurn();
-        check(protectedHero.getHealth() == 89.0f
+        check(protectedHero.getHealth() == 98.0f
                         && !protectedHero.isUnstable(),
                 "O Escudo deve reduzir a descarga e impedir instabilidade.");
     }
@@ -187,28 +204,6 @@ public final class CombatScenarioChecks {
         }
         check(rejectedAfterVictory,
                 "Nao pode mudar a carga depois da batalha.");
-    }
-
-    private static void checkPotentialPhaseAlternates() {
-        BossEnemy boss = new BossEnemy(5, "Guardiao", 5, 100.0f);
-        Hero hero = new Hero(0, 0, 200);
-        boss.takeDamage(70.0f);
-        check(boss.getPhase() == BossEnemy.Phase.POTENTIAL,
-                "O chefe deve chegar a fase de potencial.");
-
-        boss.performTurn(hero);
-        check(boss.isPotentialShieldActive(),
-                "O escudo deve ficar ativo no primeiro turno da fase.");
-        boss.takeDamage(10.0f);
-        check(boss.getHealth() == 25.0f,
-                "O escudo deve reduzir um ataque de 10 para 5.");
-
-        boss.performTurn(hero);
-        check(!boss.isPotentialShieldActive(),
-                "O turno seguinte da fase deve deixar o escudo inativo.");
-        boss.takeDamage(10.0f);
-        check(boss.getHealth() == 15.0f,
-                "Sem escudo, o dano deve ser integral.");
     }
 
     private static void checkDefeatRecovery() {

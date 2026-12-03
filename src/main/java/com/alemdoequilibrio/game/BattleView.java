@@ -65,7 +65,6 @@ public class BattleView {
     private static final double LOGICAL_WIDTH = 1280.0;
     private static final double LOGICAL_HEIGHT = 720.0;
 
-    private static final float PLAYER_DAMAGE = 20.0f;
     private static final double HP_BAR_MAX_WIDTH = 190.0;
     private static final double ARENA_TILE_SIZE = 40.0;
 
@@ -76,14 +75,13 @@ public class BattleView {
     private static final double ENEMY_STAGE_Y = 252.0;
 
     /* Caminhos de Áudio e Efeitos Sonoros */
-    private static final String MUSIC_BATTLE = "/audio/zone_neutral_suspense.mp3";
-    private static final String SFX_HIT = "/audio/sfx_hit_player.wav";
+    private static final String SFX_HIT = "/audio/sfx_hit.wav";
     private static final String SFX_SHOCK = "/audio/electric_shock.mp3";
     private static final String SFX_DISCHARGE = "/audio/sfx_electric_discharge.wav";
     private static final String SFX_VICTORY = "/audio/sfx_quiz_correct.wav";
     private static final String SFX_MENU_SELECT = "/audio/sfx_menu_select.wav";
-    private static final String SFX_THUNDER = "/audio/prologue_thunder.mp3";
-    private static final String SFX_POSITIVE = "/audio/prologue_positive_theme.mp3";
+    private static final String SFX_THUNDER = "/audio/estrondo_thunder.mp3";
+    private static final String SFX_POSITIVE = "/audio/check.mp3";
 
     private static final String DEFAULT_ACTION_HINT =
             "Teclas [1-4] Acoes | [Q/E] Trocar Carga (- 0 +)";
@@ -135,6 +133,7 @@ public class BattleView {
     private final Rectangle enemyHpBar;
     private final Label enemyHpText;
     private final ImageView enemyPortraitView;
+    private BossEnemy.Phase displayedBossPhase;
 
     /* Painel Inferior Esquerdo: Arte 2D do Campo + Mensagem e Leitura Física */
     private final HBox messageBox;
@@ -159,6 +158,9 @@ public class BattleView {
     private final Rectangle damageFlash;
     private final MediaPlayer battleMusicPlayer;
     private final EventHandler<KeyEvent> battleKeyFilter;
+    private final java.util.Set<KeyCode> heldBattleKeys = java.util.EnumSet.noneOf(KeyCode.class);
+    private final EventHandler<KeyEvent> battleKeyReleaseFilter = event -> heldBattleKeys.remove(event.getCode());
+    private Runnable onResultShown = () -> {};
     private float maxEnemyHealth = 50.0f;
     private final float maxHeroHealth;
     private boolean groundingActiveThisRound;
@@ -274,6 +276,7 @@ public class BattleView {
         enemyPortraitView.setPreserveRatio(true);
         enemyPortraitView.setSmooth(false);
         loadEnemyPortrait();
+        enemyPortraitView.setEffect(new javafx.scene.effect.ColorAdjust(0, -1, -1, 0));
 
         StackPane enemyPortraitFrame = new StackPane(enemyPortraitView);
         enemyPortraitFrame.setPrefSize(64, 64);
@@ -282,7 +285,7 @@ public class BattleView {
         enemyPortraitFrame.getStyleClass().add("pixel-portrait-frame");
         enemyPortraitFrame.setBackground(createDarkInsetTexture(64, 64));
 
-        enemyNameLabel = new Label(battleController.getEnemy().getName());
+        enemyNameLabel = new Label("Inimigo");
         enemyNameLabel.getStyleClass().add("enemy-name");
 
         enemyPolarityBadge = createPolarityBadge(battleController.getEnemy());
@@ -380,7 +383,7 @@ public class BattleView {
         btnAttack = createKeyCommandButton(
                 "1",
                 "ATACAR",
-                "Golpe direto no alvo (20 de dano base).",
+                "Golpe direto: 19 oposta, 11 igual, 14 neutra.",
                 PixelIconType.ATTACK,
                 false
         );
@@ -398,7 +401,7 @@ public class BattleView {
         btnAnalyze = createKeyCommandButton(
                 "3",
                 "ANALISAR",
-                "Inspeciona a carga e o campo do inimigo (livre).",
+                "Revela dados. Usa uma rodada em guarda (-50% dano).",
                 PixelIconType.ANALYZE,
                 false
         );
@@ -407,7 +410,7 @@ public class BattleView {
         btnGrounding = createKeyCommandButton(
                 "4",
                 "ATERRAR",
-                "Escoa cargas para o solo e passa o turno.",
+                "Neutraliza, limpa instabilidade e reduz dano em 50%.",
                 PixelIconType.GROUNDING,
                 false
         );
@@ -467,6 +470,7 @@ public class BattleView {
         gameRoot.scaleYProperty().bind(scale);
 
         this.scene.addEventFilter(KeyEvent.KEY_PRESSED, battleKeyFilter);
+        this.scene.addEventFilter(KeyEvent.KEY_RELEASED, battleKeyReleaseFilter);
         applyStylesheet();
         battleMusicPlayer = initBattleMusic();
         updateView();
@@ -548,8 +552,10 @@ public class BattleView {
 
         // 3. Bobina / Emissor Pixel Art do Inimigo (Direita, x = 52, y = 26..49)
         drawPixelTower(pw, 52, 49, enemyColor, heroCore);
-        ChargeType enemyCharge = resolveEnemyChargeType(enemy);
-        drawPixelChargeSign(pw, 52, 16, enemyCharge, enemyColor);
+        boolean analyzed = battleController.isEnemyAnalyzed();
+        ChargeType enemyCharge = analyzed ? resolveEnemyChargeType(enemy) : ChargeType.NEUTRAL;
+        if (analyzed) drawPixelChargeSign(pw, 52, 16, enemyCharge, enemyColor);
+        else drawUnknownCharge(pw, 52, 16, enemyColor);
 
         // 4. Feixes e ondas de interação 2D no centro (x = 23..43, y = 34)
         boolean sameSign = hero.getChargeType() != ChargeType.NEUTRAL
@@ -629,6 +635,13 @@ public class BattleView {
         }
     }
 
+    private void drawUnknownCharge(PixelWriter pw, int cx, int cy, Color color) {
+        String[] glyph = {"111","001","011","010","000","010"};
+        for (int y = 0; y < glyph.length; y++)
+            for (int x = 0; x < 3; x++)
+                if (glyph[y].charAt(x) == '1') writeBlock2x2(pw, cx + x - 1, cy + y - 3, color);
+    }
+
     private void drawPixelChargeSign(PixelWriter pw, int cx, int cy, ChargeType type, Color color) {
         if (type == ChargeType.POSITIVE) {
             for (int i = -3; i <= 3; i++) {
@@ -685,7 +698,8 @@ public class BattleView {
                 }
             }
         }
-        drawPixelChargeSign(pw, 56, 15, resolveEnemyChargeType(enemy), white);
+        if (battleController.isEnemyAnalyzed()) drawPixelChargeSign(pw, 56, 15, resolveEnemyChargeType(enemy), white);
+        else drawUnknownCharge(pw, 56, 15, white);
 
         // Arcos elétricos convergindo no raio central
         for (int x = 19; x <= 49; x++) {
@@ -844,6 +858,7 @@ public class BattleView {
     }
 
     private Color resolveEnemyThemeColor(Enemy enemy) {
+        if (!battleController.isEnemyAnalyzed()) return Color.web("#86949E");
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
                 case POLARITY -> (boss.getChargeType() == ChargeType.POSITIVE)
@@ -1127,7 +1142,7 @@ public class BattleView {
      * - Meio (fileiras 6..8): caminho horizontal característico do nível
      *   (ex.: cerâmica na Trilha dos Isolantes), onde Herói e Vilão se enfrentam.
      * - Cima (fileiras 2..5) e Baixo (fileiras 9..15): terreno do nível
-     *   (ex.: madeira na Trilha dos Isolantes) com elementos temáticos da zona.
+     *   (ex.: madeira na Trilha dos Isolantes).
      * - Extremidades (fileiras 0..1 e 16..17): bordas de parede/rocha da zona,
      *   preenchendo 100% da tela 1280x720 sem áreas brancas.
      */
@@ -1167,9 +1182,6 @@ public class BattleView {
         gc.strokeLine(0, 6 * ARENA_TILE_SIZE, LOGICAL_WIDTH, 6 * ARENA_TILE_SIZE);
         gc.strokeLine(0, 9 * ARENA_TILE_SIZE, LOGICAL_WIDTH, 9 * ARENA_TILE_SIZE);
 
-        // Elementos decorativos específicos de cada nível (em cima e embaixo do caminho)
-        drawZoneSceneryElements(gc, zone, wallTile, pathTile);
-
         // Herói à esquerda do caminho central
         heroStageSprite = new ImageView();
         heroStageSprite.setFitWidth(64);
@@ -1191,11 +1203,15 @@ public class BattleView {
         enemyStageSprite.setPreserveRatio(true);
         enemyStageSprite.setSmooth(false);
         try {
-            enemyStageSprite.setImage(resourceManager.getImage(resolveEnemySpritePath()));
+            Image sprite = resourceManager.getImage(resolveEnemySpritePath());
+            enemyStageSprite.setImage(sprite);
+            enemyStageSprite.setViewport(EnemyArtwork.contentBounds(sprite));
         } catch (Exception ignored) {
         }
 
         enemyActorPane = new StackPane(enemyStageSprite);
+        enemyActorPane.setPrefSize(enemySize, enemySize);
+        enemyActorPane.setAlignment(Pos.BOTTOM_CENTER);
         enemyActorPane.setLayoutX(isBoss ? ENEMY_STAGE_X - 16.0 : ENEMY_STAGE_X);
         enemyActorPane.setLayoutY(isBoss ? ENEMY_STAGE_Y - 22.0 : ENEMY_STAGE_Y);
 
@@ -1236,7 +1252,7 @@ public class BattleView {
             case COULOMB_VALLEY -> loadArenaImageSafe("/images/tile_coulomb_ground.png");
             case FIELD_PLATEAU -> loadArenaImageSafe("/images/tile_field_plateau_ground.png");
             case EQUIPOTENTIAL_RUINS -> loadArenaImageSafe("/images/tile_ruins_slab.png");
-            case FRAGMENT_CHAMBER -> loadArenaImageSafe("/images/tile_chamber_obsidian.png");
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> loadArenaImageSafe("/images/tile_chamber_obsidian.png");
         };
     }
 
@@ -1248,7 +1264,7 @@ public class BattleView {
             case COULOMB_VALLEY -> loadArenaImageSafe("/images/tile_coulomb_path.png");
             case FIELD_PLATEAU -> loadArenaImageSafe("/images/tile_field_plateau_path.png");
             case EQUIPOTENTIAL_RUINS -> loadArenaImageSafe("/images/tile_ruins_gold_rune.png");
-            case FRAGMENT_CHAMBER -> loadArenaImageSafe("/images/tile_chamber_core_floor.png");
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> loadArenaImageSafe("/images/tile_chamber_core_floor.png");
         };
     }
 
@@ -1260,170 +1276,8 @@ public class BattleView {
             case COULOMB_VALLEY -> loadArenaImageSafe("/images/tile_coulomb_cliff.png");
             case FIELD_PLATEAU -> loadArenaImageSafe("/images/tile_field_plateau_rock.png");
             case EQUIPOTENTIAL_RUINS -> loadArenaImageSafe("/images/tile_ruins_wall.png");
-            case FRAGMENT_CHAMBER -> loadArenaImageSafe("/images/tile_chamber_wall.png");
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> loadArenaImageSafe("/images/tile_chamber_wall.png");
         };
-    }
-
-    /**
-     * Desenha elementos característicos de cada zona nas faixas superior (Y = 112..228)
-     * e inferior (Y = 368..508), deixando o caminho central livre para a luta.
-     */
-    private void drawZoneSceneryElements(
-            GraphicsContext gc,
-            ExplorationZone zone,
-            Image wallTile,
-            Image pathTile) {
-
-        switch (zone) {
-            case NEUTRAL_BORDER -> {
-                Image bush = loadArenaImageSafe("/images/arbusto.png");
-                Image tree = loadArenaImageSafe("/images/tree.png");
-                if (tree != null) {
-                    gc.drawImage(tree, 56, 112, 92, 96);
-                    gc.drawImage(tree, 1128, 112, 92, 96);
-                }
-                if (bush != null) {
-                    gc.drawImage(bush, 250, 146, 48, 72);
-                    gc.drawImage(bush, 975, 146, 48, 72);
-                    gc.drawImage(bush, 140, 396, 50, 76);
-                    gc.drawImage(bush, 610, 412, 48, 72);
-                    gc.drawImage(bush, 1085, 396, 50, 76);
-                }
-                if (wallTile != null) {
-                    gc.drawImage(wallTile, 480, 148, 40, 40);
-                    gc.drawImage(wallTile, 760, 148, 40, 40);
-                    gc.drawImage(wallTile, 380, 428, 40, 40);
-                    gc.drawImage(wallTile, 860, 428, 40, 40);
-                }
-            }
-            case INSULATOR_TRAIL -> {
-                // Trilha dos Isolantes: madeira em cima e embaixo + cerâmica no meio,
-                // decorada com pilhas de placas cerâmicas e marcos isolantes nas margens.
-                Image monolith = loadArenaImageSafe("/images/monolito_isolante.png");
-                Image depot = loadArenaImageSafe("/images/deposito_isolantes.png");
-                if (depot != null) {
-                    gc.drawImage(depot, 64, 120, 142, 94);
-                }
-                if (monolith != null) {
-                    gc.drawImage(monolith, 1112, 112, 74, 108);
-                }
-                if (pathTile != null) {
-                    // Pequenas pilhas de cerâmica sobre o piso de madeira em cima e embaixo
-                    gc.drawImage(pathTile, 500, 152, 40, 40);
-                    gc.drawImage(pathTile, 540, 152, 40, 40);
-                    gc.drawImage(pathTile, 520, 134, 40, 40);
-
-                    gc.drawImage(pathTile, 180, 418, 40, 40);
-                    gc.drawImage(pathTile, 220, 418, 40, 40);
-                    gc.drawImage(pathTile, 1020, 418, 40, 40);
-                    gc.drawImage(pathTile, 1060, 418, 40, 40);
-                }
-                if (wallTile != null) {
-                    gc.drawImage(wallTile, 740, 152, 40, 40);
-                    gc.drawImage(wallTile, 620, 424, 40, 40);
-                }
-            }
-            case FACTION_CROSSROADS -> {
-                if (wallTile != null) {
-                    int[] colsX = {120, 360, 880, 1120};
-                    for (int cx : colsX) {
-                        gc.drawImage(wallTile, cx, 144, 40, 40);
-                        gc.drawImage(wallTile, cx, 420, 40, 40);
-                    }
-                }
-                // Marcos luminosos das duas facções (+ em cima, - embaixo)
-                drawArenaPylon(gc, 620, 136, Color.web("#FF6B6B"), "+");
-                drawArenaPylon(gc, 620, 406, Color.web("#5CA6AE"), "-");
-            }
-            case COULOMB_VALLEY -> {
-                if (wallTile != null) {
-                    int[] cliffCols = {80, 120, 520, 720, 1120, 1160};
-                    for (int cx : cliffCols) {
-                        gc.drawImage(wallTile, cx, 136, 40, 40);
-                        gc.drawImage(wallTile, cx, 424, 40, 40);
-                    }
-                }
-                drawArenaPylon(gc, 300, 134, Color.web("#FF6B6B"), "+");
-                drawArenaPylon(gc, 940, 134, Color.web("#4D96FF"), "-");
-                drawArenaPylon(gc, 620, 406, Color.web("#F6C83E"), "d");
-            }
-            case FIELD_PLATEAU -> {
-                if (wallTile != null) {
-                    int[] rockX = {100, 440, 800, 1140};
-                    for (int rx : rockX) {
-                        gc.drawImage(wallTile, rx, 144, 40, 40);
-                        gc.drawImage(wallTile, rx, 424, 40, 40);
-                    }
-                }
-                // Setas de linhas de campo elétrico no solo superior e inferior
-                drawArenaFieldArrow(gc, 230, 178, 120, Color.web("#F6C83E"));
-                drawArenaFieldArrow(gc, 580, 178, 120, Color.web("#F6C83E"));
-                drawArenaFieldArrow(gc, 910, 178, 120, Color.web("#F6C83E"));
-                drawArenaFieldArrow(gc, 230, 442, 120, Color.web("#5CA6AE"));
-                drawArenaFieldArrow(gc, 580, 442, 120, Color.web("#5CA6AE"));
-                drawArenaFieldArrow(gc, 910, 442, 120, Color.web("#5CA6AE"));
-            }
-            case EQUIPOTENTIAL_RUINS -> {
-                if (wallTile != null) {
-                    int[] pillarX = {120, 400, 840, 1120};
-                    for (int px : pillarX) {
-                        gc.drawImage(wallTile, px, 136, 40, 40);
-                        gc.drawImage(wallTile, px, 420, 40, 40);
-                    }
-                }
-                if (pathTile != null) {
-                    gc.drawImage(pathTile, 620, 148, 40, 40);
-                    gc.drawImage(pathTile, 620, 420, 40, 40);
-                }
-                gc.setStroke(Color.rgb(246, 200, 62, 0.42));
-                gc.setLineWidth(2.5);
-                gc.strokeOval(520, 126, 240, 84);
-                gc.strokeOval(520, 398, 240, 84);
-            }
-            case FRAGMENT_CHAMBER -> {
-                if (wallTile != null) {
-                    int[] colX = {100, 320, 920, 1140};
-                    for (int cx : colX) {
-                        gc.drawImage(wallTile, cx, 132, 40, 40);
-                        gc.drawImage(wallTile, cx, 424, 40, 40);
-                    }
-                }
-                if (pathTile != null) {
-                    gc.drawImage(pathTile, 560, 148, 40, 40);
-                    gc.drawImage(pathTile, 680, 148, 40, 40);
-                    gc.drawImage(pathTile, 560, 420, 40, 40);
-                    gc.drawImage(pathTile, 680, 420, 40, 40);
-                }
-                gc.setStroke(Color.rgb(180, 142, 173, 0.45));
-                gc.setLineWidth(2.5);
-                gc.strokeLine(580, 168, 700, 168);
-                gc.strokeLine(580, 440, 700, 440);
-            }
-        }
-    }
-
-    private void drawArenaPylon(GraphicsContext gc, double x, double y, Color orbColor, String symbol) {
-        gc.setFill(Color.web("#3D291A"));
-        gc.fillRect(x + 8, y + 22, 24, 42);
-        gc.setStroke(Color.web("#1A1008"));
-        gc.setLineWidth(2.0);
-        gc.strokeRect(x + 8, y + 22, 24, 42);
-
-        gc.setFill(orbColor);
-        gc.fillOval(x + 6, y, 28, 28);
-        gc.setStroke(Color.web("#FFF8E7"));
-        gc.strokeOval(x + 6, y, 28, 28);
-
-        gc.setFill(Color.WHITE);
-        gc.fillText(symbol, x + 16, y + 18);
-    }
-
-    private void drawArenaFieldArrow(GraphicsContext gc, double x, double y, double length, Color color) {
-        gc.setStroke(color);
-        gc.setLineWidth(3.0);
-        gc.strokeLine(x, y, x + length, y);
-        gc.strokeLine(x + length - 12, y - 8, x + length, y);
-        gc.strokeLine(x + length - 12, y + 8, x + length, y);
     }
 
     private void setHeroSpriteSafe(String spritePath) {
@@ -1552,18 +1406,12 @@ public class BattleView {
     }
 
     private MediaPlayer initBattleMusic() {
-        try {
-            Media media = resourceManager.getMedia(MUSIC_BATTLE);
-            MediaPlayer player = new MediaPlayer(media);
-            player.setCycleCount(MediaPlayer.INDEFINITE);
-            boolean isBoss = battleController.getEnemy() instanceof BossEnemy;
-            player.setVolume(isBoss ? 0.36 : 0.24);
-            player.setRate(isBoss ? 1.06 : 1.0);
-            player.play();
-            return player;
-        } catch (Exception e) {
-            return null;
-        }
+        boolean isBoss = battleController.getEnemy() instanceof BossEnemy;
+        MediaPlayer player = Soundtrack.create(resourceManager,
+                isBoss ? Soundtrack.BOSS : Soundtrack.BATTLE,
+                Soundtrack.OLD_NEUTRAL, isBoss ? 0.36 : 0.24, true);
+        if (player != null) player.play();
+        return player;
     }
 
     private void playEncounterIntroEffects() {
@@ -1581,11 +1429,16 @@ public class BattleView {
      */
     public void stopAudio() {
         stopMusicOnly();
+        if (battleMusicPlayer != null) {
+            try { battleMusicPlayer.dispose(); } catch (RuntimeException ignored) { }
+        }
         if (enemyIdleTimeline != null) {
             enemyIdleTimeline.stop();
         }
         if (scene != null && battleKeyFilter != null) {
             scene.removeEventFilter(KeyEvent.KEY_PRESSED, battleKeyFilter);
+            scene.removeEventFilter(KeyEvent.KEY_RELEASED, battleKeyReleaseFilter);
+            heldBattleKeys.clear();
         }
     }
 
@@ -1599,6 +1452,7 @@ public class BattleView {
     }
 
     private void handleKeyPressed(KeyEvent event) {
+        if (!heldBattleKeys.add(event.getCode())) { event.consume(); return; }
         if (battleController.isBattleFinished()
                 || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN
                 || btnAttack.isDisabled()) {
@@ -1676,8 +1530,10 @@ public class BattleView {
         };
         playSfxModulated(SFX_MENU_SELECT, 0.22, -0.35, pitch);
         playPolarityShiftPulse(selectedCharge);
-        telegraphTextLabel.setText("Carga do Heroi alterada para "
-                + selectedCharge.getDescription().toUpperCase() + " (" + selectedCharge.getSymbol() + ").");
+        telegraphTextLabel.setText("Carga " + selectedCharge.getSymbol()
+                + (battleController.isEnemyAnalyzed() ? " · Golpe: "
+                    + Math.round(CombatBalance.basicDamage(battleController.getHero(), battleController.getEnemy()))
+                    + " · " + CombatBalance.basicFeedback(battleController.getHero(), battleController.getEnemy()) : ""));
     }
 
     private void playSfx(String path) {
@@ -1722,29 +1578,14 @@ public class BattleView {
      * Usa os sprites 2D em Pixel Art nativos dos inimigos.
      */
     private String resolveEnemySpritePath() {
-        Enemy enemy = battleController.getEnemy();
-        if (enemy instanceof BossEnemy) {
-            return "/images/enemy_map_boss.png";
-        } else if (enemy instanceof CorruptedDipole) {
-            return "/images/enemy_map_dipole.png";
-        } else if (enemy instanceof UncontrolledCharge uncharged) {
-            return (uncharged.getChargeType() == ChargeType.POSITIVE)
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        } else if (enemy instanceof UnstableConductor) {
-            return "/images/enemy_map_conductor.png";
-        } else if (enemy instanceof ChargedEnemy charged) {
-            return (charged.getChargeType() == ChargeType.POSITIVE)
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        }
-        return "/images/enemy_map_wandering_spark.png";
+        return EnemyArtwork.spritePath(battleController.getEnemy());
     }
 
     private void loadEnemyPortrait() {
         try {
             Image img = resourceManager.getImage(resolveEnemySpritePath());
             enemyPortraitView.setImage(img);
+            enemyPortraitView.setViewport(EnemyArtwork.contentBounds(img));
         } catch (Exception ignored) {
         }
     }
@@ -1764,6 +1605,11 @@ public class BattleView {
                 "polarity-rupture"
         );
 
+        if (!battleController.isEnemyAnalyzed()) {
+            badge.setText("?");
+            badge.getStyleClass().add("polarity-neutral");
+            return;
+        }
         if (enemy instanceof BossEnemy boss) {
             switch (boss.getPhase()) {
                 case POLARITY -> {
@@ -1841,55 +1687,43 @@ public class BattleView {
     }
 
     private String buildInitialTelegraphText() {
-        Enemy enemy = battleController.getEnemy();
-        if (enemy instanceof BossEnemy) {
-            return "Guardiao da Ruptura bloqueia a Camara! Observe a fase antes de agir.";
-        } else if (enemy instanceof WanderingSpark) {
-            return "Faisca Errante surgiu no caminho! Escolha uma acao.";
-        } else if (enemy instanceof UncontrolledCharge uncharged) {
-            String sign = (uncharged.getChargeType() == ChargeType.POSITIVE) ? "POSITIVA (+)" : "NEGATIVA (-)";
-            return "Carga Descontrolada " + sign + " detectada! Ajuste sua polaridade.";
-        } else if (enemy instanceof CorruptedDipole) {
-            return "Dipolo Corrompido bloqueia a trilha! Ele alterna o sinal a cada turno.";
-        } else if (enemy instanceof UnstableConductor) {
-            return "Condutor Instavel no caminho! Ele acumula energia para descarregar.";
-        }
-        return enemy.getName() + " bloqueia o caminho!";
+        return "Um inimigo bloqueia o caminho. Analise-o ou ataque sem informações.";
+    }
+
+    private boolean techniqueCooling(String id) {
+        return battleController.getAbilityCooldown(AbilityRegistry.get(id)) > 0;
     }
 
     private String buildPhysicsInsightText() {
+        if (!battleController.isEnemyAnalyzed()) return "Carga desconhecida. Analisar usa uma ação.";
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
-                case POLARITY -> "LEITURA: Fase 1 (" + boss.getChargeType().getSymbol()
-                        + "). Cargas iguais se repelem com Pulso de Repulsao.";
-                case FIELD -> "LEITURA: Fase 2 ("
-                        + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "-> DIREITA" : "<- ESQUERDA")
-                        + "). Impulso de Campo causa 26 de dano com campo -> Direita.";
-                case POTENTIAL -> "LEITURA: Fase 3 ("
-                        + (boss.isPotentialShieldActive() ? "ESCUDO ATIVO -50% DANO" : "ESCUDO INATIVO")
-                        + "). Use Escudo Equipotencial para reduzir o ataque.";
+                case POLARITY -> boss.isMechanicDemonstrated() ? "Polaridade demonstrada." :
+                        boss.needsExplicitHint() ? "Pulso com carga igual ao Guardião." :
+                        "Polaridade alternante (" + boss.getChargeType().getSymbol() + "). Proteção ativa.";
+                case FIELD -> boss.isMechanicDemonstrated() ? "Campo demonstrado." :
+                        "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
+                        + (boss.needsExplicitHint() ? ". Impulso com força para a direita." : ". Proteção ativa.");
+                case POTENTIAL -> switch (boss.getPotentialCycle()) {
+                    case PREPARATION -> "Energia acumulando.";
+                    case DISCHARGE -> battleController.getHero().isEquipotentialShieldActive() ? "Descarga iminente. Escudo ativo." :
+                            boss.needsExplicitHint() ? "Descarga iminente. Use o Escudo." : "Descarga intensa iminente.";
+                    case VULNERABLE -> "Proteção desativada. Vulnerável.";
+                };
             };
-        } else if (enemy instanceof CorruptedDipole dipole) {
-            return "LEITURA: Polo atual (" + dipole.getChargeType().getSymbol()
-                    + "). Troca entre + e - apos cada ataque.";
-        } else if (enemy instanceof ChargedEnemy charged) {
-            if (charged.getChargeType() == ChargeType.POSITIVE) {
-                return "LEITURA: Carga Positiva (+). Use carga (+) com Pulso de Repulsao para interromper.";
-            } else if (charged.getChargeType() == ChargeType.NEGATIVE) {
-                return "LEITURA: Carga Negativa (-). Sofre 26 de dano do Impulso de Campo.";
-            }
-        } else if (enemy instanceof UnstableConductor conductor) {
-            if (conductor.hasStoredEnergy()) {
-                return "LEITURA: SOBRECARREGADO! Vai descarregar dano duplo no proximo turno.";
-            }
-            return "LEITURA: Acumula carga em 1 turno e dispara no seguinte.";
         }
-        return "LEITURA: Sem polaridade fixa. Ataques diretos causam 20 de dano.";
+        if (enemy instanceof CorruptedDipole dipole)
+            return "Polo ativo: " + dipole.getChargeType().getSymbol() + ". Alterna após atacar.";
+        if (enemy instanceof ChargedEnemy charged)
+            return "Carga fixa: " + charged.getChargeType().getSymbol() + ". Ataca a cada turno.";
+        if (enemy instanceof UnstableConductor conductor)
+            return conductor.hasStoredEnergy() ? "Descarga iminente. Pode causar instabilidade." : "Acumula energia para descarregar.";
+        return "Sem polaridade fixa. Ataca a cada turno.";
     }
 
     private void handlePlayerAttack() {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || btnAttack.isDisabled() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
 
@@ -1897,7 +1731,7 @@ public class BattleView {
         setButtonsDisabled(true);
 
         float enemyHpBefore = battleController.getEnemy().getHealth();
-        battleController.performPlayerAttack(PLAYER_DAMAGE);
+        battleController.performPlayerAttack();
         float damageDealt = Math.max(0.0f, enemyHpBefore - battleController.getEnemy().getHealth());
         boolean finishedAfterHit = battleController.isBattleFinished();
 
@@ -1910,8 +1744,9 @@ public class BattleView {
                     playSfxModulated(SFX_SHOCK, 0.14, 0.45, 1.35);
                     triggerScreenShake(5, 4);
                     playEnemyHitReaction(false);
-                    showFloatingDamage(damageDealt, false, false);
-                    telegraphTextLabel.setText("Heroi atacou! Causou " + Math.round(damageDealt) + " de dano.");
+                    if (damageDealt > 0) showFloatingDamage(damageDealt, false, false);
+                    telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? battleController.getActionFeedback() : "Golpe realizado.") + " Dano: " + formatBattleNumber(damageDealt)
+                            + (battleController.isEnemyAnalyzed() && battleController.getEnemy() instanceof BossEnemy boss ? " · " + boss.protectionHint() : ""));
                     updateStatsAndMenuOnly();
                 },
                 () -> {
@@ -1927,9 +1762,17 @@ public class BattleView {
     }
 
     private void handlePlayerAbility(Ability ability) {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || btnAttack.isDisabled() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
+
+        int cooldown = battleController.getAbilityCooldown(ability);
+        if (cooldown > 0) {
+            telegraphTextLabel.setText(ability.getName() + ": recarga de " + cooldown
+                    + (cooldown == 1 ? " rodada. Escolha outra ação." : " rodadas. Escolha outra ação."));
+            return;
+        }
+        if (!battleController.isAbilityAvailable(ability)) return;
 
         groundingActiveThisRound = false;
         battleController.getHero().getAbilityBook().equipAbility(ability);
@@ -1937,10 +1780,10 @@ public class BattleView {
         setButtonsDisabled(true);
         showMainMenu();
 
+        boolean isBonusHit = ability instanceof FieldImpulse && CombatBalance.impulseFavorable(battleController.getHero(), battleController.getEnemy());
         float enemyHpBefore = battleController.getEnemy().getHealth();
         battleController.performPlayerAbility();
         float damageDealt = Math.max(0.0f, enemyHpBefore - battleController.getEnemy().getHealth());
-        boolean isBonusHit = damageDealt >= 20.0f;
         boolean finishedAfterAbility = battleController.isBattleFinished();
 
         Runnable afterHeroMotion = () -> {
@@ -1973,8 +1816,7 @@ public class BattleView {
                         if (damageDealt > 0.0f) {
                             showFloatingDamage(damageDealt, false, isBonusHit);
                         }
-                        telegraphTextLabel.setText("Usou " + ability.getName()
-                                + "! Causou " + Math.round(damageDealt) + " de dano.");
+                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + formatBattleNumber(damageDealt));
                         updateStatsAndMenuOnly();
                     },
                     afterHeroMotion
@@ -1995,9 +1837,7 @@ public class BattleView {
                         if (damageDealt > 0.0f) {
                             showFloatingDamage(damageDealt, false, isBonusHit);
                         }
-                        telegraphTextLabel.setText("Usou " + ability.getName()
-                                + "! Causou " + Math.round(damageDealt) + " de dano"
-                                + (isBonusHit ? " (BONUS DE CAMPO)!" : "."));
+                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + formatBattleNumber(damageDealt));
                         updateStatsAndMenuOnly();
                     },
                     afterHeroMotion
@@ -2029,6 +1869,7 @@ public class BattleView {
         float damageTaken = Math.max(0.0f, hpBefore - hpAfter);
         Enemy enemy = battleController.getEnemy();
         boolean finishedAfterEnemy = battleController.isBattleFinished();
+        groundingActiveThisRound = false;
 
         if (battleController.wasLastEnemyTurnInterrupted()) {
             playInterruptedAnimation(() -> {
@@ -2039,8 +1880,9 @@ public class BattleView {
                     setButtonsDisabled(false);
                 }
             });
-            telegraphTextLabel.setText("Ataque de " + enemy.getName()
-                    + " INTERROMPIDO por repulsao de mesma carga!");
+            telegraphTextLabel.setText(battleController.isEnemyAnalyzed()
+                    ? "Ataque de " + enemy.getName() + " INTERROMPIDO por repulsão de mesma carga!"
+                    : "Ataque inimigo interrompido!");
             playSfxModulated(SFX_DISCHARGE, 0.22, 0.35, 1.40);
         } else if (damageTaken > 0.0f) {
             boolean heavyAttack = damageTaken >= 10.0f;
@@ -2055,8 +1897,8 @@ public class BattleView {
                         }
                         playHeroHitEffects(heavyAttack);
                         showFloatingDamage(damageTaken, true, heavyAttack);
-                        telegraphTextLabel.setText(enemy.getName() + " contra-atacou! Heroi recebeu "
-                                + Math.round(damageTaken) + " de dano.");
+                        telegraphTextLabel.setText(!battleController.isEnemyAnalyzed() ? "O inimigo atacou! Dano recebido: " + formatBattleNumber(damageTaken)
+                                : enemy instanceof BossEnemy boss ? boss.getFeedback() + " Dano recebido: " + formatBattleNumber(damageTaken) : enemy.getName() + " contra-atacou! Herói recebeu " + formatBattleNumber(damageTaken) + " de dano.");
                         updateStatsAndMenuOnly();
                     },
                     () -> {
@@ -2070,12 +1912,15 @@ public class BattleView {
         } else {
             playEnemyChargeAnimation();
             playSfxModulated(SFX_DISCHARGE, 0.18, 0.40, 0.72);
-            if (enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy()) {
+            if (!battleController.isEnemyAnalyzed()) {
+                telegraphTextLabel.setText("O inimigo se movimentou. Nenhum dano recebido.");
+            } else if (enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy()) {
                 telegraphTextLabel.setText(enemy.getName()
-                        + " acumulou energia! Prepare-se para descarga dupla!");
+                        + " acumulou energia! Descarga no próximo turno.");
             } else {
                 telegraphTextLabel.setText(enemy.getName() + " alterou a configuracao do campo.");
             }
+            if (battleController.isEnemyAnalyzed() && enemy instanceof BossEnemy boss) telegraphTextLabel.setText(boss.getFeedback());
             updateStatsAndMenuOnly();
             PauseTransition hold = new PauseTransition(Duration.millis(420));
             hold.setOnFinished(ev -> {
@@ -2090,51 +1935,40 @@ public class BattleView {
     }
 
     private void handleAnalyzeAction() {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || btnAttack.isDisabled()
+                || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) return;
+        if (battleController.isEnemyAnalyzed()) {
+            telegraphTextLabel.setText("Inimigo já analisado. Escolha outra ação.");
             return;
         }
-
-        Enemy enemy = battleController.getEnemy();
+        if (!battleController.performAnalyze()) return;
+        groundingActiveThisRound = false;
+        setButtonsDisabled(true);
         playAnalyzeAnimation();
         playSfxModulated(SFX_MENU_SELECT, 0.22, 0.30, 1.35);
         playSfxModulated(SFX_POSITIVE, 0.15, 0.35, 1.50);
-
-        String analysis;
-        if (enemy instanceof BossEnemy boss) {
-            analysis = "ANALISE: Chefe Fase " + (boss.getPhase().ordinal() + 1) + "/3. "
-                    + switch (boss.getPhase()) {
-                        case POLARITY -> "Carga (" + boss.getChargeType().getSymbol() + "). Use Pulso com a mesma carga.";
-                        case FIELD -> "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "-> Direita (Bonus 26 dano)" : "<- Esquerda") + ".";
-                        case POTENTIAL -> boss.isPotentialShieldActive() ? "Escudo ativo (-50% dano)." : "Escudo desativado neste turno!";
-                    };
-        } else if (enemy instanceof CorruptedDipole dipole) {
-            analysis = "ANALISE: Dipolo (" + dipole.getChargeType().getSymbol() + "). Alterna o sinal apos cada ataque.";
-        } else if (enemy instanceof ChargedEnemy charged) {
-            analysis = "ANALISE: Carga " + charged.getChargeType().getDescription()
-                    + " (" + charged.getChargeType().getSymbol() + "). Sinais iguais se repelem.";
-        } else if (enemy instanceof UnstableConductor conductor) {
-            analysis = "ANALISE: Condutor " + (conductor.hasStoredEnergy() ? "SOBRECARREGADO (use Escudo!)." : "carregando energia.");
-        } else {
-            analysis = "ANALISE: Faisca sem polaridade fixa (HP " + Math.round(enemy.getHealth()) + ").";
-        }
-
-        telegraphTextLabel.setText(analysis);
+        telegraphTextLabel.setText("Análise concluída. Em guarda, aguarde o ataque inimigo.");
+        updateStatsAndMenuOnly();
+        PauseTransition scan = new PauseTransition(Duration.millis(650));
+        scan.setOnFinished(e -> executeEnemyTurn());
+        scan.play();
     }
 
     private void handleGroundingAction() {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
 
         groundingActiveThisRound = true;
-        stanceStatusLabel.setText("POSTURA: ATERRADO");
-        telegraphTextLabel.setText("Heroi conectou aterramento ao solo e aguardou a acao inimiga.");
+        stanceStatusLabel.setText("ATERRADO · -50%");
+        telegraphTextLabel.setText("Aterramento: carga neutra e instabilidade removida.");
         playGroundingAnimation();
         playSfxModulated(SFX_DISCHARGE, 0.20, -0.35, 0.72);
 
         setButtonsDisabled(true);
 
-        battleController.performPlayerAttack(0.0f);
+        battleController.performGrounding();
+        updateView();
 
         if (battleController.isBattleFinished()) {
             updateView();
@@ -2149,7 +1983,7 @@ public class BattleView {
 
     private void showAbilitySubmenu() {
         buildAbilitySubmenu();
-        commandHeader.setText("+ TECNICAS [1-3] | [4/ESC] VOLTAR +");
+        commandHeader.setText("+ TECNICAS [1-3] | RECARGA EM RODADAS +");
         mainCommandGrid.setVisible(false);
         mainCommandGrid.setManaged(false);
         abilityCommandGrid.setVisible(true);
@@ -2168,9 +2002,11 @@ public class BattleView {
         } else {
             for (int i = 0; i < Math.min(3, learnedAbilities.size()); i++) {
                 Ability ability = learnedAbilities.get(i);
-                String synergyTag = evaluateAbilitySynergyTag(ability);
+                int cooldown = battleController.getAbilityCooldown(ability);
+                String synergyTag = cooldown == 0 ? evaluateAbilitySynergyTag(ability) : "";
                 boolean hasSynergy = !synergyTag.isEmpty();
-                String shortName = shortenAbilityName(ability) + (hasSynergy ? " [+]" : "");
+                String shortName = cooldown > 0 ? cooldownButtonText(ability, cooldown)
+                        : shortenAbilityName(ability) + (hasSynergy ? " [+]" : "");
                 String hint = ability.getDescription() + (hasSynergy ? " [" + synergyTag + "]" : "");
 
                 Button btnSkill = createKeyCommandButton(
@@ -2180,6 +2016,10 @@ public class BattleView {
                         resolveAbilityIcon(ability),
                         hasSynergy
                 );
+                btnSkill.setDisable(cooldown > 0 || btnAttack.isDisabled());
+                btnSkill.setAccessibleText(ability.getName() + (cooldown > 0
+                        ? " — Recarga: " + cooldown + (cooldown == 1 ? " rodada" : " rodadas")
+                        : " — Disponível"));
                 btnSkill.setOnAction(e -> handlePlayerAbility(ability));
                 abilityCommandGrid.add(btnSkill, i % 2, i / 2);
             }
@@ -2194,6 +2034,12 @@ public class BattleView {
         );
         btnBack.setOnAction(e -> showMainMenu());
         abilityCommandGrid.add(btnBack, 1, 1);
+    }
+
+    static String cooldownButtonText(Ability ability, int remaining) {
+        String name = ability instanceof RepulsionPulse ? "PULSO" :
+                ability instanceof FieldImpulse ? "IMPULSO" : "ESCUDO";
+        return name + " | RECARGA " + remaining;
     }
 
     private PixelIconType resolveAbilityIcon(Ability ability) {
@@ -2223,39 +2069,23 @@ public class BattleView {
     }
 
     private String evaluateAbilitySynergyTag(Ability ability) {
+        if (!battleController.isEnemyAnalyzed()) return "";
         Enemy enemy = battleController.getEnemy();
         Hero hero = battleController.getHero();
 
         if (ability instanceof RepulsionPulse) {
-            ChargeType heroCharge = hero.getChargeType();
-            ChargeType pulseCharge = (heroCharge == ChargeType.NEUTRAL) ? ChargeType.POSITIVE : heroCharge;
-            boolean matchesCharged = enemy instanceof ChargedEnemy charged
-                    && charged.getChargeType() == pulseCharge;
-            boolean matchesBoss = enemy instanceof BossEnemy boss
-                    && boss.getPhase() == BossEnemy.Phase.POLARITY
-                    && boss.getChargeType() == pulseCharge;
-            if (matchesCharged || matchesBoss) {
-                return "INTERROMPE ATAQUE";
+            if (CombatBalance.pulseMatches(hero, enemy)) {
+                return "MESMO SINAL";
             }
         } else if (ability instanceof FieldImpulse) {
-            boolean negativeTarget = (enemy instanceof ChargedEnemy charged
-                    && charged.getChargeType() == ChargeType.NEGATIVE)
-                    || (enemy instanceof BossEnemy boss
-                            && boss.getPhase() == BossEnemy.Phase.POLARITY
-                            && boss.getChargeType() == ChargeType.NEGATIVE);
-            boolean favorableField = enemy instanceof BossEnemy boss
-                    && boss.getPhase() == BossEnemy.Phase.FIELD
-                    && boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT;
-            if (negativeTarget || favorableField) {
-                return "BONUS 26 DANO";
-            }
+            if (CombatBalance.impulseFavorable(hero, enemy)) return "FORÇA FAVORÁVEL";
         } else if (ability instanceof EquipotentialShield) {
             if (hero.isUnstable()) {
-                return "CURA INSTAVEL";
+                return "LIMPA INSTABILIDADE";
             }
             if ((enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy())
-                    || (enemy instanceof BossEnemy boss && boss.getPhase() == BossEnemy.Phase.POTENTIAL)) {
-                return "RECOMENDADO";
+                    || (enemy instanceof BossEnemy boss && boss.getPhase() == BossEnemy.Phase.POTENTIAL && boss.getPotentialCycle() == BossEnemy.PotentialCycle.DISCHARGE)) {
+                return "DESCARGA IMINENTE";
             }
         }
         return "";
@@ -2610,9 +2440,8 @@ public class BattleView {
         leapArc.setAutoReverse(true);
         leapArc.setCycleCount(2);
 
-        new ParallelTransition(dashIn, leapArc).play();
-
-        dashIn.setOnFinished(ev -> {
+        ParallelTransition approach = new ParallelTransition(dashIn, leapArc);
+        approach.setOnFinished(ev -> {
             double hx = getHeroScreenX();
             double hy = getHeroScreenY();
             playPixelSlashEffect(hx, hy, boltColor);
@@ -2639,6 +2468,7 @@ public class BattleView {
             });
             hold.play();
         });
+        approach.play();
     }
 
     private void playEnemyHitReaction(boolean criticalHit) {
@@ -2815,7 +2645,7 @@ public class BattleView {
             return;
         }
 
-        String text = "-" + Math.round(damage) + (criticalOrHeavy && !onHero ? "!" : "");
+        String text = "-" + formatBattleNumber(damage) + (criticalOrHeavy && !onHero ? "!" : "");
         Label damageLabel = new Label(text);
         damageLabel.getStyleClass().add(onHero ? "damage-number-hero" : "damage-number-enemy");
         double targetX = onHero ? getHeroScreenX() - 18 : getEnemyScreenX() - 18;
@@ -2837,11 +2667,17 @@ public class BattleView {
     private void setButtonsDisabled(boolean disabled) {
         btnAttack.setDisable(disabled);
         btnAbilities.setDisable(disabled);
-        btnAnalyze.setDisable(disabled);
+        btnAnalyze.setDisable(disabled || battleController.isEnemyAnalyzed());
         btnGrounding.setDisable(disabled);
         btnChargeNeg.setDisable(disabled);
         btnChargeNeu.setDisable(disabled);
         btnChargePos.setDisable(disabled);
+        if (abilityCommandGrid.isVisible()) buildAbilitySubmenu();
+    }
+
+    static String formatBattleNumber(float value) {
+        if (Math.abs(value - Math.round(value)) < .001f) return Integer.toString(Math.round(value));
+        return String.format(java.util.Locale.forLanguageTag("pt-BR"), "%.1f", value);
     }
 
     private void updateHeroStanceStatus(Hero hero) {
@@ -2852,16 +2688,19 @@ public class BattleView {
         );
 
         if (hero.isEquipotentialShieldActive()) {
-            stanceStatusLabel.setText("POSTURA: ESCUDO ATIVO (-50% DANO)");
+            stanceStatusLabel.setText("ESCUDO · " + hero.getShieldRounds() + "R · -80%");
             stanceStatusLabel.getStyleClass().add("hero-condition-shield");
         } else if (hero.isUnstable()) {
-            stanceStatusLabel.setText("POSTURA: INSTAVEL (+2 DANO)");
+            stanceStatusLabel.setText("INSTÁVEL · +4 · " + hero.getInstabilityHits() + "x");
             stanceStatusLabel.getStyleClass().add("hero-condition-unstable");
+        } else if (hero.isObservationGuardActive()) {
+            stanceStatusLabel.setText("OBSERVANDO · -50%");
+            stanceStatusLabel.getStyleClass().add("hero-condition-text");
         } else if (groundingActiveThisRound) {
             stanceStatusLabel.setText("POSTURA: ATERRADO");
             stanceStatusLabel.getStyleClass().add("hero-condition-text");
         } else {
-            stanceStatusLabel.setText("POSTURA: NORMAL");
+            stanceStatusLabel.setText("NORMAL");
             stanceStatusLabel.getStyleClass().add("hero-condition-text");
         }
     }
@@ -2886,13 +2725,13 @@ public class BattleView {
         float enemyHp = Math.max(0.0f, enemy.getHealth());
         double enemyHpRatio = Math.max(0.0, Math.min(1.0, enemyHp / maxEnemyHealth));
         enemyHpBar.setWidth(HP_BAR_MAX_WIDTH * enemyHpRatio);
-        enemyHpText.setText(Math.round(enemyHp) + " / " + Math.round(maxEnemyHealth));
+        enemyHpText.setText(formatBattleNumber(enemyHp) + " / " + Math.round(maxEnemyHealth));
 
         // 2. Atualiza HP do Herói
         float heroHp = Math.max(0.0f, hero.getHealth());
         double heroHpRatio = Math.max(0.0, Math.min(1.0, heroHp / maxHeroHealth));
         heroHpBar.setWidth(HP_BAR_MAX_WIDTH * heroHpRatio);
-        heroHpText.setText(Math.round(heroHp) + " / " + Math.round(maxHeroHealth));
+        heroHpText.setText(formatBattleNumber(heroHp) + " / " + Math.round(maxHeroHealth));
 
         // 3. Atualiza Polaridade, Postura e Artes 2D do Menu
         updateHeroPolarityBadge(hero.getChargeType());
@@ -2901,21 +2740,43 @@ public class BattleView {
 
         // 4. Atualiza Contagem de Habilidades no Botão Principal
         int abilityCount = hero.getAbilityBook().getAbilities().size();
+        long readyCount = hero.getAbilityBook().getAbilities().stream()
+                .filter(a -> battleController.getAbilityCooldown(a) == 0).count();
         btnAbilities.setText(abilityCount > 0
-                ? "TECNICAS (" + abilityCount + ")"
+                ? "TECNICAS (" + readyCount + "/" + abilityCount + ")"
                 : "TECNICAS");
 
         // 5. Atualiza Polaridade, Fase e Insight Físico do Inimigo / Chefe
+        boolean analyzed = battleController.isEnemyAnalyzed();
+        enemyNameLabel.setText(analyzed ? enemy.getName() : "Inimigo");
+        if (analyzed) enemyPortraitView.setEffect(null);
+        btnAnalyze.setText(analyzed ? "ANALISADO" : "ANALISAR");
         applyEnemyPolarityBadgeState(enemyPolarityBadge, enemy);
         physicsInsightLabel.setText(buildPhysicsInsightText());
 
-        if (enemy instanceof BossEnemy boss) {
+        if (!analyzed) {
+            enemyPhaseLabel.setText("NÃO ANALISADO");
+        } else if (enemy instanceof BossEnemy boss) {
             String phaseDescription = switch (boss.getPhase()) {
                 case POLARITY -> "FASE 1/3 :: POLARIDADE (" + boss.getChargeType().getSymbol() + ")";
                 case FIELD -> "FASE 2/3 :: CAMPO (" + (boss.getFieldDirection() == BossEnemy.FieldDirection.LEFT ? "<- ESQ" : "-> DIR") + ")";
-                case POTENTIAL -> "FASE 3/3 :: POTENCIAL (" + (boss.isPotentialShieldActive() ? "ESCUDO ATIVO" : "VULNERAVEL") + ")";
+                case POTENTIAL -> "FASE 3/3 :: " + switch (boss.getPotentialCycle()) {
+                    case PREPARATION -> "PREPARAÇÃO";
+                    case DISCHARGE -> "DESCARGA IMINENTE";
+                    case VULNERABLE -> "VULNERÁVEL";
+                };
             };
             enemyPhaseLabel.setText(phaseDescription);
+            if (displayedBossPhase != boss.getPhase()) {
+                displayedBossPhase = boss.getPhase();
+                var flash = new javafx.animation.FadeTransition(Duration.millis(350), enemyPhaseLabel);
+                flash.setFromValue(0.2);
+                flash.setToValue(1.0);
+                flash.setCycleCount(3);
+                flash.setAutoReverse(true);
+                flash.setOnFinished(e -> enemyPhaseLabel.setOpacity(1.0));
+                flash.play();
+            }
         } else if (enemy instanceof ChargedEnemy chargedEnemy) {
             enemyPhaseLabel.setText("CARGA: " + chargedEnemy.getChargeType().getDescription().toUpperCase()
                     + " (" + chargedEnemy.getChargeType().getSymbol() + ")");
@@ -3015,10 +2876,18 @@ public class BattleView {
         new ParallelTransition(fadeIn, popIn).play();
 
         if (victory) {
-            playSfxModulated(SFX_VICTORY, 0.24, 0.0, 1.0);
+            if (battleController.getEnemy() instanceof BossEnemy) {
+                try { resourceManager.getAudioClip(Soundtrack.VICTORY).play(0.30); }
+                catch (RuntimeException ex) { playSfxModulated(SFX_VICTORY, 0.24, 0.0, 1.0); }
+            } else playSfxModulated(SFX_VICTORY, 0.24, 0.0, 1.0);
         } else {
             playSfxModulated(SFX_THUNDER, 0.18, 0.0, 0.90);
         }
+        onResultShown.run();
+    }
+
+    public void setOnResultShown(Runnable callback) {
+        onResultShown = Objects.requireNonNull(callback);
     }
 
     public Scene getScene() {

@@ -1,0 +1,132 @@
+[
+  {
+    "file": "music_01_neutral.mp3",
+    "title": "Exploration Theme",
+    "author": "Cleyton Kauffman",
+    "page": "https://opengameart.org/content/exploration-theme",
+    "source": "https://opengameart.org/sites/default/files/exploration_theme.zip",
+    "zip_entry": "Exploration Theme/Exploration Theme.ogg",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "811d4fc3ab4f179665a26618595378145dc86b856f3a4c7d9b76dc807bab7c9f"
+  },
+  {
+    "file": "music_02_insulators.mp3",
+    "title": "Kokopelli's Labyrinth Theme",
+    "author": "Cleyton Kauffman",
+    "page": "https://opengameart.org/content/kokopellis-labyrinth-theme",
+    "source": "https://opengameart.org/sites/default/files/kokopellis_labyrinth_theme.zip",
+    "zip_entry": "Kokopelli's Labyrinth Theme/Kokopelli's Labyrinth Theme ~ Main Loop.wav",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "f9a9cc793b2075866aea6e1454b1d4ae8a6d20a8e7de73912d504aa27d92fba2"
+  },
+  {
+    "file": "music_03_crossroads.mp3",
+    "title": "Ancient Mysteries",
+    "author": "sperrylion",
+    "page": "https://opengameart.org/content/ancient-mysteries",
+    "source": "https://opengameart.org/sites/default/files/ancient_mysteries_-_with_tail.mp3",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "54339c1bd8d371ba890b5a3a092896f3a303c3e36a0f532504bd5218cc7272ac"
+  },
+  {
+    "file": "music_04_coulomb.mp3",
+    "title": "Revelation",
+    "author": "Ver página original",
+    "page": "https://opengameart.org/content/revelation-0",
+    "source": "https://opengameart.org/sites/default/files/revelationsynthvariable_bpm_0.ogg",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "9a3d5fec472ef3256ca33064f235e3e51940f5c11dd953e6ac3bb768a1e970a8"
+  },
+  {
+    "file": "music_05_field.mp3",
+    "title": "Hard Dungeon",
+    "author": "MintoDog",
+    "page": "https://opengameart.org/content/hard-dungeon",
+    "source": "https://opengameart.org/sites/default/files/hard_dungeon_bpm140.mp3",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "a19911ef0a2c39182e6cdfb32b01d0caca1a751c5e9ee898f1912c4a4b80a9d0"
+  },
+  {
+    "file": "music_06_ruins.mp3",
+    "title": "Great Labyrinth",
+    "author": "MintoDog",
+    "page": "https://opengameart.org/content/great-labyrinthorchestral-dungeon-music",
+    "source": "https://opengameart.org/sites/default/files/great_labyrinth_bpm160_0.ogg",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "80bdcf554a69694df4dc56256af55b7ad6aff99bc071d67af3f8ee6f3dfe2c00"
+  },
+  {
+    "file": "music_07_boss.mp3",
+    "title": "Boss Battle Theme",
+    "author": "Cleyton Kauffman",
+    "page": "https://opengameart.org/content/boss-battle-theme",
+    "source": "https://opengameart.org/sites/default/files/CleytonRX%20-%20Battle%20RPG%20Theme_1.mp3",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "15a9660843e35be4943ad5402f2a2b25f65895c787cb97ffaf3f50481f181c22"
+  },
+  {
+    "file": "music_08_ending.mp3",
+    "title": "A New Day",
+    "author": "Ver página original",
+    "page": "https://opengameart.org/content/a-new-day",
+    "source": "https://opengameart.org/sites/default/files/49_0.ogg",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "4bd6ade2bb843b9d83244c6d43e9bd3f3882fe93bb4d0e6cf45f2f15fa4e7eb5"
+  },
+  {
+    "file": "music_prologue.mp3",
+    "title": "Prologue Theme",
+    "author": "Ver página original",
+    "page": "https://opengameart.org/content/prologue-theme",
+    "source": "https://opengameart.org/sites/default/files/Prologue%20Theme.zip",
+    "zip_entry": "Prologue Theme.mp3",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "940eabcef1113238e29bea1811c15a341c1545b0f07da51724abf7fb8191c135"
+  },
+  {
+    "file": "music_machine.mp3",
+    "title": "Quantum Stone",
+    "author": "Ver página original",
+    "page": "https://opengameart.org/content/quantum-stone",
+    "source": "https://opengameart.org/sites/default/files/quantum-stone.ogg",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "0c5e12d6f060d0ed5ec9dc08aef4cc65a846e5f39be06dd8e2f21e4929a4d59f"
+  },
+  {
+    "file": "music_battle.mp3",
+    "title": "Chiptune Battle Music",
+    "author": "Ver página original",
+    "page": "https://opengameart.org/content/chiptune-battle-music",
+    "source": "https://opengameart.org/sites/default/files/battle_music_01-loop.ogg",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "2f6688bd0022e4cac0549d5b3097fb7e3803e8566bf7656fa481283e93f21b75"
+  },
+  {
+    "file": "music_chamber.mp3",
+    "title": "JRPG - End Dungeon",
+    "author": "Ver página original",
+    "page": "https://opengameart.org/content/jrpg-end-dungeon",
+    "source": "https://opengameart.org/sites/default/files/end_dungeon_0.mp3",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "9e1f4c6a3ad3d144b4dcc57d6cf1f4ba00c35b72fe203ba7cb78c3adbfd9929b"
+  },
+  {
+    "file": "music_victory.mp3",
+    "title": "Victory",
+    "author": "Ver página original",
+    "page": "https://opengameart.org/content/victory",
+    "source": "https://opengameart.org/sites/default/files/Victory_0.mp3",
+    "zip_entry": null,
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sha256": "9e4bba60ba8d01ea2bda8b1617f59d097d3193961ead2d16454885b78e640927"
+  }
+]

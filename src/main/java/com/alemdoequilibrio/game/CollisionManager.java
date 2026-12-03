@@ -18,7 +18,15 @@ public class CollisionManager {
     private final List<Rectangle2D>
             obstacles;
 
+    private final ChapterProgress progress;
+    private boolean inCoulombValley;
+
     public CollisionManager() {
+        this(new ChapterProgress());
+    }
+
+    CollisionManager(ChapterProgress progress) {
+        this.progress = Objects.requireNonNull(progress);
 
         obstacles =
                 new ArrayList<>();
@@ -51,6 +59,7 @@ public class CollisionManager {
         );
 
         obstacles.clear();
+        inCoulombValley = zone == ExplorationZone.COULOMB_VALLEY;
 
         /*
          * Todos os elementos interagíveis da zona
@@ -58,6 +67,15 @@ public class CollisionManager {
          */
         for (Interactable interactable
                 : interactables) {
+
+            if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS && EquipotentialRuinsLayout.SEALS.stream()
+                    .anyMatch(seal -> seal.id().equals(interactable.getDialogueId()))) continue;
+
+            if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS &&
+                    (EquipotentialRuinsLayout.MONOLITH_INTERACTION.equals(interactable.getDialogueId())
+                    || EquipotentialRuinsLayout.CENTRAL_OBELISK_INTERACTION.equals(interactable.getDialogueId()))) {
+                continue; // A geometria sólida é registrada pelo layout, não pela área de interação.
+            }
 
             // Áreas de pegar/instalar são marcadores, não objetos sólidos.
             if (zone == ExplorationZone.INSULATOR_TRAIL
@@ -68,6 +86,12 @@ public class CollisionManager {
                 continue;
             }
 
+            if (zone == ExplorationZone.COULOMB_VALLEY &&
+                    (CoulombValleyLayout.MARKER_D_INTERACTION.equals(interactable.getDialogueId())
+                    || CoulombValleyLayout.MARKER_2D_INTERACTION.equals(interactable.getDialogueId())
+                    || CoulombValleyLayout.MARKER_3D_INTERACTION.equals(interactable.getDialogueId()))) {
+                continue; // Placas embutidas no chão.
+            }
             addObstacle(
                     interactable.getX(),
                     interactable.getY(),
@@ -121,14 +145,54 @@ public class CollisionManager {
                 );
             }
 
-            case COULOMB_VALLEY -> {
-                addCoulombValleyWallCollisions();
+            case COULOMB_VALLEY -> addTerraceWallCollisions(zone);
+            case FIELD_PLATEAU -> {
+                addTerraceWallCollisions(zone);
+                for (var decoration : FieldPlateauLayout.DECORATIONS) {
+                    obstacles.add(decoration.base());
+                }
+                for (var sector : PlanaltoSectors.ALL) {
+                    for (var pylon : FieldPlateauLayout.pylons(sector)) {
+                        obstacles.add(pylon.base());
+                    }
+                }
             }
 
-            case FACTION_CROSSROADS,
-                 FIELD_PLATEAU,
-                 EQUIPOTENTIAL_RUINS,
-                 FRAGMENT_CHAMBER -> {
+            case EQUIPOTENTIAL_RUINS -> {
+                int count = EquipotentialRuinsLayout.SIZE / EquipotentialRuinsLayout.TILE;
+                for (int r = 0; r < count; r++) {
+                    for (int c = 0; c < count; c++) {
+                        if (EquipotentialRuinsLayout.wall(c, r)) addObstacle(c * 40, r * 40, 40, 40);
+                    }
+                }
+                obstacles.addAll(EquipotentialRuinsLayout.WEST_JAMBS);
+                for (var relic : EquipotentialRuinsLayout.RELICS) {
+                    obstacles.addAll(relic.collisionAreas());
+                }
+            }
+            case FRAGMENT_CHAMBER -> {
+                int tiles = FragmentChamberLayout.COUNT;
+                int size = FragmentChamberLayout.TILE;
+                for (int row = 0; row < tiles; row++) {
+                    // Um retângulo por trecho contínuo, inclusive no maciço exterior.
+                    int begin = 0;
+                    for (int col = 0; col <= tiles; col++) {
+                        if (col < tiles && FragmentChamberLayout.wall(col, row)) continue;
+                        if (col > begin) addObstacle(begin * size, row * size, (col - begin) * size, size);
+                        begin = col + 1;
+                    }
+                }
+                for (var fixture : FragmentChamberLayout.FIXTURES) {
+                    if (fixture != FragmentChamberLayout.SAVE_STONE)
+                        obstacles.add(fixture.base());
+                }
+            }
+            case FRAGMENT_VAULT -> {
+                for (int r = 0; r < FragmentVaultLayout.HEIGHT / 40; r++)
+                    for (int col = 0; col < FragmentVaultLayout.WIDTH / 40; col++)
+                        if (FragmentVaultLayout.wall(col, r)) addObstacle(col * 40, r * 40, 40, 40);
+            }
+            case FACTION_CROSSROADS -> {
                 addStandardZoneWallCollisions(zone);
             }
         }
@@ -159,22 +223,25 @@ public class CollisionManager {
         }
     }
 
-    private void addCoulombValleyWallCollisions() {
+    private void addTerraceWallCollisions(ExplorationZone zone) {
         int columns = (int) (ZoneManager.WORLD_WIDTH
                 / CoulombValleyLayout.TILE_SIZE);
         int rows = (int) (ZoneManager.WORLD_HEIGHT
                 / CoulombValleyLayout.TILE_SIZE);
 
         for (int row = 0; row < rows; row++) {
-            for (int col = 0; col < columns; col++) {
-                if (CoulombValleyLayout.isWallTile(col, row,
-                        columns, rows)) {
-                    addObstacle(
-                            col * CoulombValleyLayout.TILE_SIZE,
-                            row * CoulombValleyLayout.TILE_SIZE,
-                            CoulombValleyLayout.TILE_SIZE,
-                            CoulombValleyLayout.TILE_SIZE
-                    );
+            // Um retângulo por trecho contínuo mantém o custo de movimento baixo.
+            int start = -1;
+            for (int col = 0; col <= columns; col++) {
+                boolean solid = col < columns && (zone == ExplorationZone.FIELD_PLATEAU
+                        ? FieldPlateauLayout.isWallTile(col, row, columns, rows)
+                        : CoulombValleyLayout.isWallTile(col, row, columns, rows));
+                if (solid && start < 0) {
+                    start = col;
+                } else if (!solid && start >= 0) {
+                    int tile = CoulombValleyLayout.TILE_SIZE;
+                    addObstacle(start * tile, row * tile, (col - start) * tile, tile);
+                    start = -1;
                 }
             }
         }
@@ -193,7 +260,10 @@ public class CollisionManager {
                 boolean isEastWall = (col >= columns - 2) && (!hasEastExit || (row < 36 || row > 41));
                 boolean isWestWall = (col <= 1) && (!hasWestReturn || (row < 36 || row > 41));
 
-                if (isNorthWall || isSouthWall || isEastWall || isWestWall) {
+                boolean isWall = zone == ExplorationZone.FACTION_CROSSROADS
+                        ? FactionCrossroadsLayout.isWallTile(col, row, columns, rows)
+                        : isNorthWall || isSouthWall || isEastWall || isWestWall;
+                if (isWall) {
                     addObstacle(
                             col * 40,
                             row * 40,
@@ -320,6 +390,12 @@ public class CollisionManager {
                         width,
                         height
                 );
+
+        if (inCoulombValley && !progress.getCorridor().stabilized() && heroArea.intersects(CoulombValleyLayout.BARRIER_X,
+                CoulombValleyLayout.BARRIER_Y, CoulombValleyLayout.BARRIER_WIDTH,
+                CoulombValleyLayout.BARRIER_HEIGHT)) {
+            return true;
+        }
 
         for (Rectangle2D obstacle
                 : obstacles) {

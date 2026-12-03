@@ -7,9 +7,12 @@ import com.alemdoequilibrio.core.ResourceManager;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
 import javafx.animation.SequentialTransition;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.media.AudioClip;
 import javafx.scene.media.MediaPlayer;
@@ -52,14 +55,14 @@ public class PrologueController {
         "Aquela parecia ser apenas mais uma noite de tempestade.",
         "A chuva não dava trégua, e os trovões pareciam cada vez mais próximos.",
         "Eu estava em casa quando ouvi um barulho estranho.",
-        "Não parecia um trovão.",
+        "Não parecia um trovão. Era um ruído diferente.",
         "Vinha de algum lugar lá fora.",
 
         "Esperei alguns segundos, tentando entender o que havia escutado.",
         "Então ouvi novamente.",
         "Dessa vez, tive certeza de que vinha de perto da porta.",
-        "Não sei por que decidi investigar.",
-        "Talvez devesse ter ignorado.",
+        "Fiquei curioso e decidi investigar.",
+        "Não imaginava o que encontraria.",
 
         "Levantei e caminhei até a entrada.",
         "Assim que abri a porta, uma luz intensa surgiu diante de mim.",
@@ -72,7 +75,7 @@ public class PrologueController {
         "...e da sensação de estar caindo.",
         "Depois disso, tudo ficou escuro.",
 
-        "Quando abri os olhos novamente, já não estava em casa."
+        "Quando abri os olhos, estava longe de casa, sem saber como voltar."
     };
 
     private static final int DISTANT_THUNDER_LINE = 6;
@@ -87,6 +90,7 @@ public class PrologueController {
     private final Rectangle flashOverlay;
 
     private final MediaPlayer rainPlayer;
+    private final Soundtrack soundtrack;
 
     private final AudioClip thunderSound;
 
@@ -95,6 +99,8 @@ public class PrologueController {
     private final Runnable onFinished;
 
     private SequentialTransition sequence;
+
+    private boolean finished;
 
     public PrologueController(
             ResourceManager resourceManager,
@@ -168,6 +174,13 @@ public class PrologueController {
                 "-fx-background-color: #000000;"
         );
 
+        InteractionPromptArt skipPrompt = new InteractionPromptArt(resourceManager, "Pular prólogo");
+        skipPrompt.setOnMouseClicked(event -> completePrologue());
+        skipPrompt.setCursor(javafx.scene.Cursor.HAND);
+        StackPane.setAlignment(skipPrompt, Pos.BOTTOM_CENTER);
+        StackPane.setMargin(skipPrompt, new Insets(0, 0, 28, 0));
+        root.getChildren().add(skipPrompt);
+
         scene =
                 new Scene(
                         root,
@@ -175,7 +188,24 @@ public class PrologueController {
                         HEIGHT,
                         Color.BLACK
                 );
+        scene.getStylesheets().add(
+                Objects.requireNonNull(
+                        PrologueController.class.getResource("/css/hud.css"))
+                        .toExternalForm());
 
+        scene.addEventHandler(KeyEvent.KEY_RELEASED, event -> {
+            if (event.getCode() == KeyCode.E) {
+                event.consume();
+                completePrologue();
+            }
+        });
+        scene.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.E) {
+                event.consume();
+            }
+        });
+
+        soundtrack = new Soundtrack(resourceManager);
         rainPlayer =
                 new MediaPlayer(
                         resourceManager.getMedia(
@@ -221,6 +251,7 @@ public class PrologueController {
     public void start() {
 
         stop();
+        finished = false;
 
         textLabel.setText(
                 ""
@@ -233,6 +264,7 @@ public class PrologueController {
         flashOverlay.setOpacity(0.0);
         rainPlayer.setVolume(0.22);
         rainPlayer.play();
+        soundtrack.play(Soundtrack.PROLOGUE, null, 0.20, true);
 
         sequence =
                 createSequence();
@@ -240,7 +272,18 @@ public class PrologueController {
         sequence.playFromStart();
     }
 
+    /** Evita mais de uma transição e interrompe chuva e efeitos sonoros. */
+    private void completePrologue() {
+        if (finished) {
+            return;
+        }
+        finished = true;
+        stop();
+        onFinished.run();
+    }
+
     public void stop() {
+        soundtrack.stop();
 
         if (sequence != null) {
 
@@ -355,14 +398,7 @@ public class PrologueController {
                 new PauseTransition(Duration.seconds(1.0))
         );
 
-        result.setOnFinished(
-                event -> {
-
-                    stop();
-
-                    onFinished.run();
-                }
-        );
+        result.setOnFinished(event -> completePrologue());
 
         return result;
     }

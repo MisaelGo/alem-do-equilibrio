@@ -16,10 +16,12 @@ public class Hero extends GameCharacter
 
     private final float maxHealth;
 
-    private boolean
-            equipotentialShieldActive;
+    private int
+            shieldRounds;
 
-    private boolean unstable;
+    private int instabilityHits;
+    private boolean grounded;
+    private boolean observing;
 
     /*
      * POO 1.3 - Enum:
@@ -102,22 +104,20 @@ public class Hero extends GameCharacter
                 damage;
 
         if (damage > 0.0f
-                && unstable) {
+                && instabilityHits > 0) {
 
             actualDamage +=
-                    2.0f;
+                    CombatBalance.INSTABILITY_BONUS;
 
-            unstable = false;
+            instabilityHits--;
         }
 
+        if (damage > 0.0f && (grounded || observing) && !isEquipotentialShieldActive()) actualDamage *= CombatBalance.BASIC_GUARD_FACTOR;
         if (damage > 0.0f
-                && equipotentialShieldActive) {
+                && isEquipotentialShieldActive()) {
 
             actualDamage *=
-                    0.5f;
-
-            equipotentialShieldActive =
-                    false;
+                    CombatBalance.SHIELD_DAMAGE_FACTOR;
         }
 
         health =
@@ -238,10 +238,11 @@ public class Hero extends GameCharacter
 
         this.health = health;
 
-        unstable = false;
+        instabilityHits = 0;
+        grounded = false;
+        observing = false;
 
-        equipotentialShieldActive =
-                false;
+        shieldRounds = 0;
 
         if (isAlive()) {
 
@@ -261,10 +262,11 @@ public class Hero extends GameCharacter
 
         health = maxHealth;
 
-        unstable = false;
+        instabilityHits = 0;
+        grounded = false;
+        observing = false;
 
-        equipotentialShieldActive =
-                false;
+        shieldRounds = 0;
 
         if (isAlive()) {
 
@@ -274,32 +276,37 @@ public class Hero extends GameCharacter
 
     void activateEquipotentialShield() {
 
-        equipotentialShieldActive =
-                true;
+        shieldRounds = CombatBalance.SHIELD_ROUNDS;
 
-        unstable = false;
+        instabilityHits = 0;
     }
 
     void expireEquipotentialShield() {
 
-        equipotentialShieldActive =
-                false;
+        shieldRounds = 0;
     }
 
-    public boolean
-            isEquipotentialShieldActive() {
+    public boolean isEquipotentialShieldActive() { return shieldRounds > 0; }
+    public int getShieldRounds() { return shieldRounds; }
+    void advanceShieldRound() { if (shieldRounds > 0) shieldRounds--; }
 
-        return equipotentialShieldActive;
-    }
+    void activateGrounding() { grounded = true; }
+    void activateObservationGuard() { observing = true; }
+    void expireObservationGuard() { observing = false; }
+    public boolean isObservationGuardActive() { return observing; }
+    void expireGrounding() { grounded = false; }
+    void clearInstability() { instabilityHits = 0; }
 
     public void markUnstable() {
 
-        unstable = true;
+        if (!isEquipotentialShieldActive()) instabilityHits = CombatBalance.INSTABILITY_HITS;
     }
+
+    public int getInstabilityHits() { return instabilityHits; }
 
     public boolean isUnstable() {
 
-        return unstable;
+        return instabilityHits > 0;
     }
 
     public ChargeType

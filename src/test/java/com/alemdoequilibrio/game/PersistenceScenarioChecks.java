@@ -8,12 +8,103 @@ import com.alemdoequilibrio.core.SaveFormatException;
 import com.alemdoequilibrio.core.SaveManager;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Verificações automatizadas de registry, progresso e persistência.
  * São executadas pelo Maven/JUnit.
  */
 public final class PersistenceScenarioChecks {
+
+    @Test
+    void coulombPartialAndCompletedSaves(@TempDir Path dir) throws Exception {
+        var path = dir.resolve("vale.txt");
+        var manager = new SaveManager(path);
+        var progress = new ChapterProgress();
+        var hero = new Hero(0, 0, 200);
+        progress.meetCoulombVector();
+        progress.moveCoulombPylon(CoulombCorridorPuzzle.Rail.NEGATIVE, 1);
+        manager.save(progress, hero);
+        var restored = new ChapterProgress();
+        manager.load(restored, hero);
+        assertEquals(progress.getCorridor(), restored.getCorridor());
+        restored.meetCoulombVector();
+        restored.moveCoulombPylon(CoulombCorridorPuzzle.Rail.POSITIVE, 1);
+        restored.moveCoulombPylon(CoulombCorridorPuzzle.Rail.NEGATIVE, 1);
+        manager.save(restored, hero);
+        manager.load(progress, hero);
+        check(progress.getCorridor().stabilized(), "O corredor deve continuar estável ao carregar.");
+        String valid = Files.readString(path);
+        Files.writeString(path, valid.replace("coulombPositiveDistance=2", "coulombPositiveDistance=7"));
+        assertThrows(SaveFormatException.class, () -> manager.load(progress, hero));
+        check(progress.getCorridor().stabilized(), "Uma carga inválida deve preservar a partida.");
+    }
+
+    @Test
+    void legacyCoulombSaveRespectsCheckpoint(@TempDir Path dir) throws Exception {
+        Path path = dir.resolve("legado.txt");
+        var manager = new SaveManager(path);
+        var hero = new Hero(0, 0, 200);
+        for (var zone : new ExplorationZone[]{ExplorationZone.COULOMB_VALLEY, ExplorationZone.FIELD_PLATEAU}) {
+            var progress = new ChapterProgress();
+            progress.learn(KnowledgeTopic.KNOW_COULOMB);
+            progress.reachCheckpoint(zone);
+            manager.save(progress, hero);
+            var legacy = Files.readAllLines(path).stream()
+                    .filter(line -> !line.startsWith("coulomb"))
+                    .map(line -> line.replace("saveVersion=5", "saveVersion=1")).toList();
+            Files.write(path, legacy);
+            manager.load(progress, hero);
+            assertEquals(zone == ExplorationZone.FIELD_PLATEAU,
+                    progress.getCorridor().briefed());
+            assertEquals(zone == ExplorationZone.FIELD_PLATEAU,
+                    progress.getCorridor().stabilized());
+        }
+    }
+
+    @Test
+    void plateauResumesEachBankAndRejectsUnknownSector(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("planalto.txt");
+        var manager = new SaveManager(file);
+        var hero = new Hero(0, 0, 200);
+        var progress = new ChapterProgress();
+        progress.learn(KnowledgeTopic.KNOW_FIELD);
+        progress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
+        for (var sector : PlanaltoSectors.ALL) {
+            check(progress.completeFieldSector(sector.id()), "Deve registrar a margem em ordem.");
+            manager.save(progress, hero);
+            progress = new ChapterProgress();
+            manager.load(progress, hero);
+            assertEquals(sector.id().ordinal() + 1, progress.getFieldSectorsCompleted());
+            assertEquals(ExplorationZone.FIELD_PLATEAU, progress.getCheckpoint());
+            check(!progress.completeFieldSector(sector.id()), "A margem não pode contar duas vezes.");
+        }
+        check(progress.hasLearned(KnowledgeTopic.KNOW_SUPERPOSITION), "Deve registrar a superposição.");
+        Files.writeString(file, Files.readString(file).replace("plateauLastSector=FIELD_3", "plateauLastSector=BAD"));
+        var current = progress;
+        assertThrows(SaveFormatException.class, () -> manager.load(current, hero));
+        assertEquals(3, current.getFieldSectorsCompleted());
+    }
+
+    @Test
+    void v2PreservesPassageBeyondPlateau(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("v2.txt");
+        var manager = new SaveManager(file);
+        var progress = new ChapterProgress();
+        var hero = new Hero(0, 0, 200);
+        for (var zone : new ExplorationZone[]{ExplorationZone.FIELD_PLATEAU, ExplorationZone.EQUIPOTENTIAL_RUINS}) {
+            progress.reachCheckpoint(zone);
+            manager.save(progress, hero);
+            Files.write(file, Files.readAllLines(file).stream()
+                    .filter(line -> !line.startsWith("plateauLastSector="))
+                    .map(line -> line.replace("saveVersion=5", "saveVersion=2")).toList());
+            manager.load(progress, hero);
+            assertEquals(zone == ExplorationZone.EQUIPOTENTIAL_RUINS, progress.crossedPlateau());
+        }
+    }
 
     @Test
     public void runAll()
@@ -169,6 +260,7 @@ public final class PersistenceScenarioChecks {
                     "A primeira ativação deve registrar checkpoint.");
             check(!original.activateMonolithCheckpoint(),
                     "A segunda ativação não pode dar outra cura.");
+            original.learn(KnowledgeTopic.KNOW_FACTION_CONFLICT);
             original.markEnemyDefeated(201);
             original.markEnemyDefeated(204);
             Hero hero = new Hero(0, 0, 200);
@@ -180,6 +272,8 @@ public final class PersistenceScenarioChecks {
             manager.load(loaded, loadedHero);
             check(loaded.isMonolithActivated(),
                     "A ativação do monólito deve persistir.");
+            check(loaded.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT),
+                    "O aprendizado de Mara deve persistir.");
             check(loaded.getCheckpoint() == ExplorationZone.INSULATOR_TRAIL,
                     "O último checkpoint deve ser o monólito.");
             check(loaded.getDefeatedEnemyIds().containsAll(

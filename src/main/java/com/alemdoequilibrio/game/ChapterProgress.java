@@ -15,6 +15,15 @@ public class ChapterProgress {
     private boolean monolithActivated;
 
     private final Set<Integer> defeatedEnemyIds;
+    private final EnumSet<EnemyIntroType> seenEnemyIntros = EnumSet.noneOf(EnemyIntroType.class);
+
+    public boolean hasSeenEnemyIntro(EnemyIntroType type) { return seenEnemyIntros.contains(type); }
+    public boolean markEnemyIntroSeen(EnemyIntroType type) { return seenEnemyIntros.add(type); }
+    public Set<EnemyIntroType> getSeenEnemyIntros() { return Set.copyOf(seenEnemyIntros); }
+    public void restoreSeenEnemyIntros(Set<EnemyIntroType> types) {
+        seenEnemyIntros.clear();
+        seenEnemyIntros.addAll(types);
+    }
 
     private final EnumSet<KnowledgeTopic>
             learnedTopics;
@@ -27,12 +36,156 @@ public class ChapterProgress {
     private boolean bossDefeated;
 
     private boolean fragmentObtained;
+    private boolean chapterCompleted;
+    private boolean finalWhiteExitCrossed;
+    private boolean sanctuaryIntroSeen;
+    private boolean chamberMonolithActivated;
 
     private boolean neutralIonMet;
 
     private boolean neutralBorderIntroSeen;
 
     private boolean insulatorTrailIntroSeen;
+    private boolean crossroadsEliaConsulted;
+    private boolean factionConflictResolved;
+    private boolean coulombDiscoveryCompleted, fieldDiscoveryCompleted;
+    private boolean guardianIntroSeen, guardianAftermathSeen, fragmentRecoverySeen;
+    public boolean hasSeenGuardianIntro() { return guardianIntroSeen; }
+    public boolean markGuardianIntroSeen() {
+        if (guardianIntroSeen) return false;
+        guardianIntroSeen = true;
+        return true;
+    }
+    private int endingDialoguesCompleted;
+
+    public boolean hasSeenGuardianAftermath() { return guardianAftermathSeen; }
+    public boolean markGuardianAftermathSeen() {
+        if (!bossDefeated || guardianAftermathSeen) return false;
+        guardianAftermathSeen = true; return true;
+    }
+    public boolean hasSeenFragmentRecovery() { return fragmentRecoverySeen; }
+    public boolean markFragmentRecoverySeen() {
+        if (!fragmentObtained || fragmentRecoverySeen) return false;
+        fragmentRecoverySeen = true; return true;
+    }
+    public int getEndingDialoguesCompleted() { return endingDialoguesCompleted; }
+    public boolean completeEndingDialogue(int index) {
+        if (!finalWhiteExitCrossed || index != endingDialoguesCompleted || index >= 3) return false;
+        endingDialoguesCompleted++; return true;
+    }
+    public void restoreEndingNarrative(boolean guardian, boolean fragment, int ending) {
+        if ((guardian && !bossDefeated) || (fragment && !fragmentObtained) || ending < 0 || ending > 3
+                || (ending > 0 && !finalWhiteExitCrossed)) throw new IllegalArgumentException("Progresso narrativo final inválido");
+        guardianAftermathSeen = guardian; fragmentRecoverySeen = fragment; endingDialoguesCompleted = ending;
+    }
+    private final java.util.EnumSet<KnowledgeTopic> rewardDialoguesCompleted = java.util.EnumSet.noneOf(KnowledgeTopic.class);
+
+    public boolean hasCompletedCoulombDiscovery() { return coulombDiscoveryCompleted; }
+    public boolean completeCoulombDiscovery() {
+        if (!corridor.stabilized() || coulombDiscoveryCompleted) return false;
+        coulombDiscoveryCompleted = true; return true;
+    }
+    public boolean hasCompletedFieldDiscovery() { return fieldDiscoveryCompleted; }
+    public boolean completeFieldDiscovery() {
+        if (!crossedPlateau() || fieldDiscoveryCompleted) return false;
+        fieldDiscoveryCompleted = true; return true;
+    }
+    public boolean hasCompletedRewardDialogue(KnowledgeTopic topic) { return rewardDialoguesCompleted.contains(topic); }
+    public boolean completeRewardDialogue(KnowledgeTopic topic) {
+        return hasCompletedQuiz(topic) && rewardDialoguesCompleted.add(topic);
+    }
+
+
+    public boolean isFactionConflictResolved() { return factionConflictResolved; }
+    public boolean resolveFactionConflict() {
+        if (!crossroadsEliaConsulted || factionConflictResolved) return false;
+        factionConflictResolved = true;
+        return true;
+    }
+
+    /** Reinicia apenas os inimigos; a vitória do chefe tem estado próprio. */
+    public void resetDefeatedEnemiesAfterDeath() {
+        defeatedEnemyIds.clear();
+    }
+
+    private CoulombCorridorPuzzle corridor = CoulombCorridorPuzzle.initial();
+
+    private boolean ruinsDiscoveryCompleted;
+    public boolean hasCompletedRuinsDiscovery() { return ruinsDiscoveryCompleted; }
+    /** Chamado após a última fala de Sera, nunca pela ativação dos selos. */
+    public boolean completeRuinsDiscovery() {
+        if (!ruinsStabilized() || !hasLearned(KnowledgeTopic.KNOW_POTENTIAL) || ruinsDiscoveryCompleted) return false;
+        ruinsDiscoveryCompleted = true;
+        return true;
+    }
+
+    private int ruinsSealsCompleted;
+    private boolean ruinsMonolithActivated;
+    public int getRuinsSealsCompleted() { return ruinsSealsCompleted; }
+    public boolean ruinsStabilized() { return ruinsSealsCompleted == 2; }
+    public boolean completeRuinsSeal(int pair) {
+        if (!hasLearned(KnowledgeTopic.KNOW_POTENTIAL) || pair != ruinsSealsCompleted || pair >= 2) return false;
+        ruinsSealsCompleted++;
+        reachCheckpoint(ExplorationZone.EQUIPOTENTIAL_RUINS);
+        return true;
+    }
+    public boolean isRuinsMonolithActivated() { return ruinsMonolithActivated; }
+    public boolean activateRuinsMonolith() {
+        if (!ruinsStabilized()) return false;
+        reachCheckpoint(ExplorationZone.EQUIPOTENTIAL_RUINS);
+        if (ruinsMonolithActivated) return false;
+        ruinsMonolithActivated = true;
+        return true;
+    }
+    public void restoreRuins(int completed, boolean monolith) {
+        if (completed < 0 || completed > 2 || (completed > 0 && !hasLearned(KnowledgeTopic.KNOW_POTENTIAL))
+                || (monolith && completed != 2)) throw new IllegalArgumentException("Progresso inválido das Ruínas");
+        ruinsSealsCompleted = completed;
+        ruinsMonolithActivated = monolith;
+    }
+
+    private boolean coulombMonolithActivated;
+    public boolean isCoulombMonolithActivated() { return coulombMonolithActivated; }
+    public boolean activateCoulombMonolith() {
+        reachCheckpoint(ExplorationZone.COULOMB_VALLEY);
+        if (coulombMonolithActivated) return false;
+        coulombMonolithActivated = true;
+        return true;
+    }
+    public void restoreCoulombMonolith(boolean activated) { coulombMonolithActivated = activated; }
+
+    private int fieldSectorsCompleted;
+
+    public int getFieldSectorsCompleted() { return fieldSectorsCompleted; }
+
+    public boolean completeFieldSector(PlanaltoFieldMechanics.Id id) {
+        if (!hasLearned(KnowledgeTopic.KNOW_FIELD) || id.ordinal() != fieldSectorsCompleted) return false;
+        fieldSectorsCompleted++;
+        if (crossedPlateau()) learn(KnowledgeTopic.KNOW_SUPERPOSITION);
+        return true;
+    }
+
+    public boolean crossedPlateau() {
+        return fieldSectorsCompleted == PlanaltoSectors.ALL.size();
+    }
+
+    public CoulombCorridorPuzzle getCorridor() {
+        return corridor;
+    }
+
+    public void restoreCorridor(CoulombCorridorPuzzle restored) {
+        corridor = java.util.Objects.requireNonNull(restored);
+    }
+
+    void meetCoulombVector() {
+        if (!corridor.briefed()) corridor = new CoulombCorridorPuzzle(true, 1, 1);
+        learn(KnowledgeTopic.KNOW_COULOMB);
+    }
+
+    void moveCoulombPylon(CoulombCorridorPuzzle.Rail rail, int step) {
+        // A interação do jogo é unidirecional; pares já seguros permanecem fixos.
+        if (step == 1 && !corridor.isSafe(rail)) corridor = corridor.move(rail, 1);
+    }
 
     public ChapterProgress() {
 
@@ -65,6 +218,21 @@ public class ChapterProgress {
 
         monolithActivated = false;
         defeatedEnemyIds = new HashSet<>();
+    }
+
+    /** A conversa final com Élia só conta depois de Mara e da máquina. */
+    public boolean markCrossroadsEliaConsulted() {
+        if (crossroadsEliaConsulted
+                || !hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)
+                || !hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION)) {
+            return false;
+        }
+        crossroadsEliaConsulted = true;
+        return true;
+    }
+
+    public boolean hasConsultedCrossroadsElia() {
+        return crossroadsEliaConsulted;
     }
 
     /** Ativa apenas uma vez a recuperação e o checkpoint do monólito. */
@@ -224,8 +392,53 @@ public class ChapterProgress {
     }
 
     public void markFragmentObtained() {
+        recoverFragment();
+    }
 
+    public boolean recoverFragment() {
+        if (!bossDefeated || fragmentObtained) return false;
         fragmentObtained = true;
+        reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
+        return true;
+    }
+
+    public boolean hasCrossedFinalWhiteExit() { return finalWhiteExitCrossed; }
+    public boolean hasSeenSanctuaryIntro() { return sanctuaryIntroSeen; }
+    public void markSanctuaryIntroSeen() { sanctuaryIntroSeen = true; }
+
+    public boolean crossFinalWhiteExit() {
+        if (!bossDefeated || !fragmentObtained || finalWhiteExitCrossed) return false;
+        finalWhiteExitCrossed = true;
+        reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
+        return true;
+    }
+
+    public boolean completeChapter() {
+        if (!bossDefeated || !fragmentObtained || !finalWhiteExitCrossed || endingDialoguesCompleted != 3 || chapterCompleted) return false;
+        chapterCompleted = true;
+        return true;
+    }
+
+    public boolean isChapterCompleted() { return chapterCompleted; }
+    public boolean isChamberMonolithActivated() { return chamberMonolithActivated; }
+    public boolean activateChamberMonolith() {
+        if (chamberMonolithActivated) return false;
+        if (!fragmentObtained) reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
+        chamberMonolithActivated = true;
+        return true;
+    }
+    public void restoreChamber(boolean completed, boolean monolith) {
+        if (completed && !fragmentObtained) throw new IllegalArgumentException("Capítulo sem Fragmento");
+        restoreSanctuary(completed, completed, false);
+        chamberMonolithActivated = monolith;
+    }
+
+    public void restoreSanctuary(boolean exitCrossed, boolean completed, boolean introSeen) {
+        if ((exitCrossed && (!bossDefeated || !fragmentObtained)) || (completed && !exitCrossed))
+            throw new IllegalArgumentException("Progresso inválido do santuário");
+        finalWhiteExitCrossed = exitCrossed;
+        chapterCompleted = completed;
+        sanctuaryIntroSeen = introSeen;
     }
 
     public boolean hasFragmentObtained() {
@@ -409,6 +622,20 @@ public class ChapterProgress {
             );
         }
 
+        ruinsDiscoveryCompleted = false;
+        ruinsSealsCompleted = 0;
+        ruinsMonolithActivated = false;
+        fieldSectorsCompleted = 0;
+        corridor = CoulombCorridorPuzzle.initial();
+        this.crossroadsEliaConsulted = false;
+        this.factionConflictResolved = false;
+        coulombDiscoveryCompleted = false;
+        fieldDiscoveryCompleted = false;
+        guardianIntroSeen = false;
+        guardianAftermathSeen = false;
+        fragmentRecoverySeen = false;
+        endingDialoguesCompleted = 0;
+        rewardDialoguesCompleted.clear();
         this.learnedTopics.clear();
 
         this.learnedTopics.addAll(
@@ -429,6 +656,10 @@ public class ChapterProgress {
 
         this.fragmentObtained =
                 fragmentObtained;
+        chapterCompleted = false;
+        finalWhiteExitCrossed = false;
+        sanctuaryIntroSeen = false;
+        chamberMonolithActivated = false;
 
         this.neutralIonMet =
                 neutralIonMet;
@@ -445,5 +676,6 @@ public class ChapterProgress {
         this.monolithActivated = monolithActivated;
         this.defeatedEnemyIds.clear();
         this.defeatedEnemyIds.addAll(defeatedEnemyIds);
+        seenEnemyIntros.clear();
     }
 }

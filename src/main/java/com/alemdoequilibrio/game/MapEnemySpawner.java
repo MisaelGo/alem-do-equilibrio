@@ -121,16 +121,23 @@ public class MapEnemySpawner {
              * em uma região afetada pela instabilidade.
              */
             case FACTION_CROSSROADS -> {
+                // IDs existentes preservados para não invalidar saves.
                 spawnEnemy(
-                        new UncontrolledCharge(301, ChargeType.POSITIVE),
-                        1350,
-                        1250
+                        new WanderingSpark(302),
+                        FactionCrossroadsLayout.ENTRY_ENEMY_X,
+                        FactionCrossroadsLayout.MAIN_ENEMY_Y
                 );
 
                 spawnEnemy(
-                        new WanderingSpark(302),
-                        2350,
-                        950
+                        new UncontrolledCharge(301, ChargeType.POSITIVE),
+                        FactionCrossroadsLayout.CENTRAL_ENEMY_X,
+                        FactionCrossroadsLayout.CENTRAL_ENEMY_Y
+                );
+
+                spawnEnemy(
+                        new UncontrolledCharge(303, ChargeType.NEGATIVE),
+                        FactionCrossroadsLayout.EXIT_ENEMY_X,
+                        FactionCrossroadsLayout.MAIN_ENEMY_Y
                 );
             }
 
@@ -140,42 +147,45 @@ public class MapEnemySpawner {
             case COULOMB_VALLEY -> {
                 spawnEnemy(
                         new CorruptedDipole(401, ChargeType.POSITIVE),
-                        1450,
-                        1250
+                        CoulombValleyLayout.DIPOLE_X,
+                        CoulombValleyLayout.DIPOLE_Y
                 );
 
                 spawnEnemy(
                         new UnstableConductor(402),
-                        2300,
-                        950
+                        CoulombValleyLayout.CONDUCTOR_X,
+                        CoulombValleyLayout.CONDUCTOR_Y
                 );
             }
 
             case FIELD_PLATEAU -> {
+                spawnEnemy(new WanderingSpark(503), FieldPlateauLayout.SPARK_X, FieldPlateauLayout.SPARK_Y);
                 spawnEnemy(
                         new CorruptedDipole(501, ChargeType.NEGATIVE),
-                        1400,
-                        1250
+                        FieldPlateauLayout.DIPOLE_X,
+                        FieldPlateauLayout.DIPOLE_Y
                 );
 
                 spawnEnemy(
                         new UnstableConductor(502),
-                        2350,
-                        1000
+                        FieldPlateauLayout.CONDUCTOR_X,
+                        FieldPlateauLayout.CONDUCTOR_Y
                 );
+                spawnEnemy(new UncontrolledCharge(504, ChargeType.POSITIVE),
+                        FieldPlateauLayout.CHARGE_X, FieldPlateauLayout.CHARGE_Y);
             }
 
             case EQUIPOTENTIAL_RUINS -> {
                 spawnEnemy(
                         new UnstableConductor(601),
-                        1400,
-                        1150
+                        EquipotentialRuinsLayout.CONDUCTOR_X,
+                        EquipotentialRuinsLayout.CONDUCTOR_Y
                 );
 
                 spawnEnemy(
                         new CorruptedDipole(602, ChargeType.POSITIVE),
-                        2350,
-                        900
+                        EquipotentialRuinsLayout.DIPOLE_X,
+                        EquipotentialRuinsLayout.DIPOLE_Y
                 );
             }
 
@@ -190,11 +200,27 @@ public class MapEnemySpawner {
                                 5,
                                 100.0f
                         ),
-                        1650,
-                        1000
+                        FragmentChamberLayout.GUARDIAN_X,
+                        FragmentChamberLayout.GUARDIAN_Y
                 );
             }
+            case FRAGMENT_VAULT -> { /* Sala de recuperação, sem combate. */ }
         }
+    }
+
+    /** Encontro adicional na galeria de saída, apenas após o Escudo. */
+    static boolean canSpawnRuinsPracticeEnemy(ExplorationZone zone, ChapterProgress progress) {
+        return zone == ExplorationZone.EQUIPOTENTIAL_RUINS
+                && progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL)
+                && !progress.getDefeatedEnemyIds().contains(EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_ID);
+    }
+
+    void spawnRuinsPracticeEnemy(ChapterProgress progress) {
+        if (!canSpawnRuinsPracticeEnemy(currentZone, progress)) return;
+        int id = EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_ID;
+        if (activeEnemies.stream().anyMatch(node -> node.getEnemy().getEnemyId() == id)) return;
+        spawnEnemy(new UnstableConductor(id), EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_X,
+                EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_Y);
     }
 
     private MapEnemyNode spawnEnemy(Enemy enemy, double x, double y) {
@@ -209,11 +235,8 @@ public class MapEnemySpawner {
         try {
             String spritePath = getEnemySpritePath(enemy);
             Image sprite = resourceManager.getImage(spritePath);
-            ImageView imageView = new ImageView(sprite);
-            imageView.setFitWidth(width);
-            imageView.setFitHeight(height);
-            imageView.setPreserveRatio(true);
-            imageView.setSmooth(false);
+            ImageView imageView = new ImageView();
+            EnemyArtwork.fitSprite(imageView, sprite, width, height);
             visualBody = imageView;
 
             // Animação de flutuação / hovering suave
@@ -270,26 +293,7 @@ public class MapEnemySpawner {
     }
 
     private String getEnemySpritePath(Enemy enemy) {
-        if (enemy instanceof BossEnemy) {
-            return "/images/enemy_map_boss.png";
-        }
-        if (enemy instanceof UnstableConductor) {
-            return "/images/enemy_map_conductor.png";
-        }
-        if (enemy instanceof CorruptedDipole) {
-            return "/images/enemy_map_dipole.png";
-        }
-        if (enemy instanceof UncontrolledCharge charge) {
-            return charge.getChargeType() == ChargeType.POSITIVE
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        }
-        if (enemy instanceof ChargedEnemy charged) {
-            return charged.getChargeType() == ChargeType.POSITIVE
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        }
-        return "/images/enemy_map_wandering_spark.png";
+        return EnemyArtwork.spritePath(enemy);
     }
 
     private double getEnemyWidth(Enemy enemy) {
