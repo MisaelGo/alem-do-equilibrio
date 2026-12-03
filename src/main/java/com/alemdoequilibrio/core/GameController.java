@@ -64,6 +64,7 @@ public class GameController {
 
     private boolean battleResultTransitionScheduled;
     private boolean coulombPreview;
+    private boolean bossPreview;
     private final Soundtrack endingSoundtrack;
 
     public GameController(
@@ -149,7 +150,11 @@ public class GameController {
         } catch (Exception ignored) {
         }
         coulombPreview = Boolean.getBoolean("alem.preview.coulomb");
-        if (coulombPreview) {
+        bossPreview = Boolean.getBoolean("alem.preview.boss");
+        if (bossPreview) {
+            explorationController.prepareBossPreview();
+            changeState(GameState.EXPLORATION);
+        } else if (coulombPreview) {
             explorationController.prepareCoulombPreview();
             changeState(GameState.EXPLORATION);
         } else {
@@ -159,6 +164,10 @@ public class GameController {
 
     /** Continua o progresso salvo ou inicia o prólogo na primeira partida. */
     private void playGame() {
+        if (bossPreview) {
+            new GameController(stage).startGame();
+            return;
+        }
         boolean loaded = loadSavedProgress();
 
         if (loaded) {
@@ -185,6 +194,10 @@ public class GameController {
      * Os componentes Swing precisam rodar na Event Dispatch Thread.
      */
     private void restartGame() {
+        if (bossPreview) {
+            new GameController(stage).startGame();
+            return;
+        }
         if (!confirmRestartWithJOptionPane()) {
             return;
         }
@@ -557,7 +570,7 @@ public class GameController {
      * estado incompativel com o formato.
      */
     private void saveProgress() {
-        if (coulombPreview) return;
+        if (coulombPreview || bossPreview) return;
 
         try {
 
