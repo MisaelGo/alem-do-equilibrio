@@ -488,10 +488,9 @@ public class DialogueController {
     private void updatePortrait(
             String speaker) {
 
-        String portraitPath =
-                getPortraitPath(
-                        speaker
-                );
+        String portraitPath = currentInteractable instanceof EnemyIntroEncounter encounter
+                ? encounter.portraitPath(speaker) : null;
+        if (portraitPath == null) portraitPath = getPortraitPath(speaker);
 
         if (portraitPath == null || DialogueController.class.getResource(portraitPath) == null) {
 
@@ -502,7 +501,7 @@ public class DialogueController {
 
         var image = resourceManager.getImage(portraitPath);
         portraitView.setViewport(null);
-        if (VETOR_PORTRAIT.equals(portraitPath) || SERA_PORTRAIT.equals(portraitPath) || GUARDIAN_PORTRAIT.equals(portraitPath)) {
+        if (VETOR_PORTRAIT.equals(portraitPath) || SERA_PORTRAIT.equals(portraitPath) || GUARDIAN_PORTRAIT.equals(portraitPath) || currentInteractable instanceof EnemyIntroEncounter) {
             // Recorta somente margens alfa; mantém a proporção e os pixels originais.
             portraitView.setViewport(opaqueBounds(image));
         }
