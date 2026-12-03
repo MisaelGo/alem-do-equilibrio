@@ -623,7 +623,8 @@ public class ExplorationController {
                 event -> {
             if (event.getCode() == KeyCode.E) {
                 interactionKeyHeld = false;
-                if (pendingEnemyIntro != null && !dialogueController.isOpen()) {
+                if ((pendingEnemyIntro != null || pendingGuardian != null && guardianIntroFinished)
+                        && !dialogueController.isOpen()) {
                     event.consume();
                     finishPendingEnemyIntro();
                     return;
@@ -665,9 +666,18 @@ public class ExplorationController {
     }
 
     private void finishPendingEnemyIntro() {
-        if (pendingEnemyIntro == null || dialogueController.isOpen()) return;
-        Enemy ready = pendingEnemyIntro.takeReadyEnemy(false);
-        pendingEnemyIntro = null;
+        if (dialogueController.isOpen()) return;
+        Enemy ready;
+        if (pendingEnemyIntro != null) {
+            ready = pendingEnemyIntro.takeReadyEnemy(false);
+            pendingEnemyIntro = null;
+        } else if (pendingGuardian != null && guardianIntroFinished) {
+            ready = pendingGuardian;
+            pendingGuardian = null;
+            guardianIntroFinished = false;
+        } else {
+            return;
+        }
         resetKeys();
         onDialogueFinished.run();
         if (ready != null) onEnemyEncounter.accept(ready);
@@ -697,15 +707,7 @@ public class ExplorationController {
                 }
                 if (dialogueController.isOpen()) return;
                 // A batalha começa na soltura de E, não no pressionamento que encerra o diálogo.
-                if (pendingEnemyIntro != null) return;
-                if (pendingGuardian != null && guardianIntroFinished) {
-                    Enemy guardian = pendingGuardian;
-                    pendingGuardian = null;
-                    guardianIntroFinished = false;
-                    onDialogueFinished.run();
-                    onEnemyEncounter.accept(guardian);
-                    return;
-                }
+                if (pendingEnemyIntro != null || pendingGuardian != null && guardianIntroFinished) return;
 
                 if (quizController
                         .isOpen()) {
@@ -1084,20 +1086,10 @@ public class ExplorationController {
             return;
         }
 
-        if (zoneManager.getCurrentZone()
-                == ExplorationZone.COULOMB_VALLEY
+        if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
                 && interactable instanceof SceneryInteractable
-                && "COULOMB_MONOLITH_INTERACTION".equals(
-                        interactable.getDialogueId()
-                )
-                && chapterProgress.getCheckpoint() == ExplorationZone.COULOMB_VALLEY) {
-
-            dialogueController.startDialogue(new SceneryInteractable(
-                    interactable.getInteractionName(),
-                    "COULOMB_MONOLITH_REPEAT",
-                    interactable.getX(), interactable.getY(),
-                    interactable.getWidth(), interactable.getHeight()
-            ));
+                && "COULOMB_MONOLITH_INTERACTION".equals(interactable.getDialogueId())) {
+            dialogueController.startDialogue(coulombMonolithDialogue(chapterProgress), interactable);
             return;
         }
 
@@ -1234,6 +1226,11 @@ public class ExplorationController {
             return "ELIA_CROSSROADS_PENDING";
         }
         return null;
+    }
+
+    static String coulombMonolithDialogue(ChapterProgress progress) {
+        if (progress.getCheckpoint() == ExplorationZone.COULOMB_VALLEY) return "COULOMB_MONOLITH_REPEAT";
+        return progress.isMonolithActivated() ? "COULOMB_MONOLITH_INTERACTION" : "COULOMB_MONOLITH_FIRST";
     }
 
     static String ruinsSeraDialogue(ChapterProgress progress) {
@@ -1714,6 +1711,7 @@ public class ExplorationController {
                         == ExplorationZone.COULOMB_VALLEY
                 && ("COULOMB_MONOLITH_INTERACTION".equals(
                         scenery.getDialogueId())
+                    || "COULOMB_MONOLITH_FIRST".equals(scenery.getDialogueId())
                     || "COULOMB_MONOLITH_REPEAT".equals(
                         scenery.getDialogueId()))) {
 
@@ -2922,6 +2920,8 @@ public class ExplorationController {
     public void closeDialogue() {
 
         pendingEnemyIntro = null;
+        pendingGuardian = null;
+        guardianIntroFinished = false;
         dialogueController
                 .closeDialogue();
 
