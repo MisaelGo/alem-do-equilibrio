@@ -35,7 +35,7 @@ final class FieldPlateauLayout {
 
     static final int VETOR_X = 520, VETOR_Y = 1480;
     static final int ION_X = 2780, ION_Y = 1490;
-    static final int SPARK_X = 680, SPARK_Y = 1680;
+    static final int SPARK_X = 680, SPARK_Y = 1640;
     static final int DIPOLE_X = 1280, DIPOLE_Y = 1360;
     static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1360;
     static final int CHARGE_X = 2540, CHARGE_Y = 1400;
@@ -43,11 +43,15 @@ final class FieldPlateauLayout {
     static final int BENCH_X = 400, BENCH_Y = 1360;
     static final int BALANCE_X = 560, BALANCE_Y = 1360;
     static final int MONOLITH_X = 2680, MONOLITH_Y = 1320;
+    static final int MONOLITH_WIDTH = 80, MONOLITH_HEIGHT = 100;
+    static final String MONOLITH_INTERACTION = "PLATEAU_MONOLITH_INTERACTION";
+    static final int MONOLITH_CHECKPOINT_X = 2700, MONOLITH_CHECKPOINT_Y = 1440;
 
     record Decoration(String image, double x, double y, double width, double height) {
         Rectangle2D base() { return new Rectangle2D(x, y + height - 16, width, 16); }
     }
     static final List<Decoration> DECORATIONS = List.of(
+            new Decoration("coulomb_monolith.png", MONOLITH_X, MONOLITH_Y, MONOLITH_WIDTH, MONOLITH_HEIGHT),
             new Decoration("coulomb_research_bench.png", BENCH_X, BENCH_Y, 120, 64),
             new Decoration("coulomb_torsion_balance.png", BALANCE_X, BALANCE_Y, 80, 72),
             new Decoration("tile_field_plateau_rock.png", 240, 1440, 40, 40),
