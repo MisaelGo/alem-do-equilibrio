@@ -807,7 +807,7 @@ public class ExplorationController {
         chapterProgress.moveCoulombPylon(rail, approach ? -1 : 1);
         var after = chapterProgress.getCorridor();
         if (before.equals(after)) {
-            hud.showCeramicAction("Último encaixe nessa direção. E afasta · Shift+E aproxima.");
+            hud.showCeramicAction("Último encaixe. E afasta · Shift+E aproxima.");
             return true;
         }
         zoneManager.refreshCoulombCorridor();
@@ -821,7 +821,7 @@ public class ExplorationController {
         if (after.stabilized()) {
             status = "Freios travados. Barreira desligada.";
         } else if (after.positiveDistance() == 2 && after.negativeDistance() == 2) {
-            status = "A azul tem o dobro da carga em módulo e sente o dobro da força.";
+            status = "O obelisco azul tem o dobro da carga em módulo e da força.";
         }
         hud.showCeramicAction(distance + " m · " + force + " da força inicial deste par. " + status);
         onProgressChanged.run();
@@ -1650,7 +1650,7 @@ public class ExplorationController {
             boolean newConcept = !chapterProgress.hasLearned(KnowledgeTopic.KNOW_COULOMB);
             chapterProgress.meetCoulombVector();
             if (newConcept) hud.showConceptLearned(KnowledgeTopic.KNOW_COULOMB);
-            hud.showCeramicAction("Trilhos liberados. Regule os dois pares de obeliscos.");
+            hud.showCeramicAction("Trilhos liberados. Regule os obeliscos vermelho e azul.");
             onProgressChanged.run();
             return;
         }
@@ -2467,6 +2467,7 @@ public class ExplorationController {
     }
 
     private void updateCamera() {
+        zoneManager.updateBlueObeliskDepth(heroView.getNode(), hero.getX(), hero.getY());
 
         double targetX =
                 hero.getX()
@@ -2574,7 +2575,8 @@ public class ExplorationController {
             if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
                     && coulombRail(nearest) != null && chapterProgress.getCorridor().briefed()
                     && !chapterProgress.getCorridor().stabilized()) {
-                hud.showInteractionPrompt("Afastar", "o obelisco · Shift+E aproxima");
+                hud.showInteractionPrompt("Afastar", coulombRail(nearest) == CoulombCorridorPuzzle.Rail.POSITIVE
+                        ? "obelisco vermelho" : "obelisco azul");
                 return;
             }
 

@@ -174,18 +174,7 @@ public class PrologueController {
                 "-fx-background-color: #000000;"
         );
 
-        // Mesmo estilo do aviso de interação com NPCs (tecla + instrução).
-        // A troca de cena ocorre na soltura de E, evitando repetição na exploração.
-        Label skipKey = new Label("E");
-        skipKey.getStyleClass().add("hud-interaction-key");
-        Label skipText = new Label("Pular prólogo");
-        skipText.getStyleClass().add("hud-interaction-text");
-        javafx.scene.layout.HBox skipPrompt = new javafx.scene.layout.HBox(
-                10, skipKey, skipText);
-        skipPrompt.getStyleClass().add("hud-interaction-prompt");
-        skipPrompt.setMaxSize(
-                javafx.scene.layout.Region.USE_PREF_SIZE,
-                javafx.scene.layout.Region.USE_PREF_SIZE);
+        InteractionPromptArt skipPrompt = new InteractionPromptArt(resourceManager, "Pular prólogo");
         skipPrompt.setOnMouseClicked(event -> completePrologue());
         skipPrompt.setCursor(javafx.scene.Cursor.HAND);
         StackPane.setAlignment(skipPrompt, Pos.BOTTOM_CENTER);

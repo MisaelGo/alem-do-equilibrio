@@ -240,10 +240,6 @@ public class ZoneManager {
 
     private void buildNeutralBorder() {
 
-        addZoneTitle(
-                "FRONTEIRA NEUTRA"
-        );
-
         addNeutralHouse();
 
         addNeutralTree();
@@ -310,8 +306,6 @@ public class ZoneManager {
     }
 
     private void buildInsulatorTrail() {
-        addZoneTitle("TRILHA DOS ISOLANTES");
-
         // Elementos da etapa visual: paredes e cerâmica estão no tilemap.
         addInsulatorHouse();
         addCeramicPile();
@@ -514,10 +508,6 @@ public class ZoneManager {
 
     private void buildFactionCrossroads() {
 
-        addZoneTitle(
-                "ENCRUZILHADA DAS FACÇÕES"
-        );
-
         NPC mara = createFactionCrossroadsMara();
 
         NPC elia =
@@ -707,10 +697,6 @@ public class ZoneManager {
      */
     private void buildCoulombValley() {
 
-        addZoneTitle(
-                "VALE DE COULOMB"
-        );
-
         addCoulombEquipment();
         // 1. Acampamento de medição do sábio Vetor
         NPC vector =
@@ -837,12 +823,6 @@ public class ZoneManager {
             for (int i = 1; i <= 3; i++) {
                 double slot = fixed + direction * i * CoulombValleyLayout.NOTCH;
                 floor.getChildren().add(metal(slot - 2, railY + 11, 4, 19, copper));
-                Label plate = new Label(i == 1 ? "d" : i + "d");
-                plate.setAlignment(javafx.geometry.Pos.CENTER);
-                plate.setPrefSize(CoulombValleyLayout.MARKER_WIDTH, CoulombValleyLayout.MARKER_HEIGHT);
-                plate.setStyle("-fx-background-color: #35414b; -fx-text-fill: #ffe2a1; -fx-font-weight: bold;");
-                plate.relocate(slot - CoulombValleyLayout.MARKER_WIDTH / 2, railY + 30);
-                floor.getChildren().add(plate);
             }
             Circle lamp = new Circle(positive ? right : left, railY, 4);
             floor.getChildren().add(lamp);
@@ -877,6 +857,7 @@ public class ZoneManager {
     private void addCoulombPylons() {
         coulombPositive = addCoulombPylon(true, CoulombValleyLayout.PYLON_POS_X);
         coulombNegative = addCoulombPylon(false, CoulombValleyLayout.PYLON_NEG_X);
+        blueOriginalIndex = worldLayer.getChildren().indexOf(coulombNegative);
     }
 
     private static Polygon facet(String color, double... points) {
@@ -921,9 +902,32 @@ public class ZoneManager {
     private void registerPylon(boolean positive, double y) {
         String id = positive ? CoulombValleyLayout.PYLON_POS_INTERACTION
                 : CoulombValleyLayout.PYLON_NEG_INTERACTION;
-        interactables.add(new SceneryInteractable(positive ? "o trilho (+)" : "o trilho (−)",
+        interactables.add(new SceneryInteractable(positive ? "obelisco vermelho" : "obelisco azul",
                 id, CoulombValleyLayout.RAIL_LEFT, y + 100,
                 CoulombValleyLayout.RAIL_RIGHT - CoulombValleyLayout.RAIL_LEFT, 20));
+    }
+
+    private int blueOriginalIndex = -1;
+
+    /** Ordena apenas o obelisco azul em relação ao herói, usando a base móvel. */
+    void updateBlueObeliskDepth(Node hero, double heroX, double heroY) {
+        if (currentZone != ExplorationZone.COULOMB_VALLEY || coulombNegative == null) return;
+        boolean behind = blueObeliskOccludes(heroX, heroY, coulombNegative.getLayoutX(), coulombNegative.getLayoutY());
+        var nodes = worldLayer.getChildren();
+        int blue = nodes.indexOf(coulombNegative), player = nodes.indexOf(hero);
+        if (blue < 0 || player < 0) return;
+        if (behind && blue < player) {
+            nodes.remove(coulombNegative);
+            nodes.add(nodes.indexOf(hero) + 1, coulombNegative);
+        } else if (!behind && blue > player) {
+            nodes.remove(coulombNegative);
+            nodes.add(Math.min(blueOriginalIndex, nodes.size()), coulombNegative);
+        }
+    }
+
+    static boolean blueObeliskOccludes(double heroX, double heroY, double blueX, double blueY) {
+        return heroX + 40 > blueX && heroX < blueX + 80
+                && heroY + 40 > blueY && heroY + 40 < blueY + 116;
     }
 
     void refreshCoulombCorridor() {
@@ -1134,36 +1138,6 @@ public class ZoneManager {
                 base.getWidth(), base.getHeight()));
     }
 
-    private void addZoneTitle(
-            String text) {
-
-        Label title =
-                new Label(text);
-
-        title.setStyle(
-                "-fx-font-size: 28px;"
-                + "-fx-font-weight: bold;"
-        );
-
-        if (currentZone == ExplorationZone.FIELD_PLATEAU) {
-            title.setStyle("-fx-text-fill: #e0e9df; -fx-font-family: monospace;"
-                    + " -fx-font-size: 23px; -fx-font-weight: bold;");
-            title.relocate(80, FieldPlateauLayout.GATE_Y - 75);
-            worldLayer.getChildren().add(title);
-            return;
-        }
-
-        title.relocate(
-                80,
-                currentZone == ExplorationZone.NEUTRAL_BORDER
-                        ? 400
-                        : 1200
-        );
-
-        worldLayer
-                .getChildren()
-                .add(title);
-    }
 
     private void addNeutralHouse() {
 
@@ -1345,35 +1319,6 @@ public class ZoneManager {
             visualNode = body;
         }
 
-        if (!"VECTOR_COULOMB".equals(npc.getDialogueId()) && shouldShowNpcName(
-                npc.getName()
-        )) {
-
-            Label name =
-                    new Label(
-                            npc.getName()
-                    );
-
-            if (currentZone == ExplorationZone.FIELD_PLATEAU) {
-                name.setStyle("-fx-text-fill: #eef4df; -fx-background-color: #283a45;"
-                        + " -fx-font-family: monospace; -fx-padding: 1 4;");
-            }
-
-            name.relocate(
-                    npc.getX(),
-                    npc.getY() - 25
-            );
-
-            worldLayer
-                    .getChildren()
-                    .addAll(
-                            visualNode,
-                            name
-                    );
-
-            return;
-        }
-
         worldLayer
                 .getChildren()
                 .add(
@@ -1535,40 +1480,7 @@ public class ZoneManager {
             return;
         }
 
-        Label exitLabel =
-                new Label(
-                        "→ " + destination
-                );
-
-        if (currentZone == ExplorationZone.FIELD_PLATEAU) {
-            exitLabel.setStyle("-fx-text-fill: #eff9e6; -fx-background-color: #273849;"
-                    + " -fx-padding: 3 7; -fx-font-weight: bold;");
-        }
-        exitLabel.relocate(
-                currentZone == ExplorationZone.INSULATOR_TRAIL
-                        || currentZone == ExplorationZone.FIELD_PLATEAU
-                        ? x - 270 : x - 40,
-                y - 35
-        );
-
-        if (currentZone == ExplorationZone.NEUTRAL_BORDER
-                || currentZone == ExplorationZone.INSULATOR_TRAIL) {
-
-            worldLayer
-                    .getChildren()
-                    .add(
-                            exitArea
-                    );
-
-            return;
-        }
-
-        worldLayer
-                .getChildren()
-                .addAll(
-                        exitArea,
-                        exitLabel
-                );
+        worldLayer.getChildren().add(exitArea);
     }
 
     /** Gatilho exclusivo da passagem oeste da Trilha dos Isolantes. */
