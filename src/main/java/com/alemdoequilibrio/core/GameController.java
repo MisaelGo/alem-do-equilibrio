@@ -150,7 +150,8 @@ public class GameController {
         } catch (Exception ignored) {
         }
         coulombPreview = Boolean.getBoolean("alem.preview.coulomb");
-        bossPreview = Boolean.getBoolean("alem.preview.boss");
+        // Temporário: iniciar diretamente na Câmara para testar a batalha final.
+        bossPreview = true;
         if (bossPreview) {
             explorationController.prepareBossPreview();
             changeState(GameState.EXPLORATION);
