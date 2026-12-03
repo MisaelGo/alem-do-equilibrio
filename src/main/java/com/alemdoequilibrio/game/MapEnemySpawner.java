@@ -200,8 +200,8 @@ public class MapEnemySpawner {
                                 5,
                                 100.0f
                         ),
-                        1650,
-                        1000
+                        FragmentChamberLayout.GUARDIAN_X,
+                        FragmentChamberLayout.GUARDIAN_Y
                 );
             }
         }

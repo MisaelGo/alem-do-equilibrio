@@ -164,8 +164,24 @@ public class CollisionManager {
                     if (relic != EquipotentialRuinsLayout.MONOLITH) obstacles.add(relic.base());
                 }
             }
-            case FACTION_CROSSROADS,
-                 FRAGMENT_CHAMBER -> {
+            case FRAGMENT_CHAMBER -> {
+                int tiles = FragmentChamberLayout.COUNT;
+                int size = FragmentChamberLayout.TILE;
+                for (int row = 0; row < tiles; row++) {
+                    // Um retângulo por trecho contínuo, inclusive no maciço exterior.
+                    int begin = 0;
+                    for (int col = 0; col <= tiles; col++) {
+                        if (col < tiles && FragmentChamberLayout.wall(col, row)) continue;
+                        if (col > begin) addObstacle(begin * size, row * size, (col - begin) * size, size);
+                        begin = col + 1;
+                    }
+                }
+                for (var fixture : FragmentChamberLayout.FIXTURES) {
+                    if (fixture != FragmentChamberLayout.DAIS && fixture != FragmentChamberLayout.SAVE_STONE)
+                        obstacles.add(fixture.base());
+                }
+            }
+            case FACTION_CROSSROADS -> {
                 addStandardZoneWallCollisions(zone);
             }
         }
