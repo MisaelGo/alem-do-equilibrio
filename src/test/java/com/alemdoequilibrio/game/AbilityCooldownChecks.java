@@ -49,10 +49,12 @@ class AbilityCooldownChecks {
         var b=new BattleController(h,new Enemy(11,"Alvo",1,200));
         assertTrue(use(b,shield)); b.performEnemyTurn();
         assertEquals(2,b.getAbilityCooldown(shield));
-        assertFalse(h.isEquipotentialShieldActive());
+        assertTrue(h.isEquipotentialShieldActive());
+        assertEquals(1,h.getShieldRounds());
         assertFalse(use(b,shield));
         assertTrue(use(b,pulse)); b.performEnemyTurn();
         assertEquals(1,b.getAbilityCooldown(shield));
+        assertFalse(h.isEquipotentialShieldActive());
         assertEquals(1,b.getAbilityCooldown(pulse));
         assertFalse(use(b,shield));
         assertTrue(use(b,impulse)); b.performEnemyTurn();

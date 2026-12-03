@@ -117,7 +117,7 @@ class EnemyAnalysisChecks {
         }
         assertEquals(BattleController.BattleResult.VICTORY,b.getResult());
         assertEquals(11,actions);
-        assertEquals(70.5,h.getHealth(),.001);
+        assertEquals(78.5,h.getHealth(),.001);
         System.out.printf("ANALYSIS BOSS actions=%d HP=%.2f%n",actions,h.getHealth());
     }
 }

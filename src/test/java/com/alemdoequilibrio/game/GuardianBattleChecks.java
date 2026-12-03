@@ -70,7 +70,7 @@ class GuardianBattleChecks {
         assertTrue(boss.favorableField(ChargeType.POSITIVE));
         assertFalse(boss.favorableField(ChargeType.NEGATIVE));
     }
-    @Test void earlyShieldDoesNotUnlockVictoryAndRetryWorks() {
+    @Test void shieldDuringPreparationProtectsTheFollowingDischarge() {
         var hero=new Hero(0,0,200);
         var shield=new EquipotentialShield();
         hero.learnAbility(shield,true);
@@ -84,14 +84,12 @@ class GuardianBattleChecks {
         battle.performPlayerAbility();
         battle.performEnemyTurn();
         assertEquals(BossEnemy.PotentialCycle.DISCHARGE,boss.getPotentialCycle());
+        assertTrue(hero.isEquipotentialShieldActive());
         battle.performPlayerAttack(1000);
         battle.performEnemyTurn();
-        assertFalse(boss.isMechanicDemonstrated());
-        assertEquals(BossEnemy.PotentialCycle.PREPARATION,boss.getPotentialCycle());
-        battle.performPlayerAttack(20);
-        battle.performEnemyTurn();
-        battle.performPlayerAbility();
-        battle.performEnemyTurn();
+        assertTrue(boss.isMechanicDemonstrated());
+        assertEquals(95,hero.getHealth(),.001);
+        assertFalse(hero.isEquipotentialShieldActive());
         assertEquals(BossEnemy.PotentialCycle.VULNERABLE,boss.getPotentialCycle());
         battle.performPlayerAttack(20);
         assertEquals(BattleController.BattleResult.VICTORY,battle.getResult());
