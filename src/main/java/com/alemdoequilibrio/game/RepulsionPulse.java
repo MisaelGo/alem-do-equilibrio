@@ -20,6 +20,10 @@ public class RepulsionPulse extends Ability {
     @Override
     protected void execute(BattleController battle) {
         Enemy enemy = battle.getEnemy();
+        if (enemy instanceof BossEnemy boss) {
+            boss.receivePulse(battle.getHero().getChargeType());
+            return;
+        }
         enemy.takeDamage(DAMAGE);
 
         ChargeType heroCharge = battle.getHero().getChargeType();
@@ -29,12 +33,10 @@ public class RepulsionPulse extends Ability {
         boolean matchingChargedEnemy = enemy instanceof ChargedEnemy chargedEnemy
                 && chargedEnemy.getChargeType() == pulseCharge;
 
-        boolean matchingBoss = enemy instanceof BossEnemy bossEnemy
-                && bossEnemy.getPhase() == BossEnemy.Phase.POLARITY
-                && bossEnemy.getChargeType() == pulseCharge;
+
 
         if (enemy.isAlive()
-                && (matchingChargedEnemy || matchingBoss)) {
+                && matchingChargedEnemy) {
             battle.interruptNextEnemyTurn();
         }
     }
