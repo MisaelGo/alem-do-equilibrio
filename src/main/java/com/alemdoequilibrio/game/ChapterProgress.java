@@ -15,6 +15,15 @@ public class ChapterProgress {
     private boolean monolithActivated;
 
     private final Set<Integer> defeatedEnemyIds;
+    private final EnumSet<EnemyIntroType> seenEnemyIntros = EnumSet.noneOf(EnemyIntroType.class);
+
+    public boolean hasSeenEnemyIntro(EnemyIntroType type) { return seenEnemyIntros.contains(type); }
+    public boolean markEnemyIntroSeen(EnemyIntroType type) { return seenEnemyIntros.add(type); }
+    public Set<EnemyIntroType> getSeenEnemyIntros() { return Set.copyOf(seenEnemyIntros); }
+    public void restoreSeenEnemyIntros(Set<EnemyIntroType> types) {
+        seenEnemyIntros.clear();
+        seenEnemyIntros.addAll(types);
+    }
 
     private final EnumSet<KnowledgeTopic>
             learnedTopics;
@@ -657,5 +666,6 @@ public class ChapterProgress {
         this.monolithActivated = monolithActivated;
         this.defeatedEnemyIds.clear();
         this.defeatedEnemyIds.addAll(defeatedEnemyIds);
+        seenEnemyIntros.clear();
     }
 }
