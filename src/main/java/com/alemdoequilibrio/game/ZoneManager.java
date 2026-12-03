@@ -97,6 +97,7 @@ public class ZoneManager {
     private final ChapterProgress chapterProgress;
 
     private Group coulombPositive, coulombNegative, coulombArc;
+    private java.util.List<RuinsSanctuaryView.ElevatedRelic> ruinsObelisks = java.util.List.of();
     private record PlateauRedPylon(ImageView sprite, double x, double footY, double height) {}
     private final java.util.List<PlateauRedPylon> plateauRedPylons = new java.util.ArrayList<>();
     private Circle positiveLamp, negativeLamp;
@@ -176,6 +177,7 @@ public class ZoneManager {
         checkpointArea = null;
 
         plateauRedPylons.clear();
+        ruinsObelisks = java.util.List.of();
         coulombPositive = null;
         coulombNegative = null;
         coulombArc = null;
@@ -912,8 +914,12 @@ public class ZoneManager {
 
     private int blueOriginalIndex = -1;
 
-    /** Ordena apenas o obelisco azul em relação ao herói, usando a base móvel. */
+    /** Atualização localizada de profundidade: mantém a assinatura chamada pela câmera. */
     void updateBlueObeliskDepth(Node hero, double heroX, double heroY) {
+        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+            updateRuinsObeliskDepth(hero, heroX, heroY);
+            return;
+        }
         if (currentZone == ExplorationZone.FIELD_PLATEAU) {
             for (var pylon : plateauRedPylons) {
                 boolean behind = plateauRedObeliskOccludes(heroX, heroY, pylon.x(), pylon.footY(), pylon.height());
@@ -933,6 +939,19 @@ public class ZoneManager {
             nodes.remove(coulombNegative);
             nodes.add(Math.min(blueOriginalIndex, nodes.size()), coulombNegative);
         }
+    }
+
+    void updateRuinsObeliskDepth(Node hero, double heroX, double heroY) {
+        if (currentZone != ExplorationZone.EQUIPOTENTIAL_RUINS) return;
+        for (var obelisk : ruinsObelisks) {
+            boolean behind = ruinsObeliskOccludes(heroX, heroY, obelisk.relic());
+            obelisk.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder());
+        }
+    }
+
+    static boolean ruinsObeliskOccludes(double heroX, double heroY, EquipotentialRuinsLayout.Relic relic) {
+        return relic.elevated() && heroX + 40 > relic.x() && heroX < relic.x() + relic.w()
+                && heroY + 40 > relic.y() && heroY + 40 <= relic.foot();
     }
 
     static boolean plateauRedObeliskOccludes(double heroX, double heroY, double x, double footY, double height) {
@@ -1072,7 +1091,10 @@ public class ZoneManager {
      */
     private void buildEquipotentialRuins() {
 
-        worldLayer.getChildren().add(new RuinsSanctuaryView(resourceManager));
+        var sanctuary = new RuinsSanctuaryView(resourceManager);
+        worldLayer.getChildren().add(sanctuary);
+        ruinsObelisks = sanctuary.elevatedRelics();
+        for (var obelisk : ruinsObelisks) worldLayer.getChildren().add(obelisk.sprite());
 
         NPC sera =
                 new NPC(
@@ -1119,6 +1141,9 @@ public class ZoneManager {
             interactables.add(new SceneryInteractable(seal.start() ? "o selo inicial" : "o selo final",
                     seal.id(), EquipotentialRuinsLayout.CENTER_X - 18, seal.y() - 18, 36, 36));
         }
+        var core = EquipotentialRuinsLayout.CORE.base();
+        interactables.add(new SceneryInteractable("obelisco", EquipotentialRuinsLayout.CENTRAL_OBELISK_INTERACTION,
+                core.getMinX(), core.getMinY(), core.getWidth(), core.getHeight()));
         var base = EquipotentialRuinsLayout.MONOLITH.base();
         interactables.add(new SceneryInteractable("o monólito das Ruínas", EquipotentialRuinsLayout.MONOLITH_INTERACTION,
                 base.getMinX(), base.getMinY(), base.getWidth(), base.getHeight()));
