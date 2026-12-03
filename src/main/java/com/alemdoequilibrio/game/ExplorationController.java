@@ -1416,6 +1416,16 @@ public class ExplorationController {
             return true;
         }
         if (chapterProgress.isChapterCompleted()) return false;
+        if (!chapterProgress.hasSeenFragmentRecovery()) {
+            hero.setPosition(FragmentVaultLayout.EXIT_RETURN_X, FragmentVaultLayout.EXIT_RETURN_Y);
+            heroView.setPosition(hero.getX(), hero.getY());
+            resetKeys(); updateCamera();
+            if (dialogueController.hasDialogue("FRAGMENT_RECOVERED")) {
+                startChamberDialogue("FRAGMENT_RECOVERED");
+                if (dialogueController.isOpen()) onDialogueStarted.run();
+            }
+            return true;
+        }
         if (chapterProgress.crossFinalWhiteExit()) onProgressChanged.run();
         resetKeys();
         advanceSanctuaryEnding("FINAL_WHITE_EXIT");
@@ -1485,6 +1495,11 @@ public class ExplorationController {
                 }
                 return nearest;
             }
+        }
+
+        if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS
+                && EquipotentialRuinsLayout.MONOLITH_INTERACTION.equals(interactable.getDialogueId())) {
+            return distanceToBounds(heroCenterX, heroCenterY, ruinsMonolithBounds());
         }
 
         double targetLeft =
@@ -1836,7 +1851,8 @@ public class ExplorationController {
                 if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
                     moveOnPlateau(directionX, directionY, Math.min(deltaTime, 0.05));
                 } else {
-                    moveHeroWithCollisions(directionX, directionY, deltaTime);
+                    // Evita atravessar obstáculos estreitos em um frame excepcionalmente longo.
+                    moveHeroWithCollisions(directionX, directionY, Math.min(deltaTime, 0.05));
                 }
 
                 if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
@@ -2436,7 +2452,8 @@ public class ExplorationController {
                     ? "RUINS_EXIT_NEED_SEALS" : !progress.hasCompletedRuinsDiscovery() ? "RUINS_EXIT_NEED_DISCOVERY" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_POTENTIAL, AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID)
                     ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? null : "RUINS_EXIT_NEED_REWARD_DIALOGUE") : "RUINS_EXIT_NEED_ION";
-            case FRAGMENT_CHAMBER -> progress.isBossDefeated() ? null : "FRAGMENT_LOCKED";
+            case FRAGMENT_CHAMBER -> !progress.isBossDefeated() ? "FRAGMENT_LOCKED"
+                    : !progress.hasSeenGuardianAftermath() ? "GUARDIAN_DEFEATED" : null;
             case FRAGMENT_VAULT -> null;
         };
     }
@@ -2497,7 +2514,8 @@ public class ExplorationController {
     private boolean showProgressionBlocker(String dialogueId) {
         resetKeys();
         hud.hideInteractionPrompt();
-        if (dialogueController.hasDialogue(dialogueId)) dialogueController.startDialogue(dialogueId);
+        if ("GUARDIAN_DEFEATED".equals(dialogueId) && dialogueController.hasDialogue(dialogueId)) startTrackedDialogue(dialogueId);
+        else if (dialogueController.hasDialogue(dialogueId)) dialogueController.startDialogue(dialogueId);
         else hud.showCeramicAction("RUINS_EXIT_NEED_DISCOVERY".equals(dialogueId) ? "Converse novamente com Sera."
                 : dialogueId.contains("DISCOVERY") ? "Converse novamente com Vetor." : "Conclua a orientação de Íon.");
         if (dialogueController.isOpen()) {
@@ -2883,11 +2901,35 @@ public class ExplorationController {
         mapEnemySpawner.removeEnemy(enemy);
     }
 
+    static Rectangle2D ruinsMonolithBounds() {
+        var relic = EquipotentialRuinsLayout.MONOLITH;
+        return new Rectangle2D(relic.x(), relic.y(), relic.w(), relic.h());
+    }
+
+    /** Posição livre ao redor da estrutura, calculada a partir da geometria vigente. */
+    static Rectangle2D ruinsCheckpointSpawn(CollisionManager collisions) {
+        Rectangle2D body = ruinsMonolithBounds();
+        double middleX = body.getMinX() + body.getWidth() / 2 - TILE_SIZE / 2.0;
+        double middleY = body.getMinY() + body.getHeight() / 2 - TILE_SIZE / 2.0;
+        for (int gap = 5; gap <= 80; gap += 5) {
+            double[][] candidates = {{middleX, body.getMaxY() + gap},
+                    {body.getMaxX() + gap, middleY}, {body.getMinX() - TILE_SIZE - gap, middleY},
+                    {middleX, body.getMinY() - TILE_SIZE - gap}};
+            for (double[] point : candidates) {
+                double x = point[0], y = point[1];
+                if (x < 0 || y < 0 || x + TILE_SIZE > EquipotentialRuinsLayout.SIZE || y + TILE_SIZE > EquipotentialRuinsLayout.SIZE) continue;
+                if (!collisions.collides(x, y, TILE_SIZE, TILE_SIZE)) return new Rectangle2D(x,y,TILE_SIZE,TILE_SIZE);
+            }
+        }
+        return null; // loadZone já posicionou o herói na entrada válida.
+    }
+
     /** Reaparece ao lado do monólito ativado, não no início da zona. */
     private void positionHeroAtCheckpoint() {
         if (chapterProgress.getCheckpoint() == ExplorationZone.EQUIPOTENTIAL_RUINS
                 && chapterProgress.isRuinsMonolithActivated()) {
-            hero.setPosition(RuinsSealMechanics.RETURN_X, RuinsSealMechanics.RETURN_Y);
+            Rectangle2D spawn = ruinsCheckpointSpawn(collisionManager);
+            if (spawn != null) hero.setPosition(spawn.getMinX(), spawn.getMinY());
             heroView.setPosition(hero.getX(), hero.getY());
             updateCamera();
             return;
