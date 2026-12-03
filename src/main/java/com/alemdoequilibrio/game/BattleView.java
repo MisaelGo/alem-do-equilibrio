@@ -276,6 +276,7 @@ public class BattleView {
         enemyPortraitView.setPreserveRatio(true);
         enemyPortraitView.setSmooth(false);
         loadEnemyPortrait();
+        enemyPortraitView.setEffect(new javafx.scene.effect.ColorAdjust(0, -1, -1, 0));
 
         StackPane enemyPortraitFrame = new StackPane(enemyPortraitView);
         enemyPortraitFrame.setPrefSize(64, 64);
@@ -1876,12 +1877,12 @@ public class BattleView {
             };
         } else if (enemy instanceof CorruptedDipole dipole) {
             return "LEITURA: Polo ativo (" + dipole.getChargeType().getSymbol()
-                    + "). Troca entre + e - apos cada ataque.";
+                    + "). Alterna o polo após atacar. Carga oposta favorece o golpe.";
         } else if (enemy instanceof ChargedEnemy charged) {
             if (charged.getChargeType() == ChargeType.POSITIVE) {
-                return "LEITURA: Carga Positiva (+). Carga oposta favorece golpe; igual favorece Pulso.";
+                return "Carga positiva fixa. Ataca a cada turno; carga oposta favorece golpe e igual favorece Pulso.";
             } else if (charged.getChargeType() == ChargeType.NEGATIVE) {
-                return "LEITURA: Carga Negativa (-). Carga oposta favorece golpe; igual favorece Pulso.";
+                return "Carga negativa fixa. Ataca a cada turno; carga oposta favorece golpe e igual favorece Pulso.";
             }
         } else if (enemy instanceof UnstableConductor conductor) {
             if (conductor.hasStoredEnergy()) {
@@ -1889,7 +1890,7 @@ public class BattleView {
             }
             return "LEITURA: Acumula energia em 1 turno e descarrega no seguinte.";
         }
-        return "LEITURA: Sem polaridade fixa. Ataque direto: 14 de dano.";
+        return "LEITURA: Sem polaridade fixa. Ataca a cada turno; golpe direto causa 14 de dano.";
     }
 
     private void handlePlayerAttack() {
@@ -2911,6 +2912,7 @@ public class BattleView {
         // 5. Atualiza Polaridade, Fase e Insight Físico do Inimigo / Chefe
         boolean analyzed = battleController.isEnemyAnalyzed();
         enemyNameLabel.setText(analyzed ? enemy.getName() : "Inimigo");
+        if (analyzed) enemyPortraitView.setEffect(null);
         btnAnalyze.setText(analyzed ? "ANALISADO" : "ANALISAR");
         applyEnemyPolarityBadgeState(enemyPolarityBadge, enemy);
         physicsInsightLabel.setText(buildPhysicsInsightText());
