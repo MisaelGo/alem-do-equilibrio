@@ -21,6 +21,7 @@ public class Hero extends GameCharacter
 
     private boolean unstable;
     private boolean grounded;
+    private boolean observing;
 
     /*
      * POO 1.3 - Enum:
@@ -111,7 +112,7 @@ public class Hero extends GameCharacter
             unstable = false;
         }
 
-        if (damage > 0.0f && grounded && !equipotentialShieldActive) actualDamage *= .5f;
+        if (damage > 0.0f && (grounded || observing) && !equipotentialShieldActive) actualDamage *= .5f;
         if (damage > 0.0f
                 && equipotentialShieldActive) {
 
@@ -242,6 +243,7 @@ public class Hero extends GameCharacter
 
         unstable = false;
         grounded = false;
+        observing = false;
 
         equipotentialShieldActive =
                 false;
@@ -266,6 +268,7 @@ public class Hero extends GameCharacter
 
         unstable = false;
         grounded = false;
+        observing = false;
 
         equipotentialShieldActive =
                 false;
@@ -297,6 +300,9 @@ public class Hero extends GameCharacter
     }
 
     void activateGrounding() { grounded = true; }
+    void activateObservationGuard() { observing = true; }
+    void expireObservationGuard() { observing = false; }
+    public boolean isObservationGuardActive() { return observing; }
     void expireGrounding() { grounded = false; }
     void clearInstability() { unstable = false; }
 
