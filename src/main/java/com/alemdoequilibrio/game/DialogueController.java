@@ -38,6 +38,8 @@ public class DialogueController {
     private static final String VETOR_PORTRAIT =
             "/images/vetor_dialogue.png";
 
+    private static final String SERA_PORTRAIT = "/images/sera_dialogue.png";
+
     private static final String MARA_PORTRAIT =
             "/images/mara_dialogue.png";
 
@@ -467,7 +469,7 @@ public class DialogueController {
 
         var image = resourceManager.getImage(portraitPath);
         portraitView.setViewport(null);
-        if (VETOR_PORTRAIT.equals(portraitPath)) {
+        if (VETOR_PORTRAIT.equals(portraitPath) || SERA_PORTRAIT.equals(portraitPath)) {
             // Recorta somente margens alfa; mantém a proporção e os pixels originais.
             portraitView.setViewport(opaqueBounds(image));
         }
@@ -497,7 +499,7 @@ public class DialogueController {
         return new javafx.geometry.Rectangle2D(left, top, right - left + 1, bottom - top + 1);
     }
 
-    private String getPortraitPath(
+    static String getPortraitPath(
             String speaker) {
 
         if (speaker == null) {
@@ -532,6 +534,9 @@ public class DialogueController {
 
             case "mara" ->
                     MARA_PORTRAIT;
+
+            case "sera" ->
+                    SERA_PORTRAIT;
 
             case "soldado próton" ->
                     "/images/proton_soldier_dialogue.png";
