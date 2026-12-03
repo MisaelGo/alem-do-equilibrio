@@ -35,10 +35,14 @@ final class FieldPlateauLayout {
 
     static final int VETOR_X = 520, VETOR_Y = 1480;
     static final int ION_X = 2780, ION_Y = 1490;
-    static final int SPARK_X = 680, SPARK_Y = 1560;
-    static final int DIPOLE_X = 1280, DIPOLE_Y = 1490;
-    static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1500;
-    static final int CHARGE_X = 2540, CHARGE_Y = 1530;
+    static final int SPARK_X = 680, SPARK_Y = 1680;
+    static final int DIPOLE_X = 1280, DIPOLE_Y = 1320;
+    static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1320;
+    static final int CHARGE_X = 2540, CHARGE_Y = 1320;
+
+    static final int BENCH_X = 400, BENCH_Y = 1360;
+    static final int BALANCE_X = 560, BALANCE_Y = 1360;
+    static final int MONOLITH_X = 2680, MONOLITH_Y = 1320;
 
     // Field strips span the walkable shelf. In between, the path climbs to
     // overlooks with room to pass the NPCs and optional enemy encounters.
@@ -66,6 +70,8 @@ final class FieldPlateauLayout {
                 return centerY < strip.y() || centerY > strip.y() + strip.height();
             }
         }
-        return row >= rows - 1 || Math.abs(row - ridgeRow(col)) > 4;
+        int extra = Math.max(0, 3 - Math.abs(col - 13) / 3);
+        int overlook = Math.max(0, 2 - Math.abs(col - 67) / 3);
+        return row >= rows - 1 || Math.abs(row - ridgeRow(col)) > 4 + Math.max(extra, overlook);
     }
 }
