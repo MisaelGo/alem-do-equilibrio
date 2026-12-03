@@ -14,11 +14,13 @@ final class PlateauFieldView extends Canvas {
     private static final Color ICE = Color.web("#80cee9");
     private static final Color SHADOW = Color.web("#16393e", 0.85);
     private final PlanaltoFieldMechanics.Vector field;
+    private final java.util.List<PlanaltoFieldMechanics.Vector> components;
 
     PlateauFieldView(PlanaltoFieldMechanics.Sector sector) {
         super(sector.active().width(), sector.active().height());
         // A +1 test charge exposes E in the model's world coordinates.
         field = sector.force(ChargeType.POSITIVE);
+        components = java.util.List.copyOf(sector.fields());
         relocate(sector.active().x(), sector.active().y());
         setMouseTransparent(true);
         draw(0);
@@ -41,6 +43,8 @@ final class PlateauFieldView extends Canvas {
         GraphicsContext g = getGraphicsContext2D();
         double w = getWidth(), h = getHeight();
         g.clearRect(0, 0, w, h);
+        g.setFill(Color.web("#16393e", 0.12));
+        g.fillRect(0, 0, w, h);
         double strength = Math.hypot(field.x(), field.y());
         if (strength < 1e-9) return;
 
@@ -60,11 +64,11 @@ final class PlateauFieldView extends Canvas {
         g.translate(w / 2, h / 2);
         g.rotate(Math.toDegrees(Math.atan2(field.y(), field.x())));
         double radius = Math.hypot(w, h) / 2;
-        double spacing = Math.max(28, 46 - 12 * strength);
+        double spacing = Math.max(34, 52 - 12 * strength);
         for (int lane = (int) -Math.ceil(radius / spacing); lane * spacing <= radius; lane++) {
             double y = lane * spacing;
             g.setStroke(GLOW);
-            g.setLineWidth(6);
+            g.setLineWidth(4);
             g.strokeLine(-radius, y, radius, y);
             g.setStroke(TRACE);
             g.setLineWidth(1.5);
@@ -80,12 +84,29 @@ final class PlateauFieldView extends Canvas {
             double drift = (seconds * (32 + 48 * strength) + 19 * Math.abs(lane)) % 80;
             for (double x = -radius + drift; x < radius; x += 80) {
                 g.setFill(GLOW);
-                g.fillRect(x - 4, y - 3, 10, 6);
+                g.fillOval(x - 4, y - 3, 10, 6);
                 g.setFill(ARC);
-                g.fillRect(x, y - 1, 4, 2);
+                g.fillOval(x, y - 1.5, 4, 3);
             }
         }
         g.restore();
+        if (components.size() > 1) {
+            // Separate sample vectors, not extra physical forces or streamlines.
+            for (double x : new double[]{w * 0.25, w * 0.75}) {
+                for (int i = 0; i < components.size(); i++) {
+                    var v = components.get(i);
+                    g.save();
+                    g.translate(x, h * 0.72);
+                    g.rotate(Math.toDegrees(Math.atan2(v.y(), v.x())));
+                    g.setStroke(i == 0 ? COPPER : ICE);
+                    g.setLineWidth(2.5);
+                    double length = 58 * Math.hypot(v.x(), v.y());
+                    g.strokeLine(0, 0, length, 0);
+                    arrow(g, length, 0);
+                    g.restore();
+                }
+            }
+        }
     }
 
     private static void arrow(GraphicsContext g, double x, double y) {
