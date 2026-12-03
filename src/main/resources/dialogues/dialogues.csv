@@ -35,13 +35,14 @@ NILO_CHARGE_SIGNS;Nilo;Os prótons possuem carga positiva, e os elétrons, carga
 NILO_CHARGE_SIGNS;Nilo;Quando as cargas positivas e negativas de um corpo se compensam, ele é eletricamente neutro.
 NILO_CHARGE_SIGNS;Herói;Entendi. Mas como isso pode me ajudar?
 NILO_CHARGE_SIGNS;Nilo;Cargas de mesmo sinal se repelem, enquanto cargas de sinais opostos se atraem.
-NILO_CHARGE_SIGNS;Nilo;Em Eletéria, você pode alterar seu estado de carga. Nos combates, utilize a atração entre cargas opostas para favorecer seus ataques. A neutralidade ajuda na defesa, mas não impede todo dano.
+NILO_CHARGE_SIGNS;Nilo;Em Eletéria, você pode alterar seu estado de carga sem gastar a rodada. Nos combates, cargas opostas favorecem seus ataques e cargas iguais ajudam a repelir os golpes de inimigos carregados. A neutralidade é uma opção equilibrada, mas não impede todo dano.
 NILO_CHARGE_SIGNS;Herói;Combates? Como assim?
 NILO_CHARGE_SIGNS;Nilo;Desde a destruição do Núcleo, criaturas hostis começaram a aparecer pela região. Algumas possuem cargas elétricas e utilizam essa energia para atacar.
 NILO_CHARGE_SIGNS;Herói;Então vou ter que enfrentá-las?
-NILO_CHARGE_SIGNS;Nilo;Se quiser recuperar o fragmento, provavelmente não poderá evitar todos os confrontos. Use Analisar para revelar a carga e o comportamento do inimigo. Isso custa uma rodada em guarda, com metade do dano recebido. Os dados ficam visíveis até o fim da batalha.
+NILO_CHARGE_SIGNS;Nilo;Se quiser recuperar o fragmento, provavelmente não poderá evitar todos os confrontos. Antes de atacar, você pode usar Analisar para descobrir a carga e o comportamento do inimigo.
+NILO_CHARGE_SIGNS;Nilo;Você gastará uma rodada observando, sem atacar, mas receberá apenas metade do dano. Depois disso, poderá acompanhar as informações do inimigo até o fim da batalha.
 NILO_CHARGE_SIGNS;Herói;Parece que não será tão simples voltar para casa...
-NILO_CHARGE_SIGNS;Nilo;O aterramento neutraliza sua carga, remove a instabilidade e reduz pela metade o dano naquele turno.
+NILO_CHARGE_SIGNS;Nilo;Se precisar se defender, lembre-se de que o aterramento neutraliza sua carga e reduz pela metade o dano naquela rodada, em vez de atacar. Também remove a instabilidade causada por certas descargas.
 NILO_CHARGE_SIGNS;Herói;Certo. Por onde devo começar?
 NILO_CHARGE_SIGNS;Nilo;Siga pela Fronteira até a Trilha dos Isolantes. Lá encontrará pessoas que estão investigando as descargas. Talvez possam ajudá-lo.
 NILO_CHARGE_SIGNS;Herói;Obrigado! Qual é o seu nome?
@@ -152,8 +153,8 @@ ION_QUIZ_I;Íon;Reveja o que aprendeu e tente novamente. Vamos começar?
 ION_SUCCESS_I;Íon;Muito bem! Você conquistou o Pulso de Repulsão.
 ION_SUCCESS_I;Herói;Como posso usá-lo?
 ION_SUCCESS_I;Íon;No seu turno, escolha uma carga positiva ou negativa igual à do inimigo. Abra Técnicas e selecione Pulso de Repulsão.
-ION_SUCCESS_I;Íon;A repulsão fortalece a técnica e pode interromper um ataque. Inimigos comuns precisam de um turno para recuperar o ritmo antes de serem interrompidos novamente.
-ION_SUCCESS_I;Íon;Depois de usar o Pulso, aguarde uma rodada. O menu Técnicas mostra quando ele estará disponível.
+ION_SUCCESS_I;Íon;A repulsão fortalece a técnica e pode interromper o ataque inimigo. Com outra polaridade ou carga neutra, o Pulso causa menos dano e não interrompe inimigos comuns.
+ION_SUCCESS_I;Íon;Usar o Pulso consome sua ação. Aguarde uma rodada antes de repeti-lo, pois os inimigos comuns precisam recuperar o ritmo. O menu Técnicas mostra quando ele estará disponível.
 ION_SUCCESS_I;Herói;Vou me lembrar disso.
 ION_SUCCESS_I;Íon;Continue aprendendo. Nos veremos adiante.
 ION_FAILURE_I;Íon;Hm... ainda não.
@@ -185,6 +186,8 @@ VECTOR_COULOMB;Herói;Então preciso afastá-los até que as forças diminuam?
 VECTOR_COULOMB;Vetor;Isso mesmo. Observe os indicadores dos trilhos. Quando estiverem verdes, os equipamentos estarão em condições seguras de funcionamento.
 VECTOR_COULOMB;Herói;Entendi. Vou tentar.
 VECTOR_COULOMB;Vetor;Aproxime-se de cada obelisco e pressione E para afastá-lo.
+VECTOR_COULOMB;Vetor;E cuidado com os Condutores Instáveis. Eles acumulam energia antes de descarregar. Uma descarga pode deixá-lo instável, aumentando o dano dos próximos dois golpes que receber.
+VECTOR_COULOMB;Vetor;O Aterramento remove a instabilidade, mas outra descarga pode provocá-la novamente.
 VECTOR_CORRIDOR_HINT;Vetor;Afaste o obelisco cujo indicador ainda não está verde. Mantidas as cargas, quanto maior a distância, menor a força.
 VECTOR_CORRIDOR_COMPLETE;Vetor;Finalmente! Os instrumentos voltaram a funcionar. Deixe-me analisar os registros...
 VECTOR_CORRIDOR_COMPLETE;Herói;Encontrou alguma coisa?
@@ -235,7 +238,7 @@ ION_INTRO_II;Íon;Responda a quatro perguntas. Se acertar pelo menos três, ensi
 ION_FIELD_RETRY;Íon;Ainda precisa compreender melhor como as cargas se comportam nos campos elétricos. Relembre o que aprendeu com Vetor e tente novamente.
 ION_FIELD_DONE;Íon;Parabéns, viajante! Você está pronto para aprender o Impulso de Campo.
 ION_FIELD_DONE;Herói;Como funciona essa habilidade?
-ION_FIELD_DONE;Íon;Assim como um campo elétrico exerce força sobre uma carga, você poderá utilizar um impulso elétrico para atacar seus inimigos.
+ION_FIELD_DONE;Íon;Assim como um campo elétrico exerce força sobre uma carga, você poderá utilizar um impulso elétrico para atacar seus inimigos. Ao contrário do Pulso, o Impulso prioriza o dano, não a interrupção.
 ION_FIELD_DONE;Herói;Funciona contra qualquer inimigo?
 ION_FIELD_DONE;Íon;Sim. Contra inimigos carregados, a técnica usa um campo próprio e é mais eficaz com cargas opostas. É uma regra desta técnica de Eletéria.
 ION_FIELD_DONE;Herói;Entendi. Vou lembrar disso.
@@ -329,10 +332,10 @@ ION_RUINS_SUCCESS;Íon;Muito bem, viajante! Agora posso ensinar o Escudo Equipot
 ION_RUINS_SUCCESS;Herói;Como funciona?
 ION_RUINS_SUCCESS;Íon;É uma técnica de proteção inspirada no equilíbrio que você observou no santuário.
 ION_RUINS_SUCCESS;Herói;Ela poderá me proteger durante uma batalha?
-ION_RUINS_SUCCESS;Íon;Sim. Ele reduz o dano em 80% por duas rodadas, sem mudar sua carga. Remove e impede a instabilidade.
+ION_RUINS_SUCCESS;Íon;Sim. Diferentemente do Aterramento, o Escudo reduz o dano em 80% por duas rodadas, sem neutralizar sua carga. Remove a instabilidade e impede novas aplicações enquanto estiver ativo.
 ION_RUINS_SUCCESS;Herói;Isso certamente será útil.
-ION_RUINS_SUCCESS;Íon;Reserve o Escudo para ataques poderosos. Na rodada seguinte, você ainda pode atacar protegido. A recarga dura duas rodadas.
-ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e selecione Escudo Equipotencial. Há um Condutor na saída para praticar. É uma técnica de Eletéria, não uma propriedade real das equipotenciais.
+ION_RUINS_SUCCESS;Íon;Reserve o Escudo para ataques poderosos. Ativá-lo consome sua ação, mas na rodada seguinte você ainda pode atacar protegido. Aguarde duas rodadas após o uso para ativá-lo novamente.
+ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e selecione Escudo Equipotencial. Há um Condutor Instável na saída para praticar antes de entrar na Câmara. É uma técnica de Eletéria, não uma propriedade real das equipotenciais.
 ION_RUINS_SUCCESS;Herói;O que existe naquela câmara?
 ION_RUINS_SUCCESS;Íon;É uma construção antiga. Há relatos de uma presença poderosa em seu interior, mas ninguém conseguiu investigar de perto.
 ION_RUINS_SUCCESS;Herói;Talvez seja quem está provocando todas essas perturbações.
