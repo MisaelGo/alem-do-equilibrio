@@ -21,10 +21,10 @@ final class FieldPlateauLayout {
         var pylons = new ArrayList<Pylon>();
         for (var component : sector.fields()) {
             boolean east = component.x() > 0;
-            double left = area.x() + 8;
-            double right = area.x() + area.width() - 8;
-            double north = area.y() + 4;
-            double south = area.y() + area.height() + 6;
+            double left = area.x() - 12;
+            double right = area.x() + area.width() + 12;
+            double north = area.y() - 8;
+            double south = area.y() + area.height() + 16;
             pylons.add(new Pylon(east ? left : right, component.y() < 0 ? south : north, true));
             pylons.add(new Pylon(east ? right : left, component.y() > 0 ? south : north, false));
         }
@@ -51,8 +51,8 @@ final class FieldPlateauLayout {
             new Decoration("coulomb_research_bench.png", BENCH_X, BENCH_Y, 120, 64),
             new Decoration("coulomb_torsion_balance.png", BALANCE_X, BALANCE_Y, 80, 72),
             new Decoration("tile_field_plateau_rock.png", 240, 1440, 40, 40),
-            new Decoration("tile_field_plateau_rock.png", 1200, 1400, 40, 40),
-            new Decoration("tile_field_plateau_rock.png", 1920, 1400, 40, 40));
+            new Decoration("tile_field_plateau_rock.png", 1200, 1680, 40, 40),
+            new Decoration("tile_field_plateau_rock.png", 1920, 1640, 40, 40));
 
     // Field strips span the walkable shelf. In between, the path climbs to
     // overlooks with room to pass the NPCs and optional enemy encounters.
