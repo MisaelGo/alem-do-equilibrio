@@ -180,6 +180,7 @@ public class SaveManager {
         lines.add("chamberMonolithActivated=" + progress.isChamberMonolithActivated());
         lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
         lines.add("ruinsDiscoveryCompleted=" + progress.hasCompletedRuinsDiscovery());
+        lines.add("coulombMonolithActivated=" + progress.isCoulombMonolithActivated());
         lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
         int crossed = progress.getFieldSectorsCompleted();
         lines.add("plateauLastSector=" + (crossed == 0 ? "NONE" : Id.values()[crossed - 1].name()));
@@ -509,6 +510,7 @@ public class SaveManager {
         int seals = values.containsKey("ruinsSealsCompleted")
                 ? parseInteger(values.get("ruinsSealsCompleted"), "ruinsSealsCompleted")
                 : (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) ? 2 : 0);
+        boolean coulombMonolith = parseBoolean(values.getOrDefault("coulombMonolithActivated", "false"), "coulombMonolithActivated");
         boolean ruinsMonolith = parseBoolean(values.getOrDefault("ruinsMonolithActivated", "false"), "ruinsMonolithActivated");
         if (seals < 0 || seals > 2 || (seals > 0 && !learnedTopics.contains(KnowledgeTopic.KNOW_POTENTIAL))
                 || (ruinsMonolith && seals != 2)
@@ -562,6 +564,7 @@ public class SaveManager {
         progress.restoreEndingNarrative(guardianAftermath, fragmentRecovery, chapterCompleted ? 3 : endingDialogues);
         if (guardianIntro || bossDefeated) progress.markGuardianIntroSeen();
         progress.restoreRuins(seals, ruinsMonolith);
+        progress.restoreCoulombMonolith(coulombMonolith);
         if (ruinsDiscovery) progress.completeRuinsDiscovery();
         progress.restoreCorridor(corridor);
         for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
