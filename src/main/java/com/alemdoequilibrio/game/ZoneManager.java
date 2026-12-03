@@ -97,6 +97,8 @@ public class ZoneManager {
     private final ChapterProgress chapterProgress;
 
     private Group coulombPositive, coulombNegative, coulombArc;
+    private record PlateauRedPylon(ImageView sprite, double x, double footY, double height) {}
+    private final java.util.List<PlateauRedPylon> plateauRedPylons = new java.util.ArrayList<>();
     private Circle positiveLamp, negativeLamp;
 
     private Group ceramicPileVisual;
@@ -173,6 +175,7 @@ public class ZoneManager {
         returnArea = null;
         checkpointArea = null;
 
+        plateauRedPylons.clear();
         coulombPositive = null;
         coulombNegative = null;
         coulombArc = null;
@@ -911,6 +914,13 @@ public class ZoneManager {
 
     /** Ordena apenas o obelisco azul em relação ao herói, usando a base móvel. */
     void updateBlueObeliskDepth(Node hero, double heroX, double heroY) {
+        if (currentZone == ExplorationZone.FIELD_PLATEAU) {
+            for (var pylon : plateauRedPylons) {
+                boolean behind = plateauRedObeliskOccludes(heroX, heroY, pylon.x(), pylon.footY(), pylon.height());
+                pylon.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder());
+            }
+            return;
+        }
         if (currentZone != ExplorationZone.COULOMB_VALLEY || coulombNegative == null) return;
         boolean behind = blueObeliskOccludes(heroX, heroY, coulombNegative.getLayoutX(), coulombNegative.getLayoutY());
         var nodes = worldLayer.getChildren();
@@ -923,6 +933,11 @@ public class ZoneManager {
             nodes.remove(coulombNegative);
             nodes.add(Math.min(blueOriginalIndex, nodes.size()), coulombNegative);
         }
+    }
+
+    static boolean plateauRedObeliskOccludes(double heroX, double heroY, double x, double footY, double height) {
+        return heroX + 40 > x - 24 && heroX < x + 24
+                && heroY + 40 > footY - height && heroY + 40 <= footY;
     }
 
     static boolean blueObeliskOccludes(double heroX, double heroY, double blueX, double blueY) {
@@ -980,10 +995,6 @@ public class ZoneManager {
             worldLayer.getChildren().add(sprite);
         }
 
-        interactables.add(new SceneryInteractable("o monólito do Planalto",
-                FieldPlateauLayout.MONOLITH_INTERACTION,
-                FieldPlateauLayout.MONOLITH_X, FieldPlateauLayout.MONOLITH_Y + FieldPlateauLayout.MONOLITH_HEIGHT - 28,
-                FieldPlateauLayout.MONOLITH_WIDTH, 28));
 
         for (var sector : PlanaltoSectors.ALL) {
             worldLayer.getChildren().add(new PlateauFieldView(sector));
@@ -993,6 +1004,7 @@ public class ZoneManager {
                 double height = 48 * sprite.getImage().getHeight() / sprite.getImage().getWidth();
                 sprite.relocate(pylon.x() - 24, pylon.footY() - height);
                 worldLayer.getChildren().add(sprite);
+                if (pylon.positive()) plateauRedPylons.add(new PlateauRedPylon(sprite, pylon.x(), pylon.footY(), height));
             }
         }
 
