@@ -31,5 +31,9 @@ class FragmentVaultChecks {
             assertFalse(collision.collides(x, 520, 40, 40));
         assertTrue(collision.collides(0, 120, 1, 1));
         assertFalse(collision.collides(0, 480, 1, 1));
+        assertFalse(collision.collides(FragmentVaultLayout.WIDTH - 40, 460, 40, 40));
+        assertTrue(collision.collides(FragmentVaultLayout.WIDTH - 1, 120, 1, 1));
+        for (int x = 940; x <= FragmentVaultLayout.WIDTH - 40; x += 10)
+            assertFalse(collision.collides(x, 520, 40, 40));
     }
 }
