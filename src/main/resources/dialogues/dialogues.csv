@@ -243,22 +243,25 @@ VECTOR_CORRIDOR_HINT;Vetor;Qual luz ainda está laranja? Afaste a torre daquele 
 VECTOR_CORRIDOR_HINT;Vetor;Olhe as cargas das torres: +1 na laranja e −2 na azul, na mesma unidade. O menos indica atração pelo quadradinho positivo. O 2 explica por que a azul sente o dobro da força à mesma distância.
 VECTOR_CORRIDOR_COMPLETE;Vetor;Ouviu o clique? Os freios prenderam as torres e o circuito desligou a barreira. O caminho para o Planalto está livre.
 
-VECTOR_FIELD;Vetor;Lembra dos trilhos do Vale? Lá você movia as fontes para mudar a força. Aqui as fontes ficam no lugar. Quem vai mudar de carga é você.
-VECTOR_FIELD;Herói;Então o que essas setas medem?
-VECTOR_FIELD;Vetor;O campo elétrico, E. A seta mostra para onde uma carga positiva seria empurrada. A força é F = qE. Inverta o sinal da carga e a força inverte o sentido.
-VECTOR_FIELD;Vetor;Siga a indicação de entrada. Na faixa, use 1 para ficar positivo, 2 para negativo e 3 para neutro. Você ainda pode andar enquanto o campo age.
-VECTOR_FIELD;Herói;Primeiro vou deixar o campo me levar. Se a próxima seta apontar para trás, troco o sinal.
-VECTOR_FIELD;Vetor;Isso. Pegue impulso desde a entrada. Na terceira faixa há dois campos ao mesmo tempo. Veja para onde a soma das setas empurra você.
-VECTOR_FIELD_HINT_1;Vetor;Entre pelo oeste e use 1. Deixe o campo empurrar você por pelo menos metade do caminho até a margem leste.
-VECTOR_FIELD_HINT_2;Vetor;A seta aponta para oeste e a margem fica a leste. Volte à entrada da segunda faixa e experimente a carga negativa com 2.
-VECTOR_FIELD_HINT_3;Vetor;As componentes leste e oeste se anulam. As duas componentes para o norte se somam. Com 3 você pode seguir em frente sem desvio.
+VECTOR_FIELD;Vetor;Você conseguiu liberar o Vale! Mas o tremor também afetou os equipamentos daqui.
+VECTOR_FIELD;Herói;O que aconteceu com a passagem?
+VECTOR_FIELD;Vetor;Os obeliscos mantêm três faixas de campo elétrico. A força pode ajudar ou dificultar a travessia.
+VECTOR_FIELD;Herói;Como nos trilhos do Vale?
+VECTOR_FIELD;Vetor;Sim. O campo E indica a força por unidade de carga positiva. Pela relação F = qE, o sinal da sua carga determina o sentido da força.
+VECTOR_FIELD;Herói;Então posso mudar a carga sem mover os obeliscos?
+VECTOR_FIELD;Vetor;Exato. Use 1 para positivo, 2 para negativo e 3 para neutro. Observe as setas e experimente. Na última faixa, considere os dois campos juntos.
+VECTOR_FIELD_HINT_1;Vetor;Compare o sentido das setas com o da travessia. Qual sinal faz a força apontar para a saída?
+VECTOR_FIELD_HINT_2;Vetor;O campo mudou de sentido. O que acontece com a força se você trocar o sinal da carga?
+VECTOR_FIELD_HINT_3;Vetor;Compare as componentes dos dois campos. Que carga permite atravessar sem sofrer a força resultante?
 VECTOR_FIELD_DONE;Vetor;Você chegou até a última margem. Conte a Íon como fez para atravessar.
 ION_FIELD_WAIT;Íon;Encontre Vetor e atravesse as três faixas. Quando voltar, quero ouvir o que aconteceu com a sua carga.
-ION_INTRO_II;Íon;Vi você cruzar a faixa das duas fontes. Se você ficar neutro ali, o campo some?
-ION_INTRO_II;Herói;Não. As fontes continuam lá. É a força elétrica sobre mim que cai a zero.
-ION_INTRO_II;Íon;Vamos testar essa leitura. Se conseguir prever a força, posso ensinar o Impulso de Campo.
-ION_FIELD_RETRY;Íon;Lembre da segunda faixa. Trocar o sinal da carga inverteu a força. Quando quiser, tente de novo.
-ION_FIELD_DONE;Íon;O Impulso de Campo é seu. A passagem para as Ruínas Equipotenciais está livre.
+ION_INTRO_II;Íon;Pelo visto você sobreviveu aos obeliscos. O que mudou de uma faixa para outra?
+ION_INTRO_II;Herói;O sentido do campo e a força que ele exercia sobre mim.
+ION_INTRO_II;Íon;Muito bem. Quero saber se você consegue explicar suas escolhas. Passe no teste e ensino o Impulso de Campo.
+ION_FIELD_RETRY;Íon;Relembre as três travessias. O campo não muda só porque você muda de carga. Pode tentar novamente.
+ION_FIELD_DONE;Íon;Você conquistou o Impulso de Campo. Nas Ruínas Equipotenciais, Sera vai mostrar outra maneira de entender os efeitos das cargas.
+ION_FIELD_DONE;Herói;Outra maneira?
+ION_FIELD_DONE;Íon;Até aqui você observou forças e direções. Lá, vai investigar a energia. Boa viagem!
 FIELD_EXIT_NEED_SECTORS;Herói;Ainda preciso alcançar as três margens indicadas por Vetor.
 SERA_POTENTIAL;Sera;Pare. Não dê mais nenhum passo, a menos que saiba exatamente onde está pisando, viajante.
 SERA_POTENTIAL;Herói;O chão deste santuário... está marcado por anéis e arcos concêntricos de luz.
@@ -331,3 +334,5 @@ FIELD_EXIT_NEED_VETOR;Herói;Antes de seguir às ruínas, preciso conversar com 
 FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e aprender o Impulso de Campo.
 RUINS_EXIT_NEED_SERA;Herói;Antes de enfrentar o Guardião, preciso conversar com Sera e compreender o potencial elétrico.
 RUINS_EXIT_NEED_ION;Herói;Preciso passar no último teste do Íon e aprender o Escudo Equipotencial antes de enfrentar o Guardião.
+PLATEAU_MONOLITH_INTERACTION;Herói;Um monólito como o do Vale. Este terraço fica fora dos campos.
+PLATEAU_MONOLITH_REPEAT;Herói;Aqui posso descansar antes de seguir às ruínas.

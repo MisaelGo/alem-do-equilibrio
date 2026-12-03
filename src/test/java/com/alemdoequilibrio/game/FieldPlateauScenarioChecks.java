@@ -12,8 +12,10 @@ class FieldPlateauScenarioChecks {
         int tile = FieldPlateauLayout.TILE_SIZE;
         int columns = (int) ZoneManager.WORLD_WIDTH / tile;
         int rows = (int) ZoneManager.WORLD_HEIGHT / tile;
-        var bases = PlanaltoSectors.ALL.stream().flatMap(s -> FieldPlateauLayout.pylons(s).stream())
-                .map(FieldPlateauLayout.Pylon::base).toList();
+        var bases = java.util.stream.Stream.concat(
+                PlanaltoSectors.ALL.stream().flatMap(s -> FieldPlateauLayout.pylons(s).stream())
+                        .map(FieldPlateauLayout.Pylon::base),
+                FieldPlateauLayout.DECORATIONS.stream().map(FieldPlateauLayout.Decoration::base)).toList();
         int previousMiddle = 39;
         for (int col = 0; col < columns; col++) {
             int first = rows, last = -1;
@@ -58,6 +60,49 @@ class FieldPlateauScenarioChecks {
                     assertTrue(sector.active().contains(x, y));
                 }
             }
+        }
+    }
+    @Test
+    void enemiesAndMonolithApproachAreAccessibleFromTheEntrance() {
+        CollisionManager collisions = new CollisionManager();
+        collisions.loadZone(ExplorationZone.FIELD_PLATEAU, List.of());
+        int[][] targets = {
+                {FieldPlateauLayout.SPARK_X, FieldPlateauLayout.SPARK_Y},
+                {FieldPlateauLayout.DIPOLE_X, FieldPlateauLayout.DIPOLE_Y},
+                {FieldPlateauLayout.CONDUCTOR_X, FieldPlateauLayout.CONDUCTOR_Y},
+                {FieldPlateauLayout.CHARGE_X, FieldPlateauLayout.CHARGE_Y},
+                {FieldPlateauLayout.MONOLITH_CHECKPOINT_X, FieldPlateauLayout.MONOLITH_CHECKPOINT_Y}
+        };
+        // Sample the configuration space of a full-sized hero on a 20 px grid.
+        int cols = (int) ZoneManager.WORLD_WIDTH / 20;
+        int rows = (int) ZoneManager.WORLD_HEIGHT / 20;
+        boolean[][] visited = new boolean[cols][rows];
+        var queue = new java.util.ArrayDeque<int[]>();
+        queue.add(new int[]{3, 78});
+        visited[3][78] = true;
+        int[][] directions = {{1,0},{-1,0},{0,1},{0,-1}};
+        while (!queue.isEmpty()) {
+            var point = queue.removeFirst();
+            for (var d : directions) {
+                int x = point[0] + d[0], y = point[1] + d[1];
+                if (x < 0 || y < 0 || x >= cols - 1 || y >= rows - 1 || visited[x][y]) continue;
+                if (collisions.collides(x * 20, y * 20, 40, 40)) continue;
+                visited[x][y] = true;
+                queue.add(new int[]{x,y});
+            }
+        }
+        for (var target : targets) {
+            assertFalse(collisions.collides(target[0], target[1], 40, 40),
+                    "Blocked target at " + target[0] + "," + target[1]);
+            assertTrue(visited[target[0] / 20][target[1] / 20],
+                    "Unreachable target at " + target[0] + "," + target[1]);
+            for (var sector : PlanaltoSectors.ALL) {
+                assertFalse(sector.active().contains(target[0] + 20, target[1] + 20));
+            }
+        }
+        assertTrue(visited[147][78], "Eastern approach must remain reachable");
+        for (var decoration : FieldPlateauLayout.DECORATIONS) {
+            assertNotNull(getClass().getResource("/images/" + decoration.image()));
         }
     }
 }

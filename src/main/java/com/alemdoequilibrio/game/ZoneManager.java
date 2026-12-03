@@ -976,9 +976,18 @@ public class ZoneManager {
      */
     private void buildFieldPlateau() {
 
-        addZoneTitle(
-                "PLANALTO DO CAMPO"
-        );
+        for (var decoration : FieldPlateauLayout.DECORATIONS) {
+            ImageView sprite = coulombSprite(decoration.image(), decoration.width());
+            sprite.setFitHeight(decoration.height());
+            sprite.setPreserveRatio(false);
+            sprite.relocate(decoration.x(), decoration.y());
+            worldLayer.getChildren().add(sprite);
+        }
+
+        interactables.add(new SceneryInteractable("o monólito do Planalto",
+                FieldPlateauLayout.MONOLITH_INTERACTION,
+                FieldPlateauLayout.MONOLITH_X, FieldPlateauLayout.MONOLITH_Y + FieldPlateauLayout.MONOLITH_HEIGHT - 28,
+                FieldPlateauLayout.MONOLITH_WIDTH, 28));
 
         for (var sector : PlanaltoSectors.ALL) {
             worldLayer.getChildren().add(new PlateauFieldView(sector));
