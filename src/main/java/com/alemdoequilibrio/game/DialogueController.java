@@ -446,18 +446,20 @@ public class DialogueController {
                         speaker
                 );
 
-        if (portraitPath == null) {
+        if (portraitPath == null || DialogueController.class.getResource(portraitPath) == null) {
 
             hidePortrait();
 
             return;
         }
 
-        portraitView.setImage(
-                resourceManager.getImage(
-                        portraitPath
-                )
-        );
+        var image = resourceManager.getImage(portraitPath);
+        portraitView.setViewport(null);
+        if (VETOR_PORTRAIT.equals(portraitPath)) {
+            // Recorta somente margens alfa; mantém a proporção e os pixels originais.
+            portraitView.setViewport(opaqueBounds(image));
+        }
+        portraitView.setImage(image);
 
         portraitFrame.setVisible(
                 true
@@ -466,6 +468,21 @@ public class DialogueController {
         portraitFrame.setManaged(
                 true
         );
+    }
+
+    static javafx.geometry.Rectangle2D opaqueBounds(javafx.scene.image.Image image) {
+        var pixels = image.getPixelReader();
+        int width = (int) image.getWidth(), height = (int) image.getHeight();
+        if (pixels == null) return new javafx.geometry.Rectangle2D(0, 0, width, height);
+        int left = width, top = height, right = -1, bottom = -1;
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
+            if ((pixels.getArgb(x, y) >>> 24) > 16) {
+                left = Math.min(left, x); top = Math.min(top, y);
+                right = Math.max(right, x); bottom = Math.max(bottom, y);
+            }
+        }
+        if (right < left) return new javafx.geometry.Rectangle2D(0, 0, width, height);
+        return new javafx.geometry.Rectangle2D(left, top, right - left + 1, bottom - top + 1);
     }
 
     private String getPortraitPath(
@@ -505,10 +522,10 @@ public class DialogueController {
                     MARA_PORTRAIT;
 
             case "soldado próton" ->
-                    "/images/npc_proton_warrior.png";
+                    "/images/proton_soldier_dialogue.png";
 
             case "soldado elétron" ->
-                    "/images/npc_electron_warrior.png";
+                    "/images/electron_soldier_dialogue.png";
 
             default ->
                     null;
