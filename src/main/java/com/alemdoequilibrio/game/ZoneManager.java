@@ -976,9 +976,13 @@ public class ZoneManager {
      */
     private void buildFieldPlateau() {
 
-        addZoneTitle(
-                "PLANALTO DO CAMPO"
-        );
+        for (var decoration : FieldPlateauLayout.DECORATIONS) {
+            ImageView sprite = coulombSprite(decoration.image(), decoration.width());
+            sprite.setFitHeight(decoration.height());
+            sprite.setPreserveRatio(false);
+            sprite.relocate(decoration.x(), decoration.y());
+            worldLayer.getChildren().add(sprite);
+        }
 
         for (var sector : PlanaltoSectors.ALL) {
             worldLayer.getChildren().add(new PlateauFieldView(sector));
