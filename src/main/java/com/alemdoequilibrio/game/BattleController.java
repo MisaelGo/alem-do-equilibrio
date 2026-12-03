@@ -133,7 +133,7 @@ public class BattleController {
         performPlayerAttack(0);
     }
 
-    /** Analisar é uma ação sem ataque ou defesa: o inimigo ainda joga. */
+    /** Analisar não ataca; o herói observa em guarda e o inimigo joga. */
     public boolean performAnalyze() {
         ensureBattleInProgress();
         ensureTurn(BattleTurn.PLAYER_TURN);
@@ -142,6 +142,7 @@ public class BattleController {
             return false;
         }
         enemyAnalyzed = true;
+        hero.activateObservationGuard();
         actionFeedback = "Análise concluída. Informações do inimigo reveladas.";
         currentTurn = BattleTurn.ENEMY_TURN;
         return true;
@@ -280,6 +281,7 @@ public class BattleController {
     private void updateTemporaryEffects() {
         hero.expireEquipotentialShield();
         hero.expireGrounding();
+        hero.expireObservationGuard();
     }
 
     private void ensureBattleInProgress() {
