@@ -66,6 +66,18 @@ final class NarrativeFlowRevisionChecks {
         } finally { Files.deleteIfExists(path); }
     }
 
+    @Test void coulombMonolithUsesHistoryWithoutRequiringOptionalTrailVisit() {
+        var p = new ChapterProgress();
+        var repo = new DialogueRepository();
+        assertEquals("COULOMB_MONOLITH_FIRST", ExplorationController.coulombMonolithDialogue(p));
+        assertTrue(repo.hasDialogue(ExplorationController.coulombMonolithDialogue(p)));
+        p.activateMonolithCheckpoint();
+        assertEquals("COULOMB_MONOLITH_INTERACTION", ExplorationController.coulombMonolithDialogue(p));
+        p.reachCheckpoint(ExplorationZone.COULOMB_VALLEY);
+        assertEquals("COULOMB_MONOLITH_REPEAT", ExplorationController.coulombMonolithDialogue(p));
+        assertTrue(repo.hasDialogue(ExplorationController.coulombMonolithDialogue(p)));
+    }
+
     @Test void endingResumesAtFirstUnfinishedDialogueAfterReload() throws Exception {
         var p = new ChapterProgress();
         var hero = new Hero(0,0,200);
