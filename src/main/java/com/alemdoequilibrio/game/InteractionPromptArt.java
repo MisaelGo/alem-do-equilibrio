@@ -26,8 +26,9 @@ final class InteractionPromptArt extends Pane {
         textLabel.setWrapText(true);
         textLabel.setMinSize(0, 0);
         textLabel.setPrefSize(WIDTH * .64, height * .48);
-        textLabel.setMaxSize(WIDTH * .64, height * .40);
+        textLabel.setMaxSize(WIDTH * .64, height * .48);
         textLabel.relocate(WIDTH * .287, height * .26);
+        textLabel.setTextOverrun(javafx.scene.control.OverrunStyle.CLIP);
         getChildren().addAll(background, textLabel);
         setMinSize(WIDTH, height);
         setPrefSize(WIDTH, height);
@@ -36,12 +37,15 @@ final class InteractionPromptArt extends Pane {
     }
     Label textLabel() { return textLabel; }
     void setPrompt(String text) {
-        String compact = text
+        textLabel.setText(compactText(text));
+    }
+
+    static String compactText(String text) {
+        return text
                 .replace("o Monólito de Coulomb", "monólito")
                 .replace("o monólito do Planalto", "monólito")
                 .replace("o monólito das Ruínas", "monólito")
                 .replace("a bancada de pesquisa", "bancada")
                 .replace("o pesquisador", "Vetor");
-        textLabel.setText(compact);
     }
 }
