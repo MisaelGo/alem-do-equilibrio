@@ -45,13 +45,13 @@ final class FieldPlateauLayout {
     static final int MONOLITH_X = 2680, MONOLITH_Y = 1320;
     static final int MONOLITH_WIDTH = 80, MONOLITH_HEIGHT = 100;
     static final String MONOLITH_INTERACTION = "PLATEAU_MONOLITH_INTERACTION";
-    static final int MONOLITH_CHECKPOINT_X = 2700, MONOLITH_CHECKPOINT_Y = 1440;
+    static final int MONOLITH_CHECKPOINT_X = 2700, MONOLITH_CHECKPOINT_Y = 1420;
 
     record Decoration(String image, double x, double y, double width, double height) {
         Rectangle2D base() { return new Rectangle2D(x, y + height - 16, width, 16); }
     }
     static final List<Decoration> DECORATIONS = List.of(
-            new Decoration("coulomb_monolith.png", MONOLITH_X, MONOLITH_Y, MONOLITH_WIDTH, MONOLITH_HEIGHT),
+            new Decoration("monolito_isolante.png", MONOLITH_X, MONOLITH_Y, MONOLITH_WIDTH, MONOLITH_HEIGHT),
             new Decoration("coulomb_research_bench.png", BENCH_X, BENCH_Y, 120, 64),
             new Decoration("coulomb_torsion_balance.png", BALANCE_X, BALANCE_Y, 80, 72),
             new Decoration("tile_field_plateau_rock.png", 240, 1440, 40, 40),
