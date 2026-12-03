@@ -24,6 +24,8 @@ class ChamberEndingChecks {
         assertFalse(progress.completeChapter());
         assertTrue(progress.crossFinalWhiteExit());
         assertFalse(progress.crossFinalWhiteExit());
+        assertFalse(progress.completeChapter());
+        for (int i = 0; i < 3; i++) assertTrue(progress.completeEndingDialogue(i));
         assertTrue(progress.completeChapter());
         assertFalse(progress.completeChapter());
     }
@@ -54,7 +56,11 @@ class ChamberEndingChecks {
                 assertTrue(progress.recoverFragment());
             }
             if (stage == 1) assertTrue(progress.crossFinalWhiteExit());
-            if (stage == 2) assertTrue(progress.completeChapter());
+            if (stage == 2) {
+                assertFalse(progress.completeChapter());
+                for (int i = 0; i < 3; i++) assertTrue(progress.completeEndingDialogue(i));
+                assertTrue(progress.completeChapter());
+            }
         }
     }
 

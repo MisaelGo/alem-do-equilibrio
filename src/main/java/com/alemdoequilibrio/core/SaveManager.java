@@ -173,6 +173,7 @@ public class SaveManager {
         lines.add("chapterCompleted=" + progress.isChapterCompleted());
         lines.add("finalWhiteExitCrossed=" + progress.hasCrossedFinalWhiteExit());
         lines.add("sanctuaryIntroSeen=" + progress.hasSeenSanctuaryIntro());
+        lines.add("guardianIntroSeen=" + progress.hasSeenGuardianIntro());
         lines.add("guardianAftermathSeen=" + progress.hasSeenGuardianAftermath());
         lines.add("fragmentRecoverySeen=" + progress.hasSeenFragmentRecovery());
         lines.add("endingDialoguesCompleted=" + progress.getEndingDialoguesCompleted());
@@ -525,6 +526,7 @@ public class SaveManager {
                 ? parseBoolean(required(values, "finalWhiteExitCrossed"), "finalWhiteExitCrossed") : chapterCompleted;
         boolean sanctuaryIntro = saveVersion >= 5
                 && parseBoolean(required(values, "sanctuaryIntroSeen"), "sanctuaryIntroSeen");
+        boolean guardianIntro = parseBoolean(values.getOrDefault("guardianIntroSeen", Boolean.toString(bossDefeated)), "guardianIntroSeen");
         boolean guardianAftermath = parseBoolean(values.getOrDefault("guardianAftermathSeen", Boolean.toString(bossDefeated && (fragmentObtained || checkpoint == ExplorationZone.FRAGMENT_VAULT))), "guardianAftermathSeen");
         boolean fragmentRecovery = parseBoolean(values.getOrDefault("fragmentRecoverySeen", Boolean.toString(finalExit)), "fragmentRecoverySeen");
         int endingDialogues = parseInteger(values.getOrDefault("endingDialoguesCompleted", chapterCompleted ? "3" : "0"), "endingDialoguesCompleted");
@@ -556,7 +558,9 @@ public class SaveManager {
 
         progress.restoreChamber(chapterCompleted, chamberMonolith);
         progress.restoreSanctuary(finalExit, chapterCompleted, sanctuaryIntro);
-        progress.restoreEndingNarrative(guardianAftermath, fragmentRecovery, endingDialogues);
+        // A conclusão histórica do capítulo é preservada mesmo se o contador antigo era incompleto.
+        progress.restoreEndingNarrative(guardianAftermath, fragmentRecovery, chapterCompleted ? 3 : endingDialogues);
+        if (guardianIntro || bossDefeated) progress.markGuardianIntroSeen();
         progress.restoreRuins(seals, ruinsMonolith);
         if (ruinsDiscovery) progress.completeRuinsDiscovery();
         progress.restoreCorridor(corridor);

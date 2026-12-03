@@ -944,6 +944,8 @@ public class ExplorationController {
             if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT && "CHAMBER_FRAGMENT".equals(id)) {
                 if (!chapterProgress.isBossDefeated()) {
                     dialogueController.startDialogue("FRAGMENT_LOCKED");
+                } else if (!chapterProgress.hasSeenSanctuaryIntro()) {
+                    startChamberDialogue("FRAGMENT_SANCTUARY_INTRO");
                 } else if (chapterProgress.recoverFragment()) {
                     onProgressChanged.run();
                     hud.playCompletionSound();
@@ -1371,16 +1373,22 @@ public class ExplorationController {
     }
 
     private void startChamberDialogue(String id) {
-        dialogueController.startDialogue(new SceneryInteractable("a Câmara", id, 0, 0, 1, 1));
+        if (dialogueController.hasDialogue(id))
+            dialogueController.startDialogue(new SceneryInteractable("a Câmara", id, 0, 0, 1, 1));
+        else hud.showCeramicAction("Diálogo narrativo indisponível nesta versão.");
     }
 
-    /** Missing narrative IDs must not deadlock the technical flow. */
+    /** Nunca pula uma etapa obrigatória quando o conteúdo está ausente. */
     private void advanceSanctuaryEnding(String id) {
         startChamberDialogue(id);
-        if (!dialogueController.isOpen()) {
-            if ("FINAL_WHITE_EXIT".equals(id)) advanceSanctuaryEnding("CHAPTER_EPILOGUE");
-            else if ("CHAPTER_EPILOGUE".equals(id)) advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
-            else finishSanctuaryEnding();
+    }
+
+    private void resumeSanctuaryEnding() {
+        switch (chapterProgress.getEndingDialoguesCompleted()) {
+            case 0 -> advanceSanctuaryEnding("FINAL_WHITE_EXIT");
+            case 1 -> advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+            case 2 -> advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
+            default -> finishSanctuaryEnding();
         }
     }
 
@@ -1399,8 +1407,7 @@ public class ExplorationController {
             onDialogueStarted.run();
             return true;
         }
-        chapterProgress.markSanctuaryIntroSeen();
-        onProgressChanged.run();
+        // Se faltar o texto, não registra uma conversa que não aconteceu.
         return false;
     }
 
@@ -1428,7 +1435,7 @@ public class ExplorationController {
         }
         if (chapterProgress.crossFinalWhiteExit()) onProgressChanged.run();
         resetKeys();
-        advanceSanctuaryEnding("FINAL_WHITE_EXIT");
+        resumeSanctuaryEnding();
         if (dialogueController.isOpen()) onDialogueStarted.run();
         else if (chapterProgress.isChapterCompleted()) {
             endingJustCompleted = false;
@@ -1590,7 +1597,11 @@ public class ExplorationController {
         }
         if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
-                case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
+                case "GUARDIAN_INTRO" -> {
+                    guardianIntroFinished = true;
+                    if (chapterProgress.markGuardianIntroSeen()) onProgressChanged.run();
+                    return;
+                }
                 case "GUARDIAN_DEFEATED" -> {
                     if (chapterProgress.markGuardianAftermathSeen()) onProgressChanged.run();
                     return;
@@ -2199,11 +2210,16 @@ public class ExplorationController {
         }
 
         if (enemy instanceof BossEnemy) {
+            if (chapterProgress.hasSeenGuardianIntro()) {
+                onEnemyEncounter.accept(enemy);
+                return true;
+            }
             pendingGuardian = enemy;
             guardianIntroFinished = false;
             hud.hideInteractionPrompt();
             startChamberDialogue("GUARDIAN_INTRO");
-            onDialogueStarted.run();
+            if (dialogueController.isOpen()) onDialogueStarted.run();
+            else pendingGuardian = null;
             return true;
         }
         onEnemyEncounter.accept(
@@ -2848,18 +2864,14 @@ public class ExplorationController {
         }
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
                 && chapterProgress.hasCrossedFinalWhiteExit() && !chapterProgress.isChapterCompleted()) {
-            switch (chapterProgress.getEndingDialoguesCompleted()) {
-                case 0 -> advanceSanctuaryEnding("FINAL_WHITE_EXIT");
-                case 1 -> advanceSanctuaryEnding("CHAPTER_EPILOGUE");
-                case 2 -> advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
-                default -> finishSanctuaryEnding();
-            }
-            if (dialogueController.isOpen()) onDialogueStarted.run();
-            else if (chapterProgress.isChapterCompleted()) {
+            resumeSanctuaryEnding();
+            if (dialogueController.isOpen()) { onDialogueStarted.run(); return; }
+            if (chapterProgress.isChapterCompleted()) {
                 endingJustCompleted = false;
                 onChapterCompleted.run();
+                return;
             }
-            return;
+            // Sem o conteúdo obrigatório, mantém exploração disponível e a etapa pendente.
         }
         if (startSanctuaryIntro()) return;
         gameLoop.start();

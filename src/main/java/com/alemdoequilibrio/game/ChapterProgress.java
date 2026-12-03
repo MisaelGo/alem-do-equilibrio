@@ -40,7 +40,13 @@ public class ChapterProgress {
     private boolean crossroadsEliaConsulted;
     private boolean factionConflictResolved;
     private boolean coulombDiscoveryCompleted, fieldDiscoveryCompleted;
-    private boolean guardianAftermathSeen, fragmentRecoverySeen;
+    private boolean guardianIntroSeen, guardianAftermathSeen, fragmentRecoverySeen;
+    public boolean hasSeenGuardianIntro() { return guardianIntroSeen; }
+    public boolean markGuardianIntroSeen() {
+        if (guardianIntroSeen) return false;
+        guardianIntroSeen = true;
+        return true;
+    }
     private int endingDialoguesCompleted;
 
     public boolean hasSeenGuardianAftermath() { return guardianAftermathSeen; }
@@ -389,7 +395,7 @@ public class ChapterProgress {
     }
 
     public boolean completeChapter() {
-        if (!bossDefeated || !fragmentObtained || !finalWhiteExitCrossed || chapterCompleted) return false;
+        if (!bossDefeated || !fragmentObtained || !finalWhiteExitCrossed || endingDialoguesCompleted != 3 || chapterCompleted) return false;
         chapterCompleted = true;
         return true;
     }
@@ -606,6 +612,7 @@ public class ChapterProgress {
         this.factionConflictResolved = false;
         coulombDiscoveryCompleted = false;
         fieldDiscoveryCompleted = false;
+        guardianIntroSeen = false;
         guardianAftermathSeen = false;
         fragmentRecoverySeen = false;
         endingDialoguesCompleted = 0;

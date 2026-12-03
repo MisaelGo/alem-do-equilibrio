@@ -116,4 +116,20 @@ final class RuinsNarrativeRevisionChecks {
         assertFalse(spawn.intersects(body));
         assertFalse(map.collides(spawn.getMinX(),spawn.getMinY(),spawn.getWidth(),spawn.getHeight()));
     }
+    @Test void guardianIntroductionSurvivesDeathAndReload(@TempDir Path dir) throws Exception {
+        var p = new ChapterProgress();
+        var hero = new Hero(0,0,200);
+        assertFalse(p.hasSeenGuardianIntro());
+        assertTrue(p.markGuardianIntroSeen());
+        assertFalse(p.markGuardianIntroSeen());
+        p.markEnemyDefeated(601);
+        p.resetDefeatedEnemiesAfterDeath();
+        var save = new SaveManager(dir.resolve("guardian.txt"));
+        save.save(p,hero);
+        var restored = new ChapterProgress();
+        save.load(restored,hero);
+        assertTrue(restored.hasSeenGuardianIntro());
+        assertFalse(restored.isBossDefeated());
+        assertTrue(restored.getDefeatedEnemyIds().isEmpty());
+    }
 }
