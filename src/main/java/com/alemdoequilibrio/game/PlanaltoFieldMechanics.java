@@ -7,6 +7,11 @@ public final class PlanaltoFieldMechanics {
     public enum Id { FIELD_1, FIELD_2, FIELD_3 }
 
     public record Vector(double x, double y) {
+        public Vector {
+            // Canonicaliza zero: não existe sentido físico para uma componente nula.
+            if (x == 0.0) x = 0.0;
+            if (y == 0.0) y = 0.0;
+        }
         public Vector times(double scale) { return new Vector(x * scale, y * scale); }
         double dot(Vector other) { return x * other.x + y * other.y; }
     }
