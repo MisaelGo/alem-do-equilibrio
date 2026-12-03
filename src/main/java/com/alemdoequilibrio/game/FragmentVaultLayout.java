@@ -1,21 +1,30 @@
 package com.alemdoequilibrio.game;
 
-/** Sala independente, acessível apenas após vencer o Guardião. */
+/** Geometria compartilhada da pequena sala final. As duas portas preservam o contrato do fluxo. */
 final class FragmentVaultLayout {
-    static final int WIDTH = 1280, HEIGHT = 960, TILE = 40;
-    static final int GATE_TOP = 400, GATE_HEIGHT = 160;
-    static final int SPAWN_X = 60, SPAWN_Y = 460;
-    static final int ALTAR_X = 960, ALTAR_FOOT = 520;
+    // Uma única tela lógica: sem deslocamento da câmera.
+    static final int WIDTH = 1280, HEIGHT = 720, TILE = 40;
+    static final int CENTER_X = WIDTH / 2, CENTER_Y = HEIGHT / 2, RADIUS = 300;
+    static final int GATE_TOP = 280, GATE_HEIGHT = 160;
+    static final int EXIT_TOP = GATE_TOP, EXIT_HEIGHT = GATE_HEIGHT, EXIT_X = WIDTH - 40;
+    static final int EXIT_RETURN_X = WIDTH - 100, EXIT_RETURN_Y = CENTER_Y - TILE / 2;
+    static final int SPAWN_X = 60, SPAWN_Y = CENTER_Y - TILE / 2;
+    static final int ALTAR_X = CENTER_X, ALTAR_FOOT = CENTER_Y + 40;
     static final FragmentChamberLayout.Fixture ALTAR = new FragmentChamberLayout.Fixture(
-            FragmentChamberLayout.Kind.ALTAR, ALTAR_X, ALTAR_FOOT, 160, 72);
+            FragmentChamberLayout.Kind.ALTAR, ALTAR_X, ALTAR_FOOT, 120, 64);
 
     static boolean wall(int col, int row) {
-        if (col == 0) return row * TILE < GATE_TOP || row * TILE >= GATE_TOP + GATE_HEIGHT;
-        return col < 0 || col >= WIDTH / TILE - 1 || row < 2 || row >= HEIGHT / TILE - 2;
+        if (col < 0 || col >= WIDTH / TILE || row < 0 || row >= HEIGHT / TILE) return true;
+        double x = (col + .5) * TILE, y = (row + .5) * TILE;
+        if (y >= GATE_TOP && y < GATE_TOP + GATE_HEIGHT) return false;
+        return Math.hypot(x - CENTER_X, y - CENTER_Y) > RADIUS;
     }
 
     static boolean inlay(int col, int row) {
-        return row >= 11 && row <= 12 && col >= 1 && col <= 25;
+        double x = (col + .5) * TILE, y = (row + .5) * TILE;
+        double radius = Math.hypot(x - CENTER_X, y - CENTER_Y);
+        return (radius > 220 && radius < 260)
+                || (Math.abs(y - CENTER_Y) < 20 && Math.abs(x - CENTER_X) > 165);
     }
 
     private FragmentVaultLayout() {}

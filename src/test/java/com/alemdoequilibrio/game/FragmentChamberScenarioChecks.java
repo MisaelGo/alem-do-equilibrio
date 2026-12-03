@@ -30,7 +30,10 @@ class FragmentChamberScenarioChecks {
         }
         for (int y = 0; y < SIZE; y++) {
             assertEquals(y < 1480 || y >= 1680, collisions.collides(0, y, 1, 1));
-            assertEquals(y < EAST_GATE_TOP || y >= EAST_GATE_TOP + EAST_GATE_HEIGHT, collisions.collides(SIZE - 1, y, 1, 1));
+            // O corredor leste é desenhado e colidido por tiles, cujo centro define a abertura.
+            int tileCenterY = (y / TILE) * TILE + TILE / 2;
+            assertEquals(tileCenterY < EAST_GATE_TOP || tileCenterY >= EAST_GATE_TOP + EAST_GATE_HEIGHT,
+                    collisions.collides(SIZE - 1, y, 1, 1));
         }
     }
 

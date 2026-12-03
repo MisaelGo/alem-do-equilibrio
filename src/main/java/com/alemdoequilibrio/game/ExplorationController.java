@@ -1308,6 +1308,55 @@ public class ExplorationController {
         dialogueController.startDialogue(new SceneryInteractable("a Câmara", id, 0, 0, 1, 1));
     }
 
+    /** Missing narrative IDs must not deadlock the technical flow. */
+    private void advanceSanctuaryEnding(String id) {
+        startChamberDialogue(id);
+        if (!dialogueController.isOpen()) {
+            if ("CHAPTER_EPILOGUE".equals(id)) advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
+            else finishSanctuaryEnding();
+        }
+    }
+
+    private void finishSanctuaryEnding() {
+        if (chapterProgress.completeChapter()) {
+            onProgressChanged.run();
+            endingJustCompleted = true;
+        }
+    }
+
+    private boolean startSanctuaryIntro() {
+        if (zoneManager.getCurrentZone() != ExplorationZone.FRAGMENT_VAULT
+                || chapterProgress.hasSeenSanctuaryIntro() || chapterProgress.hasFragmentObtained()) return false;
+        startChamberDialogue("FRAGMENT_SANCTUARY_INTRO");
+        if (dialogueController.isOpen()) {
+            onDialogueStarted.run();
+            return true;
+        }
+        chapterProgress.markSanctuaryIntroSeen();
+        onProgressChanged.run();
+        return false;
+    }
+
+    private boolean handleFinalWhiteExit() {
+        if (!chapterProgress.isBossDefeated() || !chapterProgress.hasFragmentObtained()) {
+            hero.setPosition(FragmentVaultLayout.EXIT_RETURN_X, FragmentVaultLayout.EXIT_RETURN_Y);
+            heroView.setPosition(hero.getX(), hero.getY());
+            resetKeys();
+            hud.showCeramicAction("Recupere o Fragmento antes de atravessar a saída.");
+            updateCamera();
+            return true;
+        }
+        if (chapterProgress.crossFinalWhiteExit()) onProgressChanged.run();
+        resetKeys();
+        advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+        if (dialogueController.isOpen()) onDialogueStarted.run();
+        else if (chapterProgress.isChapterCompleted()) {
+            endingJustCompleted = false;
+            onChapterCompleted.run();
+        }
+        return true;
+    }
+
     public void setOnChapterCompleted(Runnable callback) { onChapterCompleted = Objects.requireNonNull(callback); }
 
     public void showGuardianDefeated() {
@@ -1426,11 +1475,14 @@ public class ExplorationController {
         if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
                 case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
-                case "FRAGMENT_RECOVERED" -> { startChamberDialogue("POST_BOSS_ENDING"); return; }
-                case "POST_BOSS_ENDING" -> {
-                    if (chapterProgress.completeChapter()) { onProgressChanged.run(); endingJustCompleted = true; }
+                case "FRAGMENT_RECOVERED" -> { return; }
+                case "FRAGMENT_SANCTUARY_INTRO" -> {
+                    chapterProgress.markSanctuaryIntroSeen();
+                    onProgressChanged.run();
                     return;
                 }
+                case "CHAPTER_EPILOGUE" -> { advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE"); return; }
+                case "NEXT_CHAPTER_MESSAGE" -> { finishSanctuaryEnding(); return; }
                 case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {
                     if (chapterProgress.activateChamberMonolith()) {
                         hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
@@ -2082,6 +2134,8 @@ public class ExplorationController {
             return false;
         }
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) return handleFinalWhiteExit();
+
         if (zoneManager.getCurrentZone()
                 == ExplorationZone.INSULATOR_TRAIL
                 && !chapterProgress.hasLearned(
@@ -2144,6 +2198,7 @@ public class ExplorationController {
         if (nextZone == ExplorationZone.FRAGMENT_VAULT) {
             chapterProgress.reachCheckpoint(nextZone);
             onProgressChanged.run();
+            startSanctuaryIntro();
         }
 
         // A primeira entrada na Trilha dos Isolantes dispara o aviso
@@ -2577,11 +2632,16 @@ public class ExplorationController {
         }
 
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
-                && chapterProgress.hasFragmentObtained() && !chapterProgress.isChapterCompleted()) {
-            startChamberDialogue("POST_BOSS_ENDING");
-            onDialogueStarted.run();
+                && chapterProgress.hasCrossedFinalWhiteExit() && !chapterProgress.isChapterCompleted()) {
+            advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+            if (dialogueController.isOpen()) onDialogueStarted.run();
+            else if (chapterProgress.isChapterCompleted()) {
+                endingJustCompleted = false;
+                onChapterCompleted.run();
+            }
             return;
         }
+        if (startSanctuaryIntro()) return;
         gameLoop.start();
     }
 

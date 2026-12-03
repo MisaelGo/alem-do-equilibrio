@@ -106,7 +106,7 @@ final class NavigationScenarioChecks {
         assertEquals(ExplorationZone.EQUIPOTENTIAL_RUINS, progress.getCheckpoint());
         progress.markBossDefeated();
         progress.markFragmentObtained();
-        assertEquals(ExplorationZone.EQUIPOTENTIAL_RUINS,
+        assertEquals(ExplorationZone.FRAGMENT_VAULT,
                 ExplorationController.accessibleCheckpoint(progress, hero));
     }
 

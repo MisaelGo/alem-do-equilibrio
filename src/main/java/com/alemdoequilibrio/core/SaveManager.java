@@ -34,7 +34,7 @@ import com.alemdoequilibrio.game.PlanaltoFieldMechanics.Id;
 public class SaveManager {
 
     private static final int
-            SAVE_VERSION = 4;
+            SAVE_VERSION = 5;
 
     private static final int
             CHAPTER = 1;
@@ -171,6 +171,8 @@ public class SaveManager {
         );
 
         lines.add("chapterCompleted=" + progress.isChapterCompleted());
+        lines.add("finalWhiteExitCrossed=" + progress.hasCrossedFinalWhiteExit());
+        lines.add("sanctuaryIntroSeen=" + progress.hasSeenSanctuaryIntro());
         lines.add("chamberMonolithActivated=" + progress.isChamberMonolithActivated());
         lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
         lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
@@ -488,12 +490,18 @@ public class SaveManager {
                 : parseBoolean(required(values, "chapterCompleted"), "chapterCompleted");
         boolean chamberMonolith = saveVersion >= 4
                 && parseBoolean(required(values, "chamberMonolithActivated"), "chamberMonolithActivated");
+        boolean finalExit = saveVersion >= 5
+                ? parseBoolean(required(values, "finalWhiteExitCrossed"), "finalWhiteExitCrossed") : chapterCompleted;
+        boolean sanctuaryIntro = saveVersion >= 5
+                && parseBoolean(required(values, "sanctuaryIntroSeen"), "sanctuaryIntroSeen");
+        if ((finalExit && !fragmentObtained) || (chapterCompleted && !finalExit))
+            throw new SaveFormatException("Saída final incompatível com progresso do capítulo.");
         if (chapterCompleted && !fragmentObtained) {
             throw new SaveFormatException("Capítulo concluído sem Fragmento.");
         }
         if (bossDefeated && !fragmentObtained && checkpoint != ExplorationZone.FRAGMENT_VAULT)
             checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
-        if (fragmentObtained && !chapterCompleted) checkpoint = ExplorationZone.FRAGMENT_VAULT;
+        if (fragmentObtained) checkpoint = ExplorationZone.FRAGMENT_VAULT;
         if (!bossDefeated && checkpoint == ExplorationZone.FRAGMENT_VAULT)
             checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
         progress.restoreFromSave(
@@ -512,6 +520,7 @@ public class SaveManager {
         );
 
         progress.restoreChamber(chapterCompleted, chamberMonolith);
+        progress.restoreSanctuary(finalExit, chapterCompleted, sanctuaryIntro);
         progress.restoreRuins(seals, ruinsMonolith);
         progress.restoreCorridor(corridor);
         for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
