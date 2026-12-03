@@ -34,6 +34,19 @@ public final class PlanaltoFieldMechanics {
         }
     }
 
+    /** Campo local, independentemente da etapa de progresso. */
+    public static Vector localForce(List<Sector> sectors, ChargeType charge, double x, double y) {
+        double fx = 0, fy = 0;
+        for (Sector sector : sectors) {
+            if (sector.active().contains(x, y)) {
+                Vector force = sector.force(charge);
+                fx += force.x();
+                fy += force.y();
+            }
+        }
+        return new Vector(fx, fy);
+    }
+
     private boolean entered;
     private double assisted;
     private double frontier;
@@ -66,11 +79,12 @@ public final class PlanaltoFieldMechanics {
         Vector axis = new Vector(dx / length, dy / length);
         double position = new Vector(nextX - start.x, nextY - start.y).dot(axis);
         double previous = new Vector(x - start.x, y - start.y).dot(axis);
-        if (sector.force(charge).dot(axis) > 0) {
+        if (sector.id == Id.FIELD_3 ? charge == ChargeType.NEUTRAL : sector.force(charge).dot(axis) > 0) {
             assisted += Math.max(0, position - Math.max(frontier, previous));
         }
         frontier = Math.max(frontier, position);
         return sector.arrival.contains(nextX, nextY)
-                && (sector.id == Id.FIELD_3 || assisted >= length * 0.5);
+                && assisted >= length * (sector.id == Id.FIELD_3 ? 0.85 : 0.5)
+                && (sector.id != Id.FIELD_3 || charge == ChargeType.NEUTRAL);
     }
 }
