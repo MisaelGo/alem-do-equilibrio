@@ -226,23 +226,38 @@ ION_FIELD_DONE;Íon;É possível. Procure Sera. Ela conhece aquelas estruturas m
 ION_FIELD_DONE;Herói;Espero que ela consiga descobrir para onde toda essa energia está sendo direcionada.
 ION_FIELD_DONE;Íon;Tenha cuidado, viajante. Se alguém realmente estiver utilizando as anomalias em benefício próprio, provavelmente não ficará satisfeito com a sua investigação.
 FIELD_EXIT_NEED_SECTORS;Herói;Ainda preciso alcançar as três margens indicadas por Vetor.
-SERA_POTENTIAL;Sera;Cuidado! As anomalias romperam a conexão entre dois pares de selos deste santuário.
-SERA_POTENTIAL;Herói;Vetor descobriu que os campos concentram energia em algum lugar. Íon me orientou a procurar você. Podemos descobrir para onde ela vai?
-SERA_POTENTIAL;Sera;Se restaurarmos os selos, talvez. Aqui estudamos o potencial elétrico V: energia potencial por unidade de carga. É um valor escalar, sem direção.
-SERA_POTENTIAL;Herói;Então potencial e energia não são a mesma coisa?
-SERA_POTENTIAL;Sera;Não. Para uma carga q, U = qV. V se mede em volts, q em coulombs e U em joules. A diferença é ΔV = V final − V inicial.
-SERA_POTENTIAL;Sera;Veja os círculos. Cada equipotencial reúne pontos de mesmo potencial. Mantendo a carga fixa, U permanece constante ao longo dela.
-SERA_POTENTIAL;Herói;E o trabalho da força elétrica?
-SERA_POTENTIAL;Sera;Na eletrostática, W = q(V inicial − V final). Para carga fixa, o trabalho total depende apenas dos pontos inicial e final. Entre pontos de mesmo potencial, ele é zero.
-SERA_POTENTIAL;Herói;Mesmo se houver campo elétrico?
-SERA_POTENTIAL;Sera;Sim. Onde não é nulo, o campo é perpendicular à equipotencial e aponta para potenciais menores.
-SERA_POTENTIAL;Herói;Como restauro os selos?
-SERA_POTENTIAL;Sera;Ative o selo inicial, siga a faixa do círculo e ative o final. Faça isso nos dois pares. Se sair da faixa, a segurança do santuário rompe a conexão.
-SERA_POTENTIAL;Herói;Mas o trabalho entre os selos continua zero se eu desviar, certo?
-SERA_POTENTIAL;Sera;Certo, mantendo a carga fixa. Permanecer na faixa é uma exigência do mecanismo, não uma lei física. Restaure os pares e poderemos investigar a energia.
-ION_INTRO_III;Íon;Os selos estão estáveis. Antes de seguir, quero saber se você compreendeu o potencial, a energia e o trabalho elétrico.
-ION_INTRO_III;Herói;É o último teste?
-ION_INTRO_III;Íon;Quatro perguntas, três acertos. Depois ensino uma técnica de proteção para o confronto que nos espera.
+SERA_POTENTIAL;Herói;Com licença. Você é Sera?
+SERA_POTENTIAL;Sera;Sim. Quem deseja saber?
+SERA_POTENTIAL;Herói;Íon me enviou. Estamos investigando as anomalias que estão afetando Eletéria.
+SERA_POTENTIAL;Sera;Então finalmente alguém conseguiu chegar até aqui.
+SERA_POTENTIAL;Herói;Descobrimos que alguém está manipulando os campos elétricos para concentrar energia nesta região.
+SERA_POTENTIAL;Sera;Isso explica muita coisa. Estas ruínas abrigam um antigo santuário utilizado para estudar e controlar a distribuição da energia elétrica.
+SERA_POTENTIAL;Herói;Aconteceu alguma coisa com ele?
+SERA_POTENTIAL;Sera;Sim. As perturbações interromperam a conexão entre os selos que cercam o obelisco central.
+SERA_POTENTIAL;Herói;Podemos restaurar essas conexões?
+SERA_POTENTIAL;Sera;Podemos. Mas antes você precisa compreender como elas funcionam.
+SERA_POTENTIAL;Sera;Observe os círculos ao redor do obelisco. Cada um representa uma região de mesmo potencial elétrico.
+SERA_POTENTIAL;Herói;Potencial elétrico? O que significa isso?
+SERA_POTENTIAL;Sera;É uma medida da energia potencial elétrica por unidade de carga em determinado lugar.
+SERA_POTENTIAL;Herói;Então todos os pontos de um mesmo círculo possuem o mesmo potencial?
+SERA_POTENTIAL;Sera;Exatamente! Chamamos esses caminhos de equipotenciais.
+SERA_POTENTIAL;Herói;E o que acontece se eu caminhar por um desses círculos?
+SERA_POTENTIAL;Sera;Se sua carga permanecer a mesma, sua energia potencial elétrica também permanecerá constante. Nesse percurso, a força elétrica não realiza trabalho.
+SERA_POTENTIAL;Herói;Mesmo existindo um campo elétrico aqui?
+SERA_POTENTIAL;Sera;Sim. O campo aponta para potenciais menores, cruzando esses círculos perpendicularmente, em vez de acompanhá-los.
+SERA_POTENTIAL;Herói;Entendi. Mas como isso ajuda a restaurar os selos?
+SERA_POTENTIAL;Sera;Ative o primeiro selo, siga pelo círculo correspondente e ative o segundo selo quando chegar ao outro lado.
+SERA_POTENTIAL;Herói;E se eu sair do caminho?
+SERA_POTENTIAL;Sera;O mecanismo de segurança interromperá a conexão, e você precisará começar novamente. É uma exigência do santuário.
+SERA_POTENTIAL;Herói;Então preciso restaurar os dois pares de selos?
+SERA_POTENTIAL;Sera;Isso mesmo. Quando conseguir, poderemos investigar para onde toda essa energia está sendo direcionada.
+SERA_POTENTIAL;Herói;Certo. Vou tentar.
+ION_INTRO_III;Íon;Viajante! Sera conseguiu descobrir o que estava acontecendo?
+ION_INTRO_III;Herói;Sim. Alguém está utilizando as anomalias para acumular energia em uma câmara próxima.
+ION_INTRO_III;Íon;Então a situação é mais grave do que imaginávamos.
+ION_INTRO_III;Herói;Preciso chegar até lá.
+ION_INTRO_III;Íon;Antes disso, quero ensinar uma última habilidade. Mas preciso ter certeza de que você compreendeu o funcionamento do santuário.
+ION_INTRO_III;Íon;Quatro perguntas. Acerte pelo menos três e ensinarei o Escudo Equipotencial.
 POST_BOSS_ENDING;Narração;O primeiro fragmento foi encontrado. A jornada continua.
 COULOMB_MONOLITH_INTERACTION;Herói;Olha, outro monólito! Mas a inscrição é diferente daquela que encontrei anteriormente.
 COULOMB_MONOLITH_INTERACTION;Herói;Vamos ver o que está escrito aqui...
@@ -272,39 +287,54 @@ FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e apren
 RUINS_EXIT_NEED_SERA;Herói;Preciso conversar com Sera antes de tentar restaurar o santuário.
 RUINS_EXIT_NEED_ION;Herói;Ainda preciso passar no último teste de Íon e aprender o Escudo Equipotencial.
 PLATEAU_MONOLITH_INTERACTION;Herói;Um monólito. Este terraço fica fora dos campos. Posso registrar meu progresso aqui.
-SERA_RUINS_HINT;Sera;Observe o círculo que une os dois selos do par. Ative o inicial e permaneça na mesma faixa até o final.
-SERA_RUINS_HINT;Sera;Se a conexão se romper, volte ao início daquele par. É o mecanismo de segurança que exige esse percurso.
-SERA_RUINS_DONE;Sera;Os selos voltaram a funcionar. Agora consigo ler o padrão de energia: alguém está concentrando as anomalias na Câmara para fortalecer a si mesmo.
-SERA_RUINS_DONE;Herói;Então a sabotagem da Encruzilhada fazia parte disso?
-SERA_RUINS_DONE;Sera;É uma possibilidade. Não sabemos quem destruiu o Núcleo, mas alguém está aproveitando sua ruptura. Procure Íon perto da saída antes de enfrentar quem estiver na Câmara.
-ION_RUINS_WAIT;Íon;Ainda sinto a instabilidade dos selos. Converse com Sera e restaure os dois pares antes de fazer nosso último teste.
-ION_RUINS_WAIT;Íon;Não quero mandar você para aquela câmara sem preparo.
-ION_RUINS_SUCCESS;Íon;Muito bem. Você conquistou o Escudo Equipotencial.
-ION_RUINS_SUCCESS;Herói;Como ele funciona?
-ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e escolha Escudo Equipotencial antes de uma descarga. Ele reduz pela metade o próximo dano e remove a instabilidade.
-ION_RUINS_SUCCESS;Íon;É uma proteção fictícia de Eletéria, inspirada no equilíbrio de energia ao longo das equipotenciais. Uma equipotencial real não cria um escudo nem anula necessariamente o campo.
-ION_RUINS_SUCCESS;Íon;Além daquelas portas está o Guardião da Ruptura. Observe seus ataques: quando preparar uma descarga, use o escudo e aproveite a abertura para contra-atacar.
-ION_RUINS_SUCCESS;Herói;Cheguei até aqui para recuperar o Fragmento. Não vou voltar agora.
-ION_RUINS_RETRY;Íon;Ainda não. Relembre o que Sera explicou e o que aconteceu entre os selos. Não precisa enfrentar o Guardião despreparado.
-ION_RUINS_RETRY;Herói;Vou rever o que aprendi e tentar novamente.
+SERA_RUINS_HINT;Sera;Ative o primeiro selo e permaneça sobre o mesmo círculo até alcançar o segundo. Faça isso com os dois pares.
+SERA_RUINS_DONE;Sera;Você conseguiu! O santuário voltou a funcionar.
+SERA_RUINS_DONE;Herói;Agora podemos descobrir para onde a energia está indo?
+SERA_RUINS_DONE;Sera;Sim... Mas isso é preocupante.
+SERA_RUINS_DONE;Herói;O que foi?
+SERA_RUINS_DONE;Sera;O santuário está registrando uma transferência contínua de energia para uma antiga câmara além destas ruínas.
+SERA_RUINS_DONE;Herói;Então alguém está acumulando toda essa energia?
+SERA_RUINS_DONE;Sera;Parece que sim. E, pela intensidade dos registros, esse processo já acontece há algum tempo.
+SERA_RUINS_DONE;Herói;Agora tudo começa a fazer sentido. As máquinas sabotadas, as perturbações e os campos manipulados...
+SERA_RUINS_DONE;Sera;Quem estiver naquela câmara parece estar se aproveitando do desequilíbrio de Eletéria.
+SERA_RUINS_DONE;Herói;Quanto mais intensas forem as anomalias, mais energia essa pessoa poderá obter.
+SERA_RUINS_DONE;Sera;Exatamente. Restaurar o equilíbrio pode representar uma ameaça ao seu poder.
+SERA_RUINS_DONE;Herói;Preciso descobrir quem está por trás disso.
+SERA_RUINS_DONE;Sera;Converse com Íon antes de partir. Você precisa estar preparado para o que encontrará naquela câmara.
+ION_RUINS_WAIT;Íon;Ainda não restaurou os selos? Procure Sera. Precisamos compreender o que está acontecendo antes de seguir para aquela câmara.
+ION_RUINS_SUCCESS;Íon;Muito bem, viajante! Agora posso ensinar o Escudo Equipotencial.
+ION_RUINS_SUCCESS;Herói;Como funciona?
+ION_RUINS_SUCCESS;Íon;É uma técnica de proteção inspirada no equilíbrio que você observou no santuário.
+ION_RUINS_SUCCESS;Herói;Ela poderá me proteger durante uma batalha?
+ION_RUINS_SUCCESS;Íon;Sim. Ao utilizá-la, você reduz pela metade o dano do próximo ataque inimigo e elimina a instabilidade que estiver afetando você.
+ION_RUINS_SUCCESS;Herói;Isso certamente será útil.
+ION_RUINS_SUCCESS;Íon;Utilize essa habilidade quando perceber que está prestes a receber um ataque poderoso.
+ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e selecione Escudo Equipotencial. A proteção dura até o fim do turno inimigo. É uma técnica de Eletéria, não uma propriedade real das equipotenciais.
+ION_RUINS_SUCCESS;Herói;O que existe naquela câmara?
+ION_RUINS_SUCCESS;Íon;É uma construção antiga. Há relatos de uma presença poderosa em seu interior, mas ninguém conseguiu investigar de perto.
+ION_RUINS_SUCCESS;Herói;Talvez seja quem está provocando todas essas perturbações.
+ION_RUINS_SUCCESS;Íon;Talvez. Tenha cuidado. Tudo o que aprendeu durante sua jornada poderá ser necessário nesse confronto.
+ION_RUINS_SUCCESS;Herói;Cheguei longe demais para voltar agora.
+ION_RUINS_SUCCESS;Íon;Boa sorte, viajante. Que o equilíbrio esteja com você.
+ION_RUINS_RETRY;Íon;Ainda não está preparado. Relembre o que Sera ensinou sobre os círculos equipotenciais e tente novamente.
 RUINS_EXIT_NEED_SEALS;Herói;Os dois pares de selos precisam estar restaurados antes que eu siga para a Câmara.
-RUINS_MONOLITH_INTERACTION;Herói;Um monólito. É um bom lugar para recuperar as forças antes de enfrentar o Guardião.
-RUINS_MONOLITH_REPEAT;Herói;O monólito continua aqui. Preciso estar preparado para o que vem a seguir.
+RUINS_MONOLITH_INTERACTION;Herói;Um monólito. Posso registrar meu progresso e recuperar minhas forças aqui.
+RUINS_MONOLITH_REPEAT;Herói;Posso registrar meu progresso novamente aqui.
 
-GUARDIAN_INTRO;Narração;Uma luz violeta pulsa atrás do Guardião. O chão estremece.
-GUARDIAN_INTRO;Herói;As máquinas sabotadas, as perturbações e os campos manipulados... Foi você?
-GUARDIAN_INTRO;Guardião;Demoraram a perceber. Sabotei seus equipamentos e intensifiquei as perturbações. Enquanto discutiam entre si, eu aprendi a dominar estas anomalias.
+GUARDIAN_INTRO;Narração;Uma luz violeta pulsa na Câmara. O chão estremece.
+GUARDIAN_INTRO;Herói;Sera descobriu que a energia das anomalias está sendo direcionada para cá. É você quem a está acumulando?
+GUARDIAN_INTRO;Guardião;Sou o Guardião da Ruptura. Sabotei os equipamentos, intensifiquei as perturbações e incentivei as disputas entre as facções. Enquanto discutiam, aprendi a dominar essa energia.
 GUARDIAN_INTRO;Herói;Você destruiu o Núcleo?
-GUARDIAN_INTRO;Guardião;Não fui eu. Mas a ruptura me deu uma oportunidade. Vocês chamam isso de desequilíbrio. Eu chamo de liberdade.
-GUARDIAN_INTRO;Guardião;Enquanto o Núcleo existia, meu poder era limitado. Por que permitiria que o restaurassem?
-GUARDIAN_INTRO;Herói;Então você impediu as investigações para manter seu domínio.
-GUARDIAN_INTRO;Guardião;E agora impedirei você. Mostre se compreendeu as forças que pretende enfrentar.
+GUARDIAN_INTRO;Guardião;Não fui eu. Mas a ruptura me deu uma oportunidade.
+GUARDIAN_INTRO;Guardião;Vocês chamam isso de desequilíbrio. Eu chamo de liberdade. Enquanto aquele Núcleo existia, meu poder era limitado. Por que eu permitiria que vocês o restaurassem?
+GUARDIAN_INTRO;Herói;Então você impediu as investigações para manter seu domínio. Não vou deixar que continue.
+GUARDIAN_INTRO;Guardião;E agora impedirei você de recuperar o Fragmento. Mostre se compreendeu as forças que pretende enfrentar.
 GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia.
-GUARDIAN_DEFEATED;Herói;Ele se aproveitou da ruptura, mas não a provocou. Preciso encontrar o Fragmento.
-FRAGMENT_LOCKED;Herói;O Guardião ainda protege a passagem para o Fragmento. Preciso derrotá-lo primeiro.
+GUARDIAN_DEFEATED;Herói;Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso encontrar o primeiro fragmento.
+FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.
 FRAGMENT_RECOVERED;Narração;O primeiro fragmento do Núcleo repousa nas mãos do viajante. Seu brilho lembra a luz daquela noite.
 FRAGMENT_RECOVERED;Herói;Talvez exista uma ligação com minha chegada. Ainda preciso descobrir.
-CHAMBER_MONOLITH_INTERACTION;Herói;Um último lugar seguro antes do Guardião. Preciso recuperar minhas forças.
+CHAMBER_MONOLITH_INTERACTION;Herói;Um lugar seguro. Preciso recuperar minhas forças antes de investigar esta câmara.
 CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
 
 FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o ar repousa. Uma luz serena envolve o antigo santuário.
@@ -341,3 +371,16 @@ SOLDIER_PEACEFUL_PROTON;Soldado Próton;Boa sorte na sua investigação, viajant
 SOLDIER_PEACEFUL_ELECTRON;Soldado Elétron;Boa sorte na sua investigação, viajante!
 FIELD_EXIT_NEED_DISCOVERY;Herói;Já atravessei os campos. Preciso ouvir o que Vetor descobriu antes de continuar.
 COULOMB_EXIT_NEED_DISCOVERY;Herói;Os obeliscos estão estáveis. Preciso ouvir o que Vetor encontrou nos registros.
+
+RUINS_CENTRAL_OBELISK_UNBRIEFED;Herói;Que obelisco imponente... Parece que todos esses círculos estão relacionados a ele.
+RUINS_CENTRAL_OBELISK_UNBRIEFED;Herói;Estranho. Sua energia parece instável. Talvez Sera saiba o que aconteceu aqui.
+RUINS_CENTRAL_OBELISK_BEFORE;Herói;Que obelisco imponente... Parece que todos esses círculos estão relacionados a ele.
+RUINS_CENTRAL_OBELISK_BEFORE;Herói;Estranho. Sua energia parece instável. Talvez eu descubra alguma coisa quando restaurar os selos.
+RUINS_CENTRAL_OBELISK_AFTER;Herói;O obelisco voltou a funcionar, mas sua energia parece estar sendo direcionada para outro lugar.
+RUINS_CENTRAL_OBELISK_AFTER;Herói;Preciso conversar com Sera.
+RUINS_CENTRAL_OBELISK_RESOLVED;Herói;Então era por aqui que a energia estava sendo direcionada para aquela câmara.
+SERA_RUINS_REPEAT;Sera;A energia está sendo direcionada para a antiga câmara. Converse com Íon e tenha cuidado, viajante.
+ION_RUINS_NEED_DISCOVERY;Íon;Vejo que restaurou os selos. Converse novamente com Sera. Talvez ela tenha descoberto algo importante.
+ION_RUINS_REPEAT;Íon;Boa sorte, viajante. Que o equilíbrio esteja com você.
+RUINS_EXIT_NEED_DISCOVERY;Herói;Os selos estão restaurados. Preciso ouvir o que Sera descobriu antes de seguir.
+RUINS_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon antes de partir.
