@@ -17,20 +17,27 @@ class GuardianBattleChecks {
         for(int i=0;i<20 && !battle.isBattleFinished();i++){
             switch(boss.getPhase()){
                 case POLARITY -> {
-                    battle.setHeroChargeType(boss.getChargeType());
-                    hero.getAbilityBook().equipAbility(pulse);
-                    battle.performPlayerAbility();
+                    if(battle.isAbilityAvailable(pulse)) {
+                        battle.setHeroChargeType(boss.getChargeType());
+                        hero.getAbilityBook().equipAbility(pulse);
+                        assertTrue(battle.performPlayerAbility());
+                    } else {
+                        battle.setHeroChargeType(boss.getChargeType()==ChargeType.POSITIVE?ChargeType.NEGATIVE:ChargeType.POSITIVE);
+                        battle.performPlayerAttack();
+                    }
                 }
                 case FIELD -> {
                     battle.setHeroChargeType(boss.getFieldDirection()==BossEnemy.FieldDirection.LEFT ? ChargeType.NEGATIVE : ChargeType.POSITIVE);
-                    hero.getAbilityBook().equipAbility(impulse);
-                    battle.performPlayerAbility();
+                    if(battle.isAbilityAvailable(impulse)) {
+                        hero.getAbilityBook().equipAbility(impulse);
+                        assertTrue(battle.performPlayerAbility());
+                    } else battle.performPlayerAttack();
                 }
                 case POTENTIAL -> {
                     if(boss.getPotentialCycle()==BossEnemy.PotentialCycle.DISCHARGE){
                         hero.getAbilityBook().equipAbility(shield);
                         battle.performPlayerAbility();
-                    } else battle.performPlayerAttack(20);
+                    } else battle.performPlayerAttack();
                 }
             }
             if(!battle.isBattleFinished()) battle.performEnemyTurn();
