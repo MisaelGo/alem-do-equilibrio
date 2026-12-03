@@ -133,6 +133,26 @@ public final class TileMapRenderer {
                     boolean isWestWall = (col <= 1) && (!hasWestReturn || (row < 36 || row > 41));
                     isWall = isNorthWall || isSouthWall || isWestWall || isEastWall;
                 }
+                if (zone == ExplorationZone.FRAGMENT_VAULT) {
+                    if (isWall) {
+                        boolean rim = !FragmentVaultLayout.wall(col - 1, row)
+                                || !FragmentVaultLayout.wall(col + 1, row)
+                                || !FragmentVaultLayout.wall(col, row - 1)
+                                || !FragmentVaultLayout.wall(col, row + 1);
+                        if (rim) {
+                            gc.drawImage(theme.wall, x, y, tileSize, tileSize);
+                            gc.setFill(javafx.scene.paint.Color.web("#857e71", .40));
+                        } else {
+                            gc.setFill(javafx.scene.paint.Color.web("#181a21"));
+                        }
+                    } else {
+                        gc.drawImage(FragmentVaultLayout.inlay(col, row) ? theme.path : theme.ground,
+                                x, y, tileSize, tileSize);
+                        gc.setFill(javafx.scene.paint.Color.web("#e4d9bb", .27));
+                    }
+                    gc.fillRect(x, y, tileSize, tileSize);
+                    continue;
+                }
                 if (isWall) {
                     gc.drawImage(theme.wall, x, y, tileSize, tileSize);
                     if (zone == ExplorationZone.FRAGMENT_CHAMBER) {
@@ -464,7 +484,12 @@ public final class TileMapRenderer {
                     rm.getImage(TILE_RUINS_GOLD),
                     rm.getImage(TILE_RUINS_WALL)
             );
-            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> new ZoneTheme(
+            case FRAGMENT_VAULT -> new ZoneTheme(
+                    rm.getImage(TILE_RUINS_SLAB),
+                    rm.getImage(TILE_RUINS_GOLD),
+                    rm.getImage(TILE_RUINS_WALL)
+            );
+            case FRAGMENT_CHAMBER -> new ZoneTheme(
                     rm.getImage(TILE_CHAMBER_OBSIDIAN),
                     rm.getImage(TILE_CHAMBER_CORE),
                     rm.getImage(TILE_CHAMBER_WALL)

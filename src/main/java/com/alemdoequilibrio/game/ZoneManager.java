@@ -1539,7 +1539,8 @@ public class ZoneManager {
 
         if (currentZone == ExplorationZone.FRAGMENT_VAULT) {
             exitArea.setId("FINAL_WHITE_EXIT");
-            exitArea.setFill(Color.WHITE);
+            // A passagem é desenhada pelo FragmentVaultView; este retângulo só detecta a transição.
+            exitArea.setFill(Color.TRANSPARENT);
             worldLayer.getChildren().add(exitArea);
             return;
         }
