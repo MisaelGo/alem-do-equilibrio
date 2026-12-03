@@ -179,11 +179,15 @@ VECTOR_COULOMB;Vetor;Mantendo as cargas fixas em valor, quanto mais próximas es
 VECTOR_COULOMB;Herói;Então posso diminuir a força elétrica afastando os obeliscos?
 VECTOR_COULOMB;Vetor;Exatamente! Esse comportamento é descrito pela Lei de Coulomb. Se dobrarmos a distância entre duas cargas, a força elétrica será reduzida a um quarto do valor original.
 VECTOR_COULOMB;Herói;E como isso vai ajudar a consertar os equipamentos?
-VECTOR_COULOMB;Vetor;O tremor deslocou os obeliscos para posições em que as forças elétricas ultrapassam os limites seguros. Por isso, o sistema de segurança foi acionado.
-VECTOR_COULOMB;Herói;Então preciso afastá-los até que as forças diminuam?
-VECTOR_COULOMB;Vetor;Isso mesmo. Observe os indicadores dos trilhos. Quando estiverem verdes, os equipamentos estarão em condições seguras de funcionamento.
+VECTOR_COULOMB;Vetor;Está vendo aquela barreira elétrica? Ela está bloqueando a passagem para o Planalto do Campo.
+VECTOR_COULOMB;Herói;O que os obeliscos têm a ver com ela?
+VECTOR_COULOMB;Vetor;O tremor aproximou os obeliscos das cargas fixas, aumentando a intensidade das forças elétricas. O sistema de segurança detectou esse perigo e ativou a barreira.
+VECTOR_COULOMB;Herói;Então, se eu afastar os obeliscos, as forças elétricas vão diminuir?
+VECTOR_COULOMB;Vetor;Exatamente! Quando as forças atingirem níveis seguros, a barreira será desativada e poderemos atravessar.
+VECTOR_COULOMB;Herói;Como vou saber se afastei o suficiente?
+VECTOR_COULOMB;Vetor;Observe os indicadores dos trilhos. Quando os dois estiverem verdes, a barreira será desativada.
 VECTOR_COULOMB;Herói;Entendi. Vou tentar.
-VECTOR_COULOMB;Vetor;Aproxime-se de cada obelisco e pressione E para afastá-lo.
+VECTOR_COULOMB;Vetor;Aproxime-se de cada obelisco e pressione E para afastá-lo. Quando terminar, volte aqui para analisarmos os registros.
 VECTOR_CORRIDOR_HINT;Vetor;Afaste o obelisco cujo indicador ainda não está verde. Mantidas as cargas, quanto maior a distância, menor a força.
 VECTOR_CORRIDOR_COMPLETE;Vetor;Finalmente! Os instrumentos voltaram a funcionar. Deixe-me analisar os registros...
 VECTOR_CORRIDOR_COMPLETE;Herói;Encontrou alguma coisa?
