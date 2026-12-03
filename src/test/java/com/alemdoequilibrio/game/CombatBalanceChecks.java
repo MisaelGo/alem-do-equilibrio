@@ -82,9 +82,10 @@ class CombatBalanceChecks {
         p.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
         assertFalse(p.activateCoulombMonolith());
         var save=new SaveManager(dir.resolve("balance.txt"));
-        h.setHealth(37); save.save(p,h);
+        h.setHealth(37); h.setChargeType(ChargeType.NEGATIVE); save.save(p,h);
         var restored=new ChapterProgress(); var other=hero(); save.load(restored,other);
         assertTrue(restored.isCoulombMonolithActivated()); assertEquals(37,other.getHealth(),.001);
+        assertEquals(ChargeType.NEGATIVE,other.getChargeType());
         assertFalse(restored.activateCoulombMonolith());
         other.restoreHealth(); assertEquals(100,other.getHealth(),.001);
         assertTrue(restored.activateChamberMonolith()); other.restoreHealth();
@@ -97,9 +98,12 @@ class CombatBalanceChecks {
             turns++;
             var c=CombatBalance.enemyCharge(e);
             boolean aware=profile!=Profile.BEGINNER || turns%2==0;
-            b.setHeroChargeType(aware && c!=ChargeType.NEUTRAL?opposite(c):ChargeType.NEUTRAL);
+            boolean hasPulse=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof RepulsionPulse);
+            boolean control=(profile==Profile.STRATEGIC || profile==Profile.EXPLORER) && hasPulse && c!=ChargeType.NEUTRAL && turns==1;
+            b.setHeroChargeType(control?c:aware && c!=ChargeType.NEUTRAL?opposite(c):ChargeType.NEUTRAL);
             boolean hasImpulse=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof FieldImpulse);
-            if(aware && hasImpulse && CombatBalance.impulseFavorable(h,e))
+            if(control) ability(b,AbilityRegistry.REPULSION_PULSE_ID);
+            else if(aware && hasImpulse && CombatBalance.impulseFavorable(h,e))
                 ability(b,AbilityRegistry.FIELD_IMPULSE_ID);
             else b.performPlayerAttack();
             round(b);
@@ -159,7 +163,7 @@ class CombatBalanceChecks {
             System.out.printf("JOURNEY %s trail exit HP=%.1f%n",profile,h.getHealth());
             turns+=common(h,new WanderingSpark(302),profile);
             turns+=common(h,new UncontrolledCharge(301,ChargeType.POSITIVE),profile);
-            learn(h,AbilityRegistry.REPULSION_PULSE_ID);
+            p.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS); Merchant.restoreEarnedRewards(h,p);
             turns+=common(h,new UncontrolledCharge(303,ChargeType.NEGATIVE),profile);
             System.out.printf("JOURNEY %s crossroads exit HP=%.1f%n",profile,h.getHealth());
             turns+=common(h,new CorruptedDipole(401,ChargeType.POSITIVE),profile);
@@ -169,14 +173,14 @@ class CombatBalanceChecks {
             if(all) turns+=common(h,new WanderingSpark(503),profile);
             turns+=common(h,new CorruptedDipole(501,ChargeType.NEGATIVE),profile);
             turns+=common(h,new UnstableConductor(502),profile);
-            learn(h,AbilityRegistry.FIELD_IMPULSE_ID);
+            p.completeQuiz(KnowledgeTopic.KNOW_FIELD); Merchant.restoreEarnedRewards(h,p);
             turns+=common(h,new UncontrolledCharge(504,ChargeType.POSITIVE),profile);
             System.out.printf("JOURNEY %s plateau exit HP=%.1f%n",profile,h.getHealth());
             turns+=common(h,new UnstableConductor(601),profile);
             turns+=common(h,new CorruptedDipole(602,ChargeType.POSITIVE),profile);
             p.learn(KnowledgeTopic.KNOW_POTENTIAL); p.completeRuinsSeal(0); p.completeRuinsSeal(1);
             assertTrue(p.activateRuinsMonolith()); CombatBalance.healRegular(h);
-            learn(h,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID);
+            p.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL); Merchant.restoreEarnedRewards(h,p);
             System.out.printf("JOURNEY %s ruins exit HP=%.1f%n",profile,h.getHealth());
             assertTrue(p.activateChamberMonolith()); h.restoreHealth();
             turns+=boss(h,profile);
@@ -184,5 +188,22 @@ class CombatBalanceChecks {
             assertTrue(p.hasFragmentObtained());
             System.out.printf("JOURNEY RESULT %s actions=%d HP=%.2f%n",profile,turns,h.getHealth());
         }
+    }
+    @Test void failedAttemptRespawnsWithoutLosingProgressAndNewBossStartsClean() {
+        var h=hero(); var p=new ChapterProgress();
+        ExplorationController.prepareBossPreviewProgress(p,h);
+        p.markEnemyDefeated(201); p.markEnemyDefeated(602);
+        assertTrue(p.activateChamberMonolith());
+        var old=new BossEnemy(701,"Guardião",5,100);
+        var b=new BattleController(h,old);
+        while(!b.isBattleFinished()) { b.performPlayerAttack(); round(b); }
+        assertEquals(BattleController.BattleResult.DEFEAT,b.getResult());
+        p.resetDefeatedEnemiesAfterDeath(); h.restoreHealth(); h.setChargeType(ChargeType.NEUTRAL);
+        assertEquals(100,h.getHealth(),.001); assertFalse(h.isUnstable());
+        assertTrue(p.getDefeatedEnemyIds().isEmpty());
+        assertEquals(3,h.getAbilityBook().getAbilities().size());
+        assertTrue(p.ruinsStabilized()); assertTrue(p.isChamberMonolithActivated());
+        assertTrue(ExplorationController.canFaceBoss(p,h));
+        assertTrue(boss(h,Profile.STRATEGIC)<20);
     }
 }
