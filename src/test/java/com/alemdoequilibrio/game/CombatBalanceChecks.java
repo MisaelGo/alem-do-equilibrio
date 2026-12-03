@@ -92,15 +92,22 @@ class CombatBalanceChecks {
         assertTrue(restored.activateChamberMonolith()); other.restoreHealth();
         assertFalse(restored.activateChamberMonolith());
     }
-    private static int common(Hero h,Enemy e,Profile profile) {
+    private static int common(Hero h,Enemy e,Profile profile) { return common(h,e,profile,false); }
+    private static int common(Hero h,Enemy e,Profile profile,boolean analyze) {
         var b=new BattleController(h,e); int turns=0;
         float start=h.getHealth();
+        if(analyze) {
+            b.setHeroChargeType(ChargeType.NEUTRAL);
+            assertTrue(b.performAnalyze()); round(b);
+            turns++;
+            assertTrue(h.isAlive());
+        }
         while(!b.isBattleFinished() && turns<30) {
             turns++;
             var c=CombatBalance.enemyCharge(e);
             boolean aware=profile!=Profile.BEGINNER || turns%2==0;
             boolean hasPulse=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof RepulsionPulse);
-            boolean control=(profile==Profile.STRATEGIC || profile==Profile.EXPLORER) && hasPulse && c!=ChargeType.NEUTRAL && turns==1;
+            boolean control=(profile==Profile.STRATEGIC || profile==Profile.EXPLORER) && hasPulse && c!=ChargeType.NEUTRAL && turns==(analyze?2:1);
             b.setHeroChargeType(control?c:aware && c!=ChargeType.NEUTRAL?opposite(c):ChargeType.NEUTRAL);
             boolean hasImpulse=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof FieldImpulse);
             if(control) ability(b,AbilityRegistry.REPULSION_PULSE_ID);
@@ -295,5 +302,33 @@ class CombatBalanceChecks {
         assertFalse(restored.activateMonolithCheckpoint());
         assertFalse(restored.activateCoulombMonolith());
         assertFalse(restored.activateRuinsMonolith());
+    }
+    @Test void strategicExplorerCanAnalyzeEveryCommonEnemyOnRepresentativeRoute() {
+        var h=hero(); var p=new ChapterProgress();
+        int turns=0;
+        var profile=Profile.EXPLORER;
+        turns+=common(h,new WanderingSpark(203),profile,true);
+        turns+=common(h,new WanderingSpark(201),profile,true);
+        turns+=common(h,new UncontrolledCharge(202,ChargeType.NEGATIVE),profile,true);
+        h.takeDamage(CombatBalance.WET_WOOD);
+        h.takeDamage(CombatBalance.EXPOSED_METAL);
+        assertTrue(p.activateMonolithCheckpoint()); CombatBalance.healRegular(h);
+        turns+=common(h,new UncontrolledCharge(204,ChargeType.POSITIVE),profile,true);
+        turns+=common(h,new WanderingSpark(302),profile,true);
+        turns+=common(h,new UncontrolledCharge(301,ChargeType.POSITIVE),profile,true);
+        p.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS); Merchant.restoreEarnedRewards(h,p);
+        turns+=common(h,new UncontrolledCharge(303,ChargeType.NEGATIVE),profile,true);
+        turns+=common(h,new CorruptedDipole(401,ChargeType.POSITIVE),profile,true);
+        turns+=common(h,new UnstableConductor(402),profile,true);
+        assertTrue(p.activateCoulombMonolith()); CombatBalance.healRegular(h);
+        turns+=common(h,new WanderingSpark(503),profile,true);
+        turns+=common(h,new CorruptedDipole(501,ChargeType.NEGATIVE),profile,true);
+        turns+=common(h,new UnstableConductor(502),profile,true);
+        p.completeQuiz(KnowledgeTopic.KNOW_FIELD); Merchant.restoreEarnedRewards(h,p);
+        turns+=common(h,new UncontrolledCharge(504,ChargeType.POSITIVE),profile,true);
+        turns+=common(h,new UnstableConductor(601),profile,true);
+        turns+=common(h,new CorruptedDipole(602,ChargeType.POSITIVE),profile,true);
+        System.out.printf("ANALYSIS ROUTE 15 encounters actions=%d before ruins heal HP=%.2f%n",turns,h.getHealth());
+        assertTrue(h.isAlive());
     }
 }
