@@ -36,9 +36,9 @@ public class ExplorationController {
     private static final long ENVIRONMENTAL_DAMAGE_INTERVAL_NANOS =
             900_000_000L;
 
-    private static final float WET_WOOD_DAMAGE = 12.0f;
+    private static final float WET_WOOD_DAMAGE = CombatBalance.WET_WOOD;
 
-    private static final float EXPOSED_METAL_DAMAGE = 25.0f;
+    private static final float EXPOSED_METAL_DAMAGE = CombatBalance.EXPOSED_METAL;
 
     private static final double
             ENEMY_RANGE = 70;
@@ -1069,7 +1069,7 @@ public class ExplorationController {
                 && "COULOMB_MONOLITH_INTERACTION".equals(
                         interactable.getDialogueId()
                 )
-                && chapterProgress.getCheckpoint() == ExplorationZone.COULOMB_VALLEY) {
+                && chapterProgress.isCoulombMonolithActivated()) {
 
             dialogueController.startDialogue(new SceneryInteractable(
                     interactable.getInteractionName(),
@@ -1629,7 +1629,7 @@ public class ExplorationController {
                 }
                 case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {
                     if (chapterProgress.activateChamberMonolith()) {
-                        hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
+                        hero.restoreHealth();
                         hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                         hud.playCompletionSound();
                     }
@@ -1665,7 +1665,7 @@ public class ExplorationController {
 
             if (chapterProgress.activateMonolithCheckpoint()) {
                 float before = hero.getHealth();
-                hero.setHealth(Math.min(hero.getMaxHealth(), before + 20.0f));
+                CombatBalance.healRegular(hero);
                 hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                 hud.playCompletionSound();
 
@@ -1692,15 +1692,14 @@ public class ExplorationController {
                     || "COULOMB_MONOLITH_REPEAT".equals(
                         scenery.getDialogueId()))) {
 
-            boolean isNewCheckpoint = chapterProgress.getCheckpoint() != ExplorationZone.COULOMB_VALLEY;
-            chapterProgress.reachCheckpoint(ExplorationZone.COULOMB_VALLEY);
+            boolean isNewCheckpoint = chapterProgress.activateCoulombMonolith();
             if (recordNewKnowledge(chapterProgress, KnowledgeTopic.KNOW_COULOMB)) {
                 hud.showConceptLearned(KnowledgeTopic.KNOW_COULOMB);
             }
 
             if (isNewCheckpoint) {
                 float before = hero.getHealth();
-                hero.setHealth(Math.min(hero.getMaxHealth(), before + 25.0f));
+                CombatBalance.healRegular(hero);
                 hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                 hud.playCompletionSound();
 
