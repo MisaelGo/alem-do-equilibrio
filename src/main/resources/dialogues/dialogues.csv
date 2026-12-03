@@ -275,8 +275,8 @@ COULOMB_PYLON_POS;Herói;Curioso... Tanto o obelisco quanto a carga fixa possuem
 COULOMB_PYLON_NEG;Herói;Este possui carga negativa, mas a carga fixa é positiva. Então existe uma força de atração entre eles.
 PROTON_HOUSE;Herói;Uma casa dos Prótons. Parece estar fechada.
 ELECTRON_HOUSE;Herói;Uma casa dos Elétrons. Parece estar fechada.
-PROTON_BARRACKS;Herói;O quartel dos Prótons. Eles estão se preparando para lutar.
-ELECTRON_BARRACKS;Herói;O quartel dos Elétrons. Eles estão se preparando para lutar.
+PROTON_BARRACKS;Herói;O quartel dos Prótons. Um posto de defesa da facção.
+ELECTRON_BARRACKS;Herói;O quartel dos Elétrons. Um posto de defesa da facção.
 PROTON_SOLDIER;Soldado Próton;A culpa é dos Elétrons! Matem os Elétrons!
 ELECTRON_SOLDIER;Soldado Elétron;A culpa é dos Prótons! Matem os Prótons!
 CROSSROADS_EXIT_NEED_ION;Herói;Antes de seguir ao Vale de Coulomb, preciso passar no teste do Íon e aprender o Pulso de Repulsão.
@@ -412,3 +412,4 @@ ION_FIELD_NEED_DISCOVERY;Íon;Você conseguiu atravessar as faixas! Converse nov
 ION_CROSSROADS_REPEAT;Íon;Lembre-se de observar o sinal das cargas antes de usar o Pulso de Repulsão. Boa sorte, viajante!
 CROSSROADS_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon sobre a habilidade antes de seguir.
 FIELD_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon sobre o Impulso de Campo antes de partir.
+MARA_CROSSROADS_RESEARCH;Mara;A máquina voltou a funcionar graças à sua ajuda. Podemos retomar nossas pesquisas.
