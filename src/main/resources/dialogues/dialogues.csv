@@ -8,8 +8,8 @@ INTRO_NEUTRAL_BORDER;Narração;Ao longe, ele percebe uma pessoa.
 INTRO_NEUTRAL_BORDER;Herói;Tem alguém ali.
 INTRO_NEUTRAL_BORDER;Herói;Talvez essa pessoa saiba onde estamos.
 INTRO_NEUTRAL_BORDER;Herói;Preciso descobrir o que aconteceu.
-HOUSE_NEUTRAL_INTERACTION;Herói;Estranho... alguma coisa está me repelindo. Essa casa deve estar carregada com o mesmo sinal que eu.
-TREE_NEUTRAL_INTERACTION;Herói;Que árvore estranha... Quanto mais tento me aproximar, mais parece que alguma coisa me empurra para longe. Deve estar carregada com o mesmo sinal que eu.
+HOUSE_NEUTRAL_INTERACTION;Herói;Estranho... parece haver uma descarga perto dessa casa. Melhor ter cuidado.
+TREE_NEUTRAL_INTERACTION;Herói;Que árvore estranha... parece haver uma descarga perto dela. Melhor ter cuidado.
 NEUTRAL_EXIT_NEED_NILO;Herói;Antes de seguir, eu deveria conversar com aquela pessoa que vi quando cheguei. Talvez ela saiba mais sobre este lugar.
 NEUTRAL_EXIT_NEED_ION;Herói;Aquele sujeito mais adiante parece saber bastante sobre este mundo. Melhor falar com ele antes de seguir.
 NILO_CHARGE_SIGNS;Herói;Com licença... Você sabe onde estamos?
@@ -23,7 +23,7 @@ NILO_CHARGE_SIGNS;Nilo;Foi destruído por uma causa que ainda desconhecemos. Div
 NILO_CHARGE_SIGNS;Herói;Então recuperar esses fragmentos talvez me ajude a voltar para casa.
 NILO_CHARGE_SIGNS;Nilo;É uma pista, não uma certeza. O primeiro está perdido nesta região. Antes de procurá-lo, aprenda a reconhecer as cargas.
 NILO_CHARGE_SIGNS;Herói;Como assim?
-NILO_CHARGE_SIGNS;Nilo;Cargas de mesmo sinal se repelem. Cargas de sinais opostos se atraem. Observe os sinais antes de agir.
+NILO_CHARGE_SIGNS;Nilo;Prótons têm carga positiva e elétrons, negativa, de mesmo módulo. Quando as cargas se compensam, o corpo é neutro. Cargas de mesmo sinal se repelem; de sinais opostos, se atraem.
 NILO_CHARGE_SIGNS;Herói;Mesmo sinal repele, sinais opostos atraem. Entendi.
 NILO_CHARGE_SIGNS;Nilo;Siga pela Fronteira até a Trilha dos Isolantes. Lá trabalham pessoas que estudam as descargas. Boa sorte.
 NILO_REPEAT;Nilo;Boa sorte na sua viagem. E lembre-se: observe bem como as cargas ao seu redor se comportam.
@@ -34,7 +34,7 @@ INTRO_INSULATOR_TRAIL;Herói;Deve ser aquela pessoa ali adiante. Melhor falar co
 ELIA_ELECTRIZATION;Herói;O chão de madeira está eletrificado?
 ELIA_ELECTRIZATION;Élia;Não exatamente. Está completamente encharcado. As tempestades não param há dias, e a água acumulada, junto às anomalias elétricas, tornou o solo perigoso.
 ELIA_ELECTRIZATION;Herói;Então é por isso que existe esse caminho de cerâmica...
-ELIA_ELECTRIZATION;Élia;Exatamente. A cerâmica é um bom isolante elétrico. Já a água com sais e impurezas, presente na madeira molhada, facilita a passagem de corrente elétrica.
+ELIA_ELECTRIZATION;Élia;Exatamente. Essa cerâmica funciona como isolante elétrico. Já a água com sais e impurezas, presente na madeira molhada, facilita a passagem de corrente elétrica.
 ELIA_ELECTRIZATION;Herói;Entendi. Madeira molhada, perigosa. Cerâmica, segura.
 ELIA_ELECTRIZATION;Élia;Pelo menos aqui. Mas não confunda um caminho relativamente seguro com um lugar sem perigos.
 ELIA_ELECTRIZATION;Herói;Você parece entender bastante dessas coisas.
@@ -46,7 +46,7 @@ ELIA_ELECTRIZATION;Élia;Sei que os instrumentos enlouqueceram quando as primeir
 ELIA_ELECTRIZATION;Herói;Nilo também falou sobre isso.
 ELIA_ELECTRIZATION;Élia;Então escute o que vou dizer. Mais adiante existe uma passarela metálica. Antes, ela ligava duas partes da trilha. Agora, está energizada.
 ELIA_ELECTRIZATION;Herói;Mas por que o metal é tão perigoso, enquanto a cerâmica nos protege?
-ELIA_ELECTRIZATION;Élia;Porque o metal é um condutor. Seus elétrons podem se movimentar com facilidade, permitindo a circulação de cargas elétricas.
+ELIA_ELECTRIZATION;Élia;Porque o metal é um condutor. Energizado, ele oferece risco se houver caminho para a corrente. Seus elétrons podem se movimentar com facilidade.
 ELIA_ELECTRIZATION;Herói;E a cerâmica impede essa movimentação?
 ELIA_ELECTRIZATION;Élia;Ela dificulta muito a passagem de corrente elétrica. É por isso que usamos materiais isolantes para proteger estruturas e equipamentos.
 ELIA_ELECTRIZATION;Herói;Então basta não tocar no metal?
@@ -155,7 +155,7 @@ VECTOR_COULOMB;Vetor;O vermelho possui carga positiva, enquanto o azul possui ca
 VECTOR_COULOMB;Herói;Sim. Nilo me explicou isso.
 VECTOR_COULOMB;Vetor;Muito bem. Mas existe outro fator importante: a distância entre as cargas.
 VECTOR_COULOMB;Herói;Como assim?
-VECTOR_COULOMB;Vetor;Quanto mais próximas estiverem, maior será a força elétrica entre elas. Quanto mais afastadas, menor será essa força.
+VECTOR_COULOMB;Vetor;Mantendo as cargas fixas em valor, quanto mais próximas estiverem, maior será a intensidade da força elétrica. Ao afastá-las, a força diminui.
 VECTOR_COULOMB;Herói;Então posso diminuir a força elétrica afastando os obeliscos?
 VECTOR_COULOMB;Vetor;Exatamente! Esse comportamento é descrito pela Lei de Coulomb. Se dobrarmos a distância entre duas cargas, a força elétrica será reduzida a um quarto do valor original.
 VECTOR_COULOMB;Herói;E como isso vai ajudar a consertar os equipamentos?
@@ -164,7 +164,7 @@ VECTOR_COULOMB;Herói;Então preciso afastá-los até que as forças diminuam?
 VECTOR_COULOMB;Vetor;Isso mesmo. Observe os indicadores dos trilhos. Quando estiverem verdes, os equipamentos estarão em condições seguras de funcionamento.
 VECTOR_COULOMB;Herói;Entendi. Vou tentar.
 VECTOR_COULOMB;Vetor;Aproxime-se de cada obelisco e pressione E para afastá-lo.
-VECTOR_CORRIDOR_HINT;Vetor;Afaste o obelisco cujo indicador ainda não está verde. Quanto maior a distância, menor a força.
+VECTOR_CORRIDOR_HINT;Vetor;Afaste o obelisco cujo indicador ainda não está verde. Mantidas as cargas, quanto maior a distância, menor a força.
 VECTOR_CORRIDOR_COMPLETE;Vetor;Finalmente! Os instrumentos voltaram a funcionar. Deixe-me analisar os registros...
 VECTOR_CORRIDOR_COMPLETE;Herói;Encontrou alguma coisa?
 VECTOR_CORRIDOR_COMPLETE;Vetor;Isso é estranho. As perturbações ocorreram em intervalos regulares e parecem partir de uma mesma fonte.
@@ -180,17 +180,17 @@ VECTOR_FIELD;Vetor;Alguém parece ter alterado a disposição dos campos elétri
 VECTOR_FIELD;Herói;Então as perturbações podem estar sendo provocadas de propósito?
 VECTOR_FIELD;Vetor;Cada vez mais acredito nisso. Mas precisamos atravessar o Planalto para descobrir.
 VECTOR_FIELD;Herói;O que está impedindo a passagem?
-VECTOR_FIELD;Vetor;Veja aqueles obeliscos. Eles produzem campos elétricos que exercem forças sobre corpos carregados, inclusive você.
+VECTOR_FIELD;Vetor;Veja aqueles obeliscos. Eles produzem campos elétricos. O campo indica a força por unidade de carga positiva de prova.
 VECTOR_FIELD;Herói;E aquelas setas?
 VECTOR_FIELD;Vetor;Elas indicam o sentido do campo elétrico. Se sua carga for positiva, você será empurrado no sentido das setas. Se for negativa, será empurrado no sentido contrário.
 VECTOR_FIELD;Herói;E se minha carga for neutra?
-VECTOR_FIELD;Vetor;Nesse caso, você não será empurrado pelo campo.
+VECTOR_FIELD;Vetor;Neste modelo, você não será empurrado pelo campo. O campo dos obeliscos continua existindo.
 VECTOR_FIELD;Herói;Então posso utilizar essas forças para atravessar?
-VECTOR_FIELD;Vetor;Exatamente! Utilize a tecla 1 para assumir carga positiva, 2 para negativa e 3 para neutra.
+VECTOR_FIELD;Vetor;Exatamente! Em Eletéria, você pode mudar seu estado de carga: tecla 1 para positiva, 2 para negativa e 3 para neutra.
 VECTOR_FIELD;Herói;Entendi. Preciso escolher a carga que favoreça minha passagem.
 VECTOR_FIELD;Vetor;Isso mesmo. Mas cuidado com a última faixa. Nela, dois campos elétricos atuam ao mesmo tempo.
 VECTOR_FIELD;Herói;E o que acontece nesse caso?
-VECTOR_FIELD;Vetor;As forças se combinam. Observe as setas e descubra qual carga permitirá atravessar com segurança.
+VECTOR_FIELD;Vetor;Os campos se somam considerando seus sentidos e intensidades. A força depende do campo resultante e da sua carga. Observe as setas.
 VECTOR_FIELD;Herói;Certo. Vou tentar.
 VECTOR_FIELD_HINT_1;Vetor;Observe as setas. Qual carga fará você ser empurrado na direção da saída?
 VECTOR_FIELD_HINT_2;Vetor;Percebeu que as setas mudaram de direção? Experimente utilizar uma carga diferente.
@@ -216,7 +216,7 @@ ION_FIELD_DONE;Íon;Parabéns, viajante! Você está pronto para aprender o Impu
 ION_FIELD_DONE;Herói;Como funciona essa habilidade?
 ION_FIELD_DONE;Íon;Assim como um campo elétrico exerce força sobre uma carga, você poderá utilizar um impulso elétrico para atacar seus inimigos.
 ION_FIELD_DONE;Herói;Funciona contra qualquer inimigo?
-ION_FIELD_DONE;Íon;Sim, mas é especialmente eficaz contra inimigos de carga negativa. Também poderá ser mais eficiente quando você aproveitar corretamente um campo elétrico durante uma batalha.
+ION_FIELD_DONE;Íon;Sim. Nesta técnica de Eletéria, há um bônus contra inimigos de carga negativa. Isso é uma regra da técnica, não uma propriedade de todo campo elétrico.
 ION_FIELD_DONE;Herói;Entendi. Vou lembrar disso.
 ION_FIELD_DONE;Íon;No seu turno, abra Técnicas e selecione Impulso de Campo. Isso consome sua ação. Quando o adversário gerar um campo, escolha a carga que faça a força apontar para ele.
 ION_FIELD_DONE;Herói;Vetor descobriu que os campos estão direcionando energia para algum lugar. Sabe para onde?
@@ -236,7 +236,7 @@ SERA_POTENTIAL;Herói;Aconteceu alguma coisa com ele?
 SERA_POTENTIAL;Sera;Sim. As perturbações interromperam a conexão entre os selos que cercam o obelisco central.
 SERA_POTENTIAL;Herói;Podemos restaurar essas conexões?
 SERA_POTENTIAL;Sera;Podemos. Mas antes você precisa compreender como elas funcionam.
-SERA_POTENTIAL;Sera;Observe os círculos ao redor do obelisco. Cada um representa uma região de mesmo potencial elétrico.
+SERA_POTENTIAL;Sera;Observe os círculos ao redor do obelisco. Cada linha circular representa pontos de mesmo potencial elétrico, no modelo da fonte central.
 SERA_POTENTIAL;Herói;Potencial elétrico? O que significa isso?
 SERA_POTENTIAL;Sera;É uma medida da energia potencial elétrica por unidade de carga em determinado lugar.
 SERA_POTENTIAL;Herói;Então todos os pontos de um mesmo círculo possuem o mesmo potencial?
@@ -244,11 +244,11 @@ SERA_POTENTIAL;Sera;Exatamente! Chamamos esses caminhos de equipotenciais.
 SERA_POTENTIAL;Herói;E o que acontece se eu caminhar por um desses círculos?
 SERA_POTENTIAL;Sera;Se sua carga permanecer a mesma, sua energia potencial elétrica também permanecerá constante. Nesse percurso, a força elétrica não realiza trabalho.
 SERA_POTENTIAL;Herói;Mesmo existindo um campo elétrico aqui?
-SERA_POTENTIAL;Sera;Sim. O campo aponta para potenciais menores, cruzando esses círculos perpendicularmente, em vez de acompanhá-los.
+SERA_POTENTIAL;Sera;Sim. Onde não é nulo, o campo aponta para potenciais menores e cruza esses círculos perpendicularmente.
 SERA_POTENTIAL;Herói;Entendi. Mas como isso ajuda a restaurar os selos?
 SERA_POTENTIAL;Sera;Ative o primeiro selo, siga pelo círculo correspondente e ative o segundo selo quando chegar ao outro lado.
 SERA_POTENTIAL;Herói;E se eu sair do caminho?
-SERA_POTENTIAL;Sera;O mecanismo de segurança interromperá a conexão, e você precisará começar novamente. É uma exigência do santuário.
+SERA_POTENTIAL;Sera;O mecanismo de segurança interromperá a conexão. É uma exigência do santuário; o trabalho eletrostático entre os selos é nulo mesmo por outro caminho, se sua carga não mudar.
 SERA_POTENTIAL;Herói;Então preciso restaurar os dois pares de selos?
 SERA_POTENTIAL;Sera;Isso mesmo. Quando conseguir, poderemos investigar para onde toda essa energia está sendo direcionada.
 SERA_POTENTIAL;Herói;Certo. Vou tentar.
@@ -261,7 +261,7 @@ ION_INTRO_III;Íon;Quatro perguntas. Acerte pelo menos três e ensinarei o Escud
 POST_BOSS_ENDING;Narração;O primeiro fragmento foi encontrado. A jornada continua.
 COULOMB_MONOLITH_INTERACTION;Herói;Olha, outro monólito! Mas a inscrição é diferente daquela que encontrei anteriormente.
 COULOMB_MONOLITH_INTERACTION;Herói;Vamos ver o que está escrito aqui...
-COULOMB_MONOLITH_INTERACTION;Herói;Quanto maiores as cargas, maior a força elétrica entre elas. Quanto maior a distância, menor essa força.
+COULOMB_MONOLITH_INTERACTION;Herói;A força elétrica aumenta com o módulo das cargas, à mesma distância. Mantidas as cargas, quanto maior a distância, menor a força.
 COULOMB_MONOLITH_INTERACTION;Herói;Interessante! Acho que esse conhecimento poderá ser útil mais adiante.
 COULOMB_MONOLITH_REPEAT;Herói;A inscrição continua aqui. Vou registrar meu progresso.
 COULOMB_RESEARCH_BENCH;Herói;Parece que alguém estava estudando a força elétrica entre duas cargas.
@@ -362,7 +362,7 @@ CROSSROADS_EXIT_NEED_SOLDIERS;Herói;Élia pediu que eu contasse aos soldados o 
 ELIA_CROSSROADS_RESOLVED;Élia;Obrigada por esclarecer as coisas entre as facções, viajante. Agora podemos retomar nossas pesquisas. Procure Vetor no Vale de Coulomb. Espero que ele consiga ajudá-lo na investigação.
 COULOMB_MONOLITH_FIRST;Herói;Olha, um monólito! Há uma inscrição na pedra.
 COULOMB_MONOLITH_FIRST;Herói;Vamos ver o que está escrito aqui...
-COULOMB_MONOLITH_FIRST;Herói;Quanto maiores as cargas, maior a força elétrica entre elas. Quanto maior a distância, menor essa força.
+COULOMB_MONOLITH_FIRST;Herói;A força elétrica aumenta com o módulo das cargas, à mesma distância. Mantidas as cargas, quanto maior a distância, menor a força.
 COULOMB_MONOLITH_FIRST;Herói;Interessante! Acho que esse conhecimento poderá ser útil mais adiante.
 ION_FIELD_REPEAT;Íon;Procure Sera nas Ruínas Equipotenciais, viajante. Ela poderá ajudá-lo a descobrir para onde vai essa energia.
 SOLDIER_CONFLICT_RESOLUTION_PROTON;Herói;A máquina voltou a funcionar. Os registros apontam para uma perturbação externa. Não temos provas suficientes contra nenhuma das facções.

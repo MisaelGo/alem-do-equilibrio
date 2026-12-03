@@ -773,8 +773,8 @@ public class ExplorationController {
                 : !chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? "Conclua a orientação de Íon"
                 : "Santuário estabilizado · siga para a Câmara") : ruinsAttempt.status());
         ruinsPotential.setText(active < 0 ? (completed < 2 ? "Equipotencial: raio " + RuinsSealMechanics.radius(completed)
-                + " px" : "ΔV entre selos = 0") : String.format(java.util.Locale.ROOT,
-                "Raio %d px | ΔV = %+.2f V", RuinsSealMechanics.radius(active), ruinsAttempt.deltaPotential(x,y)));
+                + " px" : "ΔV rel. entre selos = 0") : String.format(java.util.Locale.ROOT,
+                "Raio %d px | ΔV rel. = %+.2f", RuinsSealMechanics.radius(active), ruinsAttempt.deltaPotential(x,y)));
     }
 
     private static CoulombCorridorPuzzle.Rail coulombRail(Interactable target) {
@@ -1973,6 +1973,7 @@ public class ExplorationController {
 
     private static String arrow(PlanaltoFieldMechanics.Vector v) {
         if (v.x() == 0 && v.y() == 0) return "= 0";
+        if (v.x() != 0 && v.y() != 0) return v.x() > 0 ? (v.y() > 0 ? "↘" : "↗") : (v.y() > 0 ? "↙" : "↖");
         return (v.x() > 0 ? "→" : v.x() < 0 ? "←" : "")
                 + (v.y() > 0 ? "↓" : v.y() < 0 ? "↑" : "");
     }

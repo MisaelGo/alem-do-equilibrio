@@ -9,7 +9,7 @@ public class ElectricPhysics {
     // POO 1.5 - Constante primitiva em classe concreta usada por outra
     // Justificativa: K_COULOMB representa a constante elétrica (k) no vácuo.
     // É um valor primitivo, universal e imutável necessário para os cálculos 
-    // da lei de Coulomb por outras classes (ex: cálculo de dano no BattleController).
+    // da lei de Coulomb por outras classes (ex: sensores no CoulombCorridorPuzzle).
     public static final double K_COULOMB = 9.0e9; // N * m^2 / C^2
 
     // POO 1.1 - Encapsulamento
@@ -34,8 +34,8 @@ public class ElectricPhysics {
      * @return O módulo da força elétrica em Newtons (N)
      */
     public static double coulombForce(double q1, double q2, double distance) {
-        if (distance <= 0) {
-            throw new IllegalArgumentException("A distância r deve ser maior que zero.");
+        if (!Double.isFinite(q1) || !Double.isFinite(q2) || !Double.isFinite(distance) || distance <= 0) {
+            throw new IllegalArgumentException("Cargas e distância devem ser finitas; r deve ser maior que zero.");
         }
         
         // Aplicação da Lei de Coulomb: F = k * |q1 * q2| / r^2
@@ -50,8 +50,8 @@ public class ElectricPhysics {
      * @return O módulo do campo elétrico em Newtons por Coulomb (N/C)
      */
     public static double electricFieldMagnitude(double q, double distance) {
-        if (distance <= 0) {
-            throw new IllegalArgumentException("A distância r deve ser maior que zero.");
+        if (!Double.isFinite(q) || !Double.isFinite(distance) || distance <= 0) {
+            throw new IllegalArgumentException("Cargas e distância devem ser finitas; r deve ser maior que zero.");
         }
         
         // Aplicação do campo elétrico de uma carga puntiforme: E = k * |q| / r^2

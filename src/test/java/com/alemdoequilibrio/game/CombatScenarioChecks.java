@@ -69,6 +69,7 @@ public final class CombatScenarioChecks {
 
     private static void checkRepulsionAndTurnOrder() {
         Hero hero = new Hero(0, 0, 200);
+        hero.setChargeType(ChargeType.POSITIVE); // A repulsão exige sinais iguais não nulos.
         hero.learnAbility(new RepulsionPulse(), true);
         BattleController battle = new BattleController(
                 hero,

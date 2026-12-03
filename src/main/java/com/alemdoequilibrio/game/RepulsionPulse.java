@@ -27,11 +27,9 @@ public class RepulsionPulse extends Ability {
         enemy.takeDamage(DAMAGE);
 
         ChargeType heroCharge = battle.getHero().getChargeType();
-        ChargeType pulseCharge = heroCharge == ChargeType.NEUTRAL
-                ? ChargeType.POSITIVE : heroCharge;
-
-        boolean matchingChargedEnemy = enemy instanceof ChargedEnemy chargedEnemy
-                && chargedEnemy.getChargeType() == pulseCharge;
+        boolean matchingChargedEnemy = heroCharge != ChargeType.NEUTRAL
+                && enemy instanceof ChargedEnemy chargedEnemy
+                && chargedEnemy.getChargeType() == heroCharge;
 
 
 

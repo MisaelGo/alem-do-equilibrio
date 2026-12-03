@@ -1772,19 +1772,19 @@ public class BattleView {
                 };
             };
         } else if (enemy instanceof CorruptedDipole dipole) {
-            return "LEITURA: Polo atual (" + dipole.getChargeType().getSymbol()
+            return "LEITURA: Polo ativo (" + dipole.getChargeType().getSymbol()
                     + "). Troca entre + e - apos cada ataque.";
         } else if (enemy instanceof ChargedEnemy charged) {
             if (charged.getChargeType() == ChargeType.POSITIVE) {
                 return "LEITURA: Carga Positiva (+). Use carga (+) com Pulso de Repulsao para interromper.";
             } else if (charged.getChargeType() == ChargeType.NEGATIVE) {
-                return "LEITURA: Carga Negativa (-). Sofre 26 de dano do Impulso de Campo.";
+                return "LEITURA: Carga Negativa (-). Bônus da técnica Impulso de Campo: 26 de dano.";
             }
         } else if (enemy instanceof UnstableConductor conductor) {
             if (conductor.hasStoredEnergy()) {
                 return "LEITURA: SOBRECARREGADO! Vai descarregar dano duplo no proximo turno.";
             }
-            return "LEITURA: Acumula carga em 1 turno e dispara no seguinte.";
+            return "LEITURA: Acumula energia em 1 turno e descarrega no seguinte.";
         }
         return "LEITURA: Sem polaridade fixa. Ataques diretos causam 20 de dano.";
     }
@@ -2086,9 +2086,9 @@ public class BattleView {
 
         if (ability instanceof RepulsionPulse) {
             ChargeType heroCharge = hero.getChargeType();
-            ChargeType pulseCharge = (heroCharge == ChargeType.NEUTRAL) ? ChargeType.POSITIVE : heroCharge;
-            boolean matchesCharged = enemy instanceof ChargedEnemy charged
-                    && charged.getChargeType() == pulseCharge;
+            boolean matchesCharged = heroCharge != ChargeType.NEUTRAL
+                    && enemy instanceof ChargedEnemy charged
+                    && charged.getChargeType() == heroCharge;
             boolean matchesBoss = enemy instanceof BossEnemy boss
                     && boss.matchesPolarity(heroCharge);
             if (matchesCharged || matchesBoss) {
