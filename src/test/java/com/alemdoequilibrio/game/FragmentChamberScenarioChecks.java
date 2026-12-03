@@ -24,7 +24,7 @@ class FragmentChamberScenarioChecks {
         for (int r = 0; r < COUNT; r++) {
             for (int c = 0; c < COUNT; c++) {
                 int x = c*TILE + TILE/2, y = r*TILE + TILE/2;
-                boolean solid = wall(c, r) || FIXTURES.stream().anyMatch(f -> f.base().intersects(x, y, 1, 1));
+                boolean solid = wall(c, r) || FIXTURES.stream().anyMatch(f -> f != SAVE_STONE && f.base().intersects(x, y, 1, 1));
                 assertEquals(solid, collisions.collides(x, y, 1, 1));
             }
         }
