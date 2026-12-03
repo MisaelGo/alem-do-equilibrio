@@ -63,7 +63,6 @@ public class BattleView {
     private static final double LOGICAL_WIDTH = 1280.0;
     private static final double LOGICAL_HEIGHT = 720.0;
 
-    private static final float PLAYER_DAMAGE = 20.0f;
     private static final double HP_BAR_MAX_WIDTH = 190.0;
 
     /* Distância horizontal entre o Herói e o Inimigo a partir do ponto médio */
@@ -375,7 +374,7 @@ public class BattleView {
         btnAttack = createKeyCommandButton(
                 "1",
                 "ATACAR",
-                "Golpe direto no alvo (20 de dano base).",
+                "Golpe direto: 19 oposta, 11 igual, 14 neutra.",
                 PixelIconType.ATTACK,
                 false
         );
@@ -402,7 +401,7 @@ public class BattleView {
         btnGrounding = createKeyCommandButton(
                 "4",
                 "ATERRAR",
-                "Escoa cargas para o solo e passa o turno.",
+                "Neutraliza a carga e reduz o dano neste turno.",
                 PixelIconType.GROUNDING,
                 false
         );
@@ -1574,8 +1573,9 @@ public class BattleView {
         };
         playSfxModulated(SFX_MENU_SELECT, 0.22, -0.35, pitch);
         playPolarityShiftPulse(selectedCharge);
-        telegraphTextLabel.setText("Carga do Heroi alterada para "
-                + selectedCharge.getDescription().toUpperCase() + " (" + selectedCharge.getSymbol() + ").");
+        telegraphTextLabel.setText("Carga " + selectedCharge.getSymbol() + " · Golpe: "
+                + Math.round(CombatBalance.basicDamage(battleController.getHero(), battleController.getEnemy()))
+                + " · " + CombatBalance.basicFeedback(battleController.getHero(), battleController.getEnemy()));
     }
 
     private void playSfx(String path) {
@@ -1776,21 +1776,21 @@ public class BattleView {
                     + "). Troca entre + e - apos cada ataque.";
         } else if (enemy instanceof ChargedEnemy charged) {
             if (charged.getChargeType() == ChargeType.POSITIVE) {
-                return "LEITURA: Carga Positiva (+). Use carga (+) com Pulso de Repulsao para interromper.";
+                return "LEITURA: Carga Positiva (+). Carga oposta favorece golpe; igual favorece Pulso.";
             } else if (charged.getChargeType() == ChargeType.NEGATIVE) {
-                return "LEITURA: Carga Negativa (-). Sofre 26 de dano do Impulso de Campo.";
+                return "LEITURA: Carga Negativa (-). Golpe com carga oposta é favorecido.";
             }
         } else if (enemy instanceof UnstableConductor conductor) {
             if (conductor.hasStoredEnergy()) {
-                return "LEITURA: SOBRECARREGADO! Vai descarregar dano duplo no proximo turno.";
+                return "LEITURA: SOBRECARREGADO! Descarga iminente: neutro, aterrar ou Escudo reduzem dano.";
             }
             return "LEITURA: Acumula carga em 1 turno e dispara no seguinte.";
         }
-        return "LEITURA: Sem polaridade fixa. Ataques diretos causam 20 de dano.";
+        return "LEITURA: Sem polaridade fixa. Ataque direto: 14 de dano.";
     }
 
     private void handlePlayerAttack() {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
 
@@ -1809,9 +1809,9 @@ public class BattleView {
         playEnemyHitReaction(false);
 
         float enemyHpBefore = battleController.getEnemy().getHealth();
-        battleController.performPlayerAttack(PLAYER_DAMAGE);
+        battleController.performPlayerAttack();
         float damageDealt = Math.max(0.0f, enemyHpBefore - battleController.getEnemy().getHealth());
-        showFloatingDamage(damageDealt, false, false);
+        if (damageDealt > 0) showFloatingDamage(damageDealt, false, false);
 
         updateView();
 
@@ -1819,7 +1819,8 @@ public class BattleView {
             return;
         }
 
-        telegraphTextLabel.setText("Heroi atacou! Causou " + Math.round(damageDealt) + " de dano.");
+        telegraphTextLabel.setText(battleController.getActionFeedback() + " Dano: " + Math.round(damageDealt)
+                + (battleController.getEnemy() instanceof BossEnemy boss ? " · " + boss.protectionHint() : ""));
 
         Timeline enemyTurnTimer = new Timeline(new KeyFrame(Duration.millis(900), e -> {
             executeEnemyTurn();
@@ -1882,10 +1883,9 @@ public class BattleView {
             return;
         }
 
-        telegraphTextLabel.setText((battleController.getEnemy() instanceof BossEnemy boss && !(ability instanceof EquipotentialShield)) ? boss.getFeedback() + " Dano: " + Math.round(damageDealt) : "Usou " + ability.getName() + "! "
-                + (damageDealt > 0
-                        ? "Causou " + Math.round(damageDealt) + " de dano" + (isBonusHit ? " (BONUS DE CAMPO)!" : ".")
-                        : "Escudo equipotencial ativado!"));
+        telegraphTextLabel.setText(ability instanceof EquipotentialShield ? "Escudo ativo no próximo ataque."
+                : (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback())
+                        + " Dano: " + Math.round(damageDealt));
 
         Timeline enemyTurnTimer = new Timeline(new KeyFrame(Duration.millis(950), e -> {
             executeEnemyTurn();
@@ -1931,7 +1931,7 @@ public class BattleView {
             playSfxModulated(SFX_DISCHARGE, 0.18, 0.40, 0.72);
             if (enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy()) {
                 telegraphTextLabel.setText(enemy.getName()
-                        + " acumulou energia! Prepare-se para descarga dupla!");
+                        + " acumulou energia! Descarga no próximo turno.");
             } else {
                 telegraphTextLabel.setText(enemy.getName() + " alterou a configuracao do campo.");
             }
@@ -1971,7 +1971,7 @@ public class BattleView {
             analysis = "ANALISE: Carga " + charged.getChargeType().getDescription()
                     + " (" + charged.getChargeType().getSymbol() + "). Sinais iguais se repelem.";
         } else if (enemy instanceof UnstableConductor conductor) {
-            analysis = "ANALISE: Condutor " + (conductor.hasStoredEnergy() ? "SOBRECARREGADO (use Escudo!)." : "carregando energia.");
+            analysis = "ANALISE: Condutor " + (conductor.hasStoredEnergy() ? "SOBRECARREGADO (neutro, aterramento ou Escudo)." : "carregando energia.");
         } else {
             analysis = "ANALISE: Faisca sem polaridade fixa (HP " + Math.round(enemy.getHealth()) + ").";
         }
@@ -1992,7 +1992,8 @@ public class BattleView {
 
         setButtonsDisabled(true);
 
-        battleController.performPlayerAttack(0.0f);
+        battleController.performGrounding();
+        updateView();
 
         if (battleController.isBattleFinished()) {
             updateView();
@@ -2085,23 +2086,11 @@ public class BattleView {
         Hero hero = battleController.getHero();
 
         if (ability instanceof RepulsionPulse) {
-            ChargeType heroCharge = hero.getChargeType();
-            ChargeType pulseCharge = (heroCharge == ChargeType.NEUTRAL) ? ChargeType.POSITIVE : heroCharge;
-            boolean matchesCharged = enemy instanceof ChargedEnemy charged
-                    && charged.getChargeType() == pulseCharge;
-            boolean matchesBoss = enemy instanceof BossEnemy boss
-                    && boss.matchesPolarity(heroCharge);
-            if (matchesCharged || matchesBoss) {
-                return "INTERROMPE ATAQUE";
+            if (CombatBalance.pulseMatches(hero, enemy)) {
+                return enemy instanceof BossEnemy || battleController.canInterrupt() ? "REPULSÃO EFICAZ" : "SEM INTERRUPÇÃO";
             }
         } else if (ability instanceof FieldImpulse) {
-            boolean negativeTarget = enemy instanceof ChargedEnemy charged
-                    && charged.getChargeType() == ChargeType.NEGATIVE;
-            boolean favorableField = enemy instanceof BossEnemy boss
-                    && boss.favorableField(hero.getChargeType());
-            if (negativeTarget || favorableField) {
-                return "BONUS 26 DANO";
-            }
+            if (CombatBalance.impulseFavorable(hero, enemy)) return "CAMPO FAVORÁVEL";
         } else if (ability instanceof EquipotentialShield) {
             if (hero.isUnstable()) {
                 return "CURA INSTAVEL";
