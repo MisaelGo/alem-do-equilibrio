@@ -12,7 +12,7 @@ final class FieldPlateauLayout {
 
     record Pylon(double x, double footY, boolean positive) {
         Rectangle2D base() {
-            return new Rectangle2D(x - 19, footY - 10, 38, 10);
+            return new Rectangle2D(x - 22, footY - 16, 44, 16);
         }
     }
 
@@ -40,20 +40,11 @@ final class FieldPlateauLayout {
     static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1360;
     static final int CHARGE_X = 2540, CHARGE_Y = 1400;
 
-    static final int BENCH_X = 400, BENCH_Y = 1360;
-    static final int BALANCE_X = 560, BALANCE_Y = 1360;
-    static final int MONOLITH_X = 2680, MONOLITH_Y = 1320;
-    static final int MONOLITH_WIDTH = 80, MONOLITH_HEIGHT = 100;
-    static final String MONOLITH_INTERACTION = "PLATEAU_MONOLITH_INTERACTION";
-    static final int MONOLITH_CHECKPOINT_X = 2700, MONOLITH_CHECKPOINT_Y = 1420;
 
     record Decoration(String image, double x, double y, double width, double height) {
         Rectangle2D base() { return new Rectangle2D(x, y + height - 16, width, 16); }
     }
     static final List<Decoration> DECORATIONS = List.of(
-            new Decoration("monolito_isolante.png", MONOLITH_X, MONOLITH_Y, MONOLITH_WIDTH, MONOLITH_HEIGHT),
-            new Decoration("coulomb_research_bench.png", BENCH_X, BENCH_Y, 120, 64),
-            new Decoration("coulomb_torsion_balance.png", BALANCE_X, BALANCE_Y, 80, 72),
             new Decoration("tile_field_plateau_rock.png", 240, 1440, 40, 40),
             new Decoration("tile_field_plateau_rock.png", 1200, 1680, 40, 40),
             new Decoration("tile_field_plateau_rock.png", 1920, 1640, 40, 40));
