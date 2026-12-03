@@ -5,7 +5,7 @@ package com.alemdoequilibrio.game;
  */
 public class UnstableConductor extends Enemy {
 
-    private static final String NAME = "Condutor Instavel";
+    private static final String NAME = "Condutor Instável";
     private static final int LEVEL = 3;
     private static final float INITIAL_HEALTH = 50.0f;
     private static final float DISCHARGE_MULTIPLIER = 2.0f;
