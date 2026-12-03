@@ -7,7 +7,7 @@ package com.alemdoequilibrio.game;
  */
 public class WanderingSpark extends Enemy {
 
-    private static final String NAME = "Faisca Errante";
+    private static final String NAME = "Faísca Errante";
     private static final int LEVEL = 1;
     private static final float INITIAL_HEALTH = 20.0f;
 
