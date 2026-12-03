@@ -129,6 +129,7 @@ public class BattleView {
     private final Label enemyNameLabel;
     private final Label enemyPolarityBadge;
     private final Label enemyPhaseLabel;
+    private BossEnemy.Phase displayedBossPhase;
     private final Rectangle enemyHpBar;
     private final Label enemyHpText;
     private final ImageView enemyPortraitView;
@@ -1756,14 +1757,16 @@ public class BattleView {
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
-                case POLARITY -> "LEITURA: Fase 1 (" + boss.getChargeType().getSymbol()
-                        + "). Cargas iguais se repelem com Pulso de Repulsao.";
-                case FIELD -> "LEITURA: Fase 2 ("
-                        + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "-> DIREITA" : "<- ESQUERDA")
-                        + "). Impulso de Campo causa 26 de dano com campo -> Direita.";
-                case POTENTIAL -> "LEITURA: Fase 3 ("
-                        + (boss.isPotentialShieldActive() ? "ESCUDO ATIVO -50% DANO" : "ESCUDO INATIVO")
-                        + "). Use Escudo Equipotencial para reduzir o ataque.";
+                case POLARITY -> "Cargas iguais se repelem. Selecione " + boss.getChargeType().getSymbol()
+                        + " e use Pulso de Repulsão. " + (boss.isMechanicDemonstrated() ? "Proteção rompida." : "Proteção obrigatória.");
+                case FIELD -> "F = qE. Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
+                        + ". Use carga " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "+" : "−")
+                        + " para impulsionar o herói →. " + (boss.isMechanicDemonstrated() ? "Mecânica cumprida." : "Proteção obrigatória.");
+                case POTENTIAL -> switch (boss.getPotentialCycle()) {
+                    case PREPARATION -> "Preparação: aguarde o aviso da descarga.";
+                    case DISCHARGE -> "Descarga iminente: use o Escudo Equipotencial.";
+                    case VULNERABLE -> "Vulnerável: contra-ataque agora! O escudo é uma técnica fictícia de proteção.";
+                };
             };
         } else if (enemy instanceof CorruptedDipole dipole) {
             return "LEITURA: Polo atual (" + dipole.getChargeType().getSymbol()
@@ -1876,7 +1879,7 @@ public class BattleView {
             return;
         }
 
-        telegraphTextLabel.setText("Usou " + ability.getName() + "! "
+        telegraphTextLabel.setText((battleController.getEnemy() instanceof BossEnemy boss && !(ability instanceof EquipotentialShield)) ? boss.getFeedback() + " Dano: " + Math.round(damageDealt) : "Usou " + ability.getName() + "! "
                 + (damageDealt > 0
                         ? "Causou " + Math.round(damageDealt) + " de dano" + (isBonusHit ? " (BONUS DE CAMPO)!" : ".")
                         : "Escudo equipotencial ativado!"));
@@ -1931,6 +1934,9 @@ public class BattleView {
             }
         }
 
+        if (enemy instanceof BossEnemy boss) {
+            telegraphTextLabel.setText(boss.getFeedback() + (damageTaken > 0 ? " Dano recebido: " + Math.round(damageTaken) : ""));
+        }
         updateView();
 
         if (!battleController.isBattleFinished()) {
@@ -1953,8 +1959,8 @@ public class BattleView {
             analysis = "ANALISE: Chefe Fase " + (boss.getPhase().ordinal() + 1) + "/3. "
                     + switch (boss.getPhase()) {
                         case POLARITY -> "Carga (" + boss.getChargeType().getSymbol() + "). Use Pulso com a mesma carga.";
-                        case FIELD -> "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "-> Direita (Bonus 26 dano)" : "<- Esquerda") + ".";
-                        case POTENTIAL -> boss.isPotentialShieldActive() ? "Escudo ativo (-50% dano)." : "Escudo desativado neste turno!";
+                        case FIELD -> buildPhysicsInsightText();
+                        case POTENTIAL -> buildPhysicsInsightText();
                     };
         } else if (enemy instanceof CorruptedDipole dipole) {
             analysis = "ANALISE: Dipolo (" + dipole.getChargeType().getSymbol() + "). Alterna o sinal apos cada ataque.";
@@ -2081,20 +2087,15 @@ public class BattleView {
             boolean matchesCharged = enemy instanceof ChargedEnemy charged
                     && charged.getChargeType() == pulseCharge;
             boolean matchesBoss = enemy instanceof BossEnemy boss
-                    && boss.getPhase() == BossEnemy.Phase.POLARITY
-                    && boss.getChargeType() == pulseCharge;
+                    && boss.matchesPolarity(heroCharge);
             if (matchesCharged || matchesBoss) {
                 return "INTERROMPE ATAQUE";
             }
         } else if (ability instanceof FieldImpulse) {
-            boolean negativeTarget = (enemy instanceof ChargedEnemy charged
-                    && charged.getChargeType() == ChargeType.NEGATIVE)
-                    || (enemy instanceof BossEnemy boss
-                            && boss.getPhase() == BossEnemy.Phase.POLARITY
-                            && boss.getChargeType() == ChargeType.NEGATIVE);
+            boolean negativeTarget = enemy instanceof ChargedEnemy charged
+                    && charged.getChargeType() == ChargeType.NEGATIVE;
             boolean favorableField = enemy instanceof BossEnemy boss
-                    && boss.getPhase() == BossEnemy.Phase.FIELD
-                    && boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT;
+                    && boss.favorableField(hero.getChargeType());
             if (negativeTarget || favorableField) {
                 return "BONUS 26 DANO";
             }
@@ -2103,7 +2104,7 @@ public class BattleView {
                 return "CURA INSTAVEL";
             }
             if ((enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy())
-                    || (enemy instanceof BossEnemy boss && boss.getPhase() == BossEnemy.Phase.POTENTIAL)) {
+                    || (enemy instanceof BossEnemy boss && boss.getPhase() == BossEnemy.Phase.POTENTIAL && boss.getPotentialCycle() == BossEnemy.PotentialCycle.DISCHARGE)) {
                 return "RECOMENDADO";
             }
         }
@@ -2559,9 +2560,23 @@ public class BattleView {
             String phaseDescription = switch (boss.getPhase()) {
                 case POLARITY -> "FASE 1/3 :: POLARIDADE (" + boss.getChargeType().getSymbol() + ")";
                 case FIELD -> "FASE 2/3 :: CAMPO (" + (boss.getFieldDirection() == BossEnemy.FieldDirection.LEFT ? "<- ESQ" : "-> DIR") + ")";
-                case POTENTIAL -> "FASE 3/3 :: POTENCIAL (" + (boss.isPotentialShieldActive() ? "ESCUDO ATIVO" : "VULNERAVEL") + ")";
+                case POTENTIAL -> "FASE 3/3 :: " + switch (boss.getPotentialCycle()) {
+                    case PREPARATION -> "PREPARAÇÃO";
+                    case DISCHARGE -> "DESCARGA IMINENTE";
+                    case VULNERABLE -> "VULNERÁVEL";
+                };
             };
             enemyPhaseLabel.setText(phaseDescription);
+            if (displayedBossPhase != boss.getPhase()) {
+                displayedBossPhase = boss.getPhase();
+                var flash = new javafx.animation.FadeTransition(Duration.millis(350), enemyPhaseLabel);
+                flash.setFromValue(0.2);
+                flash.setToValue(1.0);
+                flash.setCycleCount(3);
+                flash.setAutoReverse(true);
+                flash.setOnFinished(e -> enemyPhaseLabel.setOpacity(1.0));
+                flash.play();
+            }
         } else if (enemy instanceof ChargedEnemy chargedEnemy) {
             enemyPhaseLabel.setText("CARGA: " + chargedEnemy.getChargeType().getDescription().toUpperCase()
                     + " (" + chargedEnemy.getChargeType().getSymbol() + ")");

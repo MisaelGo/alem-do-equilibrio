@@ -15,14 +15,14 @@ public class FieldImpulse extends Ability {
     @Override
     protected void execute(BattleController battle) {
         Enemy enemy = battle.getEnemy();
+        if (enemy instanceof BossEnemy boss) {
+            boss.receiveImpulse(battle.getHero().getChargeType());
+            return;
+        }
         double damage = 12.0;
 
         if (enemy instanceof ChargedEnemy chargedEnemy
                 && chargedEnemy.getChargeType() == ChargeType.NEGATIVE) {
-            damage = 26.0;
-        } else if (enemy instanceof BossEnemy bossEnemy
-                && bossEnemy.getPhase() == BossEnemy.Phase.POLARITY
-                && bossEnemy.getChargeType() == ChargeType.NEGATIVE) {
             damage = 26.0;
         } else if (enemy instanceof BossEnemy bossEnemy
                 && bossEnemy.getPhase() == BossEnemy.Phase.FIELD
