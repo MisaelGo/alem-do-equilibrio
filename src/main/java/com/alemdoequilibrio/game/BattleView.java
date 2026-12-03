@@ -410,7 +410,7 @@ public class BattleView {
         btnGrounding = createKeyCommandButton(
                 "4",
                 "ATERRAR",
-                "Neutraliza a carga e reduz o dano neste turno.",
+                "Neutraliza, limpa instabilidade e reduz dano em 50%.",
                 PixelIconType.GROUNDING,
                 false
         );
@@ -1860,37 +1860,31 @@ public class BattleView {
     }
 
     private String buildPhysicsInsightText() {
-        if (!battleController.isEnemyAnalyzed()) return "Carga e comportamento desconhecidos. Analise em guarda: usa sua ação.";
+        if (!battleController.isEnemyAnalyzed()) return "Carga desconhecida. Analisar usa uma ação.";
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
-                case POLARITY -> boss.isMechanicDemonstrated() ? "Proteção rompida: ataque com carga oposta." : techniqueCooling(AbilityRegistry.REPULSION_PULSE_ID) ? "Pulso recarregando. Ataque ou aterre; depois use a mesma carga." : "Cargas iguais se repelem. Selecione " + boss.getChargeType().getSymbol()
-                        + " e use Pulso de Repulsão. " + (boss.isMechanicDemonstrated() ? "Proteção rompida." : "Proteção obrigatória.");
-                case FIELD -> boss.isMechanicDemonstrated() ? "Campo demonstrado: ataque enquanto o Impulso recarrega." : techniqueCooling(AbilityRegistry.FIELD_IMPULSE_ID) ? "Impulso recarregando. Use outra ação e observe o campo." : "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
-                        + ". Use carga " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "+" : "−")
-                        + " para impulsionar o herói →. " + (boss.isMechanicDemonstrated() ? "Mecânica cumprida." : "Proteção obrigatória.");
+                case POLARITY -> boss.isMechanicDemonstrated() ? "Polaridade demonstrada." :
+                        boss.needsExplicitHint() ? "Pulso com carga igual ao Guardião." :
+                        "Polaridade alternante (" + boss.getChargeType().getSymbol() + "). Proteção ativa.";
+                case FIELD -> boss.isMechanicDemonstrated() ? "Campo demonstrado." :
+                        "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
+                        + (boss.needsExplicitHint() ? ". Impulso com força para a direita." : ". Proteção ativa.");
                 case POTENTIAL -> switch (boss.getPotentialCycle()) {
-                    case PREPARATION -> "Preparação: ataque. Reserve o Escudo para a descarga.";
-                    case DISCHARGE -> techniqueCooling(AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID) ? "Escudo recarregando! Aterre e espere a próxima descarga." : "Descarga iminente: use o Escudo Equipotencial.";
-                    case VULNERABLE -> "Vulnerável: contra-ataque agora! O escudo é uma técnica fictícia de proteção.";
+                    case PREPARATION -> "Energia acumulando.";
+                    case DISCHARGE -> battleController.getHero().isEquipotentialShieldActive() ? "Descarga iminente. Escudo ativo." :
+                            boss.needsExplicitHint() ? "Descarga iminente. Use o Escudo." : "Descarga intensa iminente.";
+                    case VULNERABLE -> "Proteção desativada. Vulnerável.";
                 };
             };
-        } else if (enemy instanceof CorruptedDipole dipole) {
-            return "LEITURA: Polo ativo (" + dipole.getChargeType().getSymbol()
-                    + "). Alterna o polo após atacar. Carga oposta favorece o golpe.";
-        } else if (enemy instanceof ChargedEnemy charged) {
-            if (charged.getChargeType() == ChargeType.POSITIVE) {
-                return "Carga positiva fixa. Ataca a cada turno; carga oposta favorece golpe e igual favorece Pulso.";
-            } else if (charged.getChargeType() == ChargeType.NEGATIVE) {
-                return "Carga negativa fixa. Ataca a cada turno; carga oposta favorece golpe e igual favorece Pulso.";
-            }
-        } else if (enemy instanceof UnstableConductor conductor) {
-            if (conductor.hasStoredEnergy()) {
-                return "LEITURA: SOBRECARREGADO! Descarga iminente: neutro, aterrar ou Escudo reduzem dano.";
-            }
-            return "LEITURA: Acumula energia em 1 turno e descarrega no seguinte.";
         }
-        return "LEITURA: Sem polaridade fixa. Ataca a cada turno; golpe direto causa 14 de dano.";
+        if (enemy instanceof CorruptedDipole dipole)
+            return "Polo ativo: " + dipole.getChargeType().getSymbol() + ". Alterna após atacar.";
+        if (enemy instanceof ChargedEnemy charged)
+            return "Carga fixa: " + charged.getChargeType().getSymbol() + ". Ataca a cada turno.";
+        if (enemy instanceof UnstableConductor conductor)
+            return conductor.hasStoredEnergy() ? "Descarga iminente. Pode causar instabilidade." : "Acumula energia para descarregar.";
+        return "Sem polaridade fixa. Ataca a cada turno.";
     }
 
     private void handlePlayerAttack() {
@@ -1916,7 +1910,7 @@ public class BattleView {
                     triggerScreenShake(5, 4);
                     playEnemyHitReaction(false);
                     if (damageDealt > 0) showFloatingDamage(damageDealt, false, false);
-                    telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? battleController.getActionFeedback() : "Golpe realizado.") + " Dano: " + Math.round(damageDealt)
+                    telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? battleController.getActionFeedback() : "Golpe realizado.") + " Dano: " + formatBattleNumber(damageDealt)
                             + (battleController.isEnemyAnalyzed() && battleController.getEnemy() instanceof BossEnemy boss ? " · " + boss.protectionHint() : ""));
                     updateStatsAndMenuOnly();
                 },
@@ -1987,7 +1981,7 @@ public class BattleView {
                         if (damageDealt > 0.0f) {
                             showFloatingDamage(damageDealt, false, isBonusHit);
                         }
-                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + Math.round(damageDealt));
+                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + formatBattleNumber(damageDealt));
                         updateStatsAndMenuOnly();
                     },
                     afterHeroMotion
@@ -2008,7 +2002,7 @@ public class BattleView {
                         if (damageDealt > 0.0f) {
                             showFloatingDamage(damageDealt, false, isBonusHit);
                         }
-                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + Math.round(damageDealt));
+                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + formatBattleNumber(damageDealt));
                         updateStatsAndMenuOnly();
                     },
                     afterHeroMotion
@@ -2068,8 +2062,8 @@ public class BattleView {
                         }
                         playHeroHitEffects(heavyAttack);
                         showFloatingDamage(damageTaken, true, heavyAttack);
-                        telegraphTextLabel.setText(!battleController.isEnemyAnalyzed() ? "O inimigo atacou! Dano recebido: " + Math.round(damageTaken)
-                                : enemy instanceof BossEnemy boss ? boss.getFeedback() + " Dano recebido: " + Math.round(damageTaken) : enemy.getName() + " contra-atacou! Herói recebeu " + Math.round(damageTaken) + " de dano.");
+                        telegraphTextLabel.setText(!battleController.isEnemyAnalyzed() ? "O inimigo atacou! Dano recebido: " + formatBattleNumber(damageTaken)
+                                : enemy instanceof BossEnemy boss ? boss.getFeedback() + " Dano recebido: " + formatBattleNumber(damageTaken) : enemy.getName() + " contra-atacou! Herói recebeu " + formatBattleNumber(damageTaken) + " de dano.");
                         updateStatsAndMenuOnly();
                     },
                     () -> {
@@ -2131,8 +2125,8 @@ public class BattleView {
         }
 
         groundingActiveThisRound = true;
-        stanceStatusLabel.setText("POSTURA: ATERRADO");
-        telegraphTextLabel.setText("Aterramento: carga neutra e proteção nesta rodada.");
+        stanceStatusLabel.setText("ATERRADO · -50%");
+        telegraphTextLabel.setText("Aterramento: carga neutra e instabilidade removida.");
         playGroundingAnimation();
         playSfxModulated(SFX_DISCHARGE, 0.20, -0.35, 0.72);
 
@@ -2246,17 +2240,17 @@ public class BattleView {
 
         if (ability instanceof RepulsionPulse) {
             if (CombatBalance.pulseMatches(hero, enemy)) {
-                return enemy instanceof BossEnemy || battleController.canInterrupt() ? "REPULSÃO EFICAZ" : "SEM INTERRUPÇÃO";
+                return "MESMO SINAL";
             }
         } else if (ability instanceof FieldImpulse) {
-            if (CombatBalance.impulseFavorable(hero, enemy)) return "CAMPO FAVORÁVEL";
+            if (CombatBalance.impulseFavorable(hero, enemy)) return "FORÇA FAVORÁVEL";
         } else if (ability instanceof EquipotentialShield) {
             if (hero.isUnstable()) {
-                return "CURA INSTAVEL";
+                return "LIMPA INSTABILIDADE";
             }
             if ((enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy())
                     || (enemy instanceof BossEnemy boss && boss.getPhase() == BossEnemy.Phase.POTENTIAL && boss.getPotentialCycle() == BossEnemy.PotentialCycle.DISCHARGE)) {
-                return "RECOMENDADO";
+                return "DESCARGA IMINENTE";
             }
         }
         return "";
@@ -2816,7 +2810,7 @@ public class BattleView {
             return;
         }
 
-        String text = "-" + Math.round(damage) + (criticalOrHeavy && !onHero ? "!" : "");
+        String text = "-" + formatBattleNumber(damage) + (criticalOrHeavy && !onHero ? "!" : "");
         Label damageLabel = new Label(text);
         damageLabel.getStyleClass().add(onHero ? "damage-number-hero" : "damage-number-enemy");
         double targetX = onHero ? getHeroScreenX() - 18 : getEnemyScreenX() - 18;
@@ -2846,6 +2840,11 @@ public class BattleView {
         if (abilityCommandGrid.isVisible()) buildAbilitySubmenu();
     }
 
+    static String formatBattleNumber(float value) {
+        if (Math.abs(value - Math.round(value)) < .001f) return Integer.toString(Math.round(value));
+        return String.format(java.util.Locale.forLanguageTag("pt-BR"), "%.1f", value);
+    }
+
     private void updateHeroStanceStatus(Hero hero) {
         stanceStatusLabel.getStyleClass().removeAll(
                 "hero-condition-text",
@@ -2854,19 +2853,19 @@ public class BattleView {
         );
 
         if (hero.isEquipotentialShieldActive()) {
-            stanceStatusLabel.setText("POSTURA: ESCUDO ATIVO (-50% DANO)");
+            stanceStatusLabel.setText("ESCUDO · " + hero.getShieldRounds() + "R · -80%");
             stanceStatusLabel.getStyleClass().add("hero-condition-shield");
         } else if (hero.isUnstable()) {
-            stanceStatusLabel.setText("POSTURA: INSTAVEL (+2 DANO)");
+            stanceStatusLabel.setText("INSTÁVEL · +4 · " + hero.getInstabilityHits() + "x");
             stanceStatusLabel.getStyleClass().add("hero-condition-unstable");
         } else if (hero.isObservationGuardActive()) {
-            stanceStatusLabel.setText("POSTURA: OBSERVANDO (-50% DANO)");
+            stanceStatusLabel.setText("OBSERVANDO · -50%");
             stanceStatusLabel.getStyleClass().add("hero-condition-text");
         } else if (groundingActiveThisRound) {
             stanceStatusLabel.setText("POSTURA: ATERRADO");
             stanceStatusLabel.getStyleClass().add("hero-condition-text");
         } else {
-            stanceStatusLabel.setText("POSTURA: NORMAL");
+            stanceStatusLabel.setText("NORMAL");
             stanceStatusLabel.getStyleClass().add("hero-condition-text");
         }
     }
@@ -2891,13 +2890,13 @@ public class BattleView {
         float enemyHp = Math.max(0.0f, enemy.getHealth());
         double enemyHpRatio = Math.max(0.0, Math.min(1.0, enemyHp / maxEnemyHealth));
         enemyHpBar.setWidth(HP_BAR_MAX_WIDTH * enemyHpRatio);
-        enemyHpText.setText(Math.round(enemyHp) + " / " + Math.round(maxEnemyHealth));
+        enemyHpText.setText(formatBattleNumber(enemyHp) + " / " + Math.round(maxEnemyHealth));
 
         // 2. Atualiza HP do Herói
         float heroHp = Math.max(0.0f, hero.getHealth());
         double heroHpRatio = Math.max(0.0, Math.min(1.0, heroHp / maxHeroHealth));
         heroHpBar.setWidth(HP_BAR_MAX_WIDTH * heroHpRatio);
-        heroHpText.setText(Math.round(heroHp) + " / " + Math.round(maxHeroHealth));
+        heroHpText.setText(formatBattleNumber(heroHp) + " / " + Math.round(maxHeroHealth));
 
         // 3. Atualiza Polaridade, Postura e Artes 2D do Menu
         updateHeroPolarityBadge(hero.getChargeType());

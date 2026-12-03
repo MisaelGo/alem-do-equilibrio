@@ -41,7 +41,7 @@ NILO_CHARGE_SIGNS;Nilo;Desde a destruição do Núcleo, criaturas hostis começa
 NILO_CHARGE_SIGNS;Herói;Então vou ter que enfrentá-las?
 NILO_CHARGE_SIGNS;Nilo;Se quiser recuperar o fragmento, provavelmente não poderá evitar todos os confrontos. Use Analisar para revelar a carga e o comportamento do inimigo. Isso custa uma rodada em guarda, com metade do dano recebido. Os dados ficam visíveis até o fim da batalha.
 NILO_CHARGE_SIGNS;Herói;Parece que não será tão simples voltar para casa...
-NILO_CHARGE_SIGNS;Nilo;Você também pode utilizar o aterramento para neutralizar sua carga e reduzir o dano recebido naquele turno.
+NILO_CHARGE_SIGNS;Nilo;O aterramento neutraliza sua carga, remove a instabilidade e reduz pela metade o dano naquele turno.
 NILO_CHARGE_SIGNS;Herói;Certo. Por onde devo começar?
 NILO_CHARGE_SIGNS;Nilo;Siga pela Fronteira até a Trilha dos Isolantes. Lá encontrará pessoas que estão investigando as descargas. Talvez possam ajudá-lo.
 NILO_CHARGE_SIGNS;Herói;Obrigado! Qual é o seu nome?
@@ -329,10 +329,10 @@ ION_RUINS_SUCCESS;Íon;Muito bem, viajante! Agora posso ensinar o Escudo Equipot
 ION_RUINS_SUCCESS;Herói;Como funciona?
 ION_RUINS_SUCCESS;Íon;É uma técnica de proteção inspirada no equilíbrio que você observou no santuário.
 ION_RUINS_SUCCESS;Herói;Ela poderá me proteger durante uma batalha?
-ION_RUINS_SUCCESS;Íon;Sim. Ao utilizá-la, você reduz pela metade o dano do próximo ataque inimigo e elimina a instabilidade que estiver afetando você.
+ION_RUINS_SUCCESS;Íon;Sim. Ele reduz o dano em 80% por duas rodadas, sem mudar sua carga. Remove e impede a instabilidade.
 ION_RUINS_SUCCESS;Herói;Isso certamente será útil.
-ION_RUINS_SUCCESS;Íon;Reserve o Escudo para ataques poderosos. Depois de usá-lo, aguarde duas rodadas.
-ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e selecione Escudo Equipotencial. A proteção dura até o fim do turno inimigo. É uma técnica de Eletéria, não uma propriedade real das equipotenciais.
+ION_RUINS_SUCCESS;Íon;Reserve o Escudo para ataques poderosos. Na rodada seguinte, você ainda pode atacar protegido. A recarga dura duas rodadas.
+ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e selecione Escudo Equipotencial. Há um Condutor na saída para praticar. É uma técnica de Eletéria, não uma propriedade real das equipotenciais.
 ION_RUINS_SUCCESS;Herói;O que existe naquela câmara?
 ION_RUINS_SUCCESS;Íon;É uma construção antiga. Há relatos de uma presença poderosa em seu interior, mas ninguém conseguiu investigar de perto.
 ION_RUINS_SUCCESS;Herói;Talvez seja quem está provocando todas essas perturbações.
