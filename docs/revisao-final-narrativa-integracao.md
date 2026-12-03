@@ -6,7 +6,7 @@ Base remota:  e70e32ff57d0a50b228e15c7fecd0dd1cbef84d7 (feature/novas-melhorias)
 
 EnemyIntroType associa subclasses WanderingSpark, UncontrolledCharge, UnstableConductor e CorruptedDipole às chaves estáveis SPARK, CHARGE, CONDUCTOR e DIPOLE; cada chave resolve ENEMY_SPARK_INTRO, ENEMY_CHARGE_INTRO, ENEMY_CONDUCTOR_INTRO e ENEMY_DIPOLE_INTRO. BossEnemy não entra nesse mapeamento. EnemyIntroEncounter implementa Interactable somente como origem transitória do diálogo, sem criar objeto no mapa ou modificar colisão. A escolha de retrato usa o próprio inimigo.
 
-ExplorationController.handleEnemyEncounter utiliza a mesma detecção de proximidade que já iniciava batalhas. Se o tipo ainda não foi apresentado, guarda pendingEnemyIntro, limpa movimento, abre a conversa e chama onDialogueStarted. completeInteraction reconhece a própria instância pendente, registra o tipo após a última fala e solicita salvamento. handleInteraction aguarda a soltura de E. configureInput consome o pressionamento e a soltura que encerram a introdução; finishPendingEnemyIntro chama onDialogueFinished e, somente então, onEnemyEncounter. A espera por soltura impede que a tecla utilizada para concluir o diálogo seja interpretada como mudança de polaridade no combate. loadZone e closeDialogue descartam pendências transitórias. O Guardião conserva o fluxo GUARDIAN_INTRO existente. Não criar um novo estágio ou janela de diálogo.
+ExplorationController.handleEnemyEncounter utiliza a mesma detecção de proximidade que já iniciava batalhas. Se o tipo ainda não foi apresentado, guarda pendingEnemyIntro, limpa movimento, abre a conversa e chama onDialogueStarted. completeInteraction reconhece a própria instância pendente, registra o tipo após a última fala e solicita salvamento. handleInteraction aguarda a soltura de E. configureInput consome o pressionamento e a soltura que encerram a introdução; finishPendingEnemyIntro chama onDialogueFinished e, somente então, onEnemyEncounter. A espera por soltura impede que a tecla utilizada para concluir o diálogo seja interpretada como mudança de polaridade no combate. loadZone e closeDialogue descartam pendências transitórias. O Guardião conserva o fluxo GUARDIAN_INTRO existente e também aguarda a soltura de E antes de entrar em combate. Não criar um novo estágio ou janela de diálogo.
 
 ## Persistência
 
@@ -21,6 +21,10 @@ Reutilizam-se as artes individuais existentes: enemy_battle_wandering_spark.png,
 ## Revisão textual
 
 Mantidos os roteiros aprovados de descobertas obrigatórias. Foram acrescentados os quatro encontros, a confissão do Guardião sobre os subordinados e a consequência do enfraquecimento de seu fluxo de energia. Diálogos de repetição de Élia, Sera, Íon, quartéis e monólito foram adequados ao progresso. Novos textos de fallback agora carregáveis: ELIA_CROSSROADS_REMINDER, VECTOR_CORRIDOR_REPEAT, VECTOR_FIELD_REPEAT, ION_FIELD_NEED_DISCOVERY, ION_CROSSROADS_REPEAT, CROSSROADS_EXIT_NEED_REWARD_DIALOGUE, FIELD_EXIT_NEED_REWARD_DIALOGUE. MARA_CROSSROADS_RESEARCH substitui orientação de procurar Élia depois que os registros já foram analisados. A07, F02, C01 e C08 foram revisadas; índices de respostas e número de questões preservados. Em especial C08 deixa de depender da balança opcional, C01 não depende do monólito.
+
+## Revisão complementar
+
+O método coulombMonolithDialogue seleciona COULOMB_MONOLITH_FIRST quando o monólito da Trilha não foi ativado, COULOMB_MONOLITH_INTERACTION quando foi ativado e COULOMB_MONOLITH_REPEAT quando o checkpoint atual é o Vale. A conclusão de todas as variantes reutiliza o mesmo tratamento de salvamento, cura e conhecimento. Nenhuma regra de checkpoint foi alterada. O teste NarrativeFlowRevisionChecks valida as três opções. A pendência do Guardião também é descartada ao fechar o diálogo, e a batalha só começa na soltura de E após a conclusão.
 
 ## Pontos de merge
 
