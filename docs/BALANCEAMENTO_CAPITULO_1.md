@@ -1,0 +1,75 @@
+# Balanceamento do Capítulo I — Além do Equilíbrio
+
+Base auditada: e70e32ff57d0a50b228e15c7fecd0dd1cbef84d7. Objetivo: estudantes sem experiência em RPG devem conseguir aprender por tentativa informada, com vantagem real para leitura de cargas e das técnicas. Não confundir regras fictícias de dano com leis universais de Física.
+
+## Diagnóstico e parâmetros
+
+| Atributo | Antes | Depois | Motivo |
+|---|---:|---:|---|
+| Herói, vida máxima | 100 | 100 | Compatibilidade sem migração de HP |
+| Golpe básico | 20 fixo | 14 normal, 19 oposta, 11 igual | Aproximação favorecida por atração |
+| Pulso comum | 8, neutro convertido em + | 12 igual, 6 demais; neutro não interrompe | Controle coerente com a carga real |
+| Pulso correto no chefe | 18 | 18 | Preservar demonstração e transição |
+| Impulso comum | 12 ou 26 contra negativo | 14 ou 22 com cargas opostas | Campo próprio do emissor e acoplamento, sem bônus unilateral |
+| Impulso no chefe | 12/26 | 10/24 | Campo direcional e progressão em duas ações favoráveis |
+| Escudo | 50%, remove instabilidade | 50%, mesma duração | Descarga protegida agora custa 9 |
+| Aterramento | turno sem dano, indicador visual | neutraliza carga e reduz dano em 50% durante a rodada | Defesa concreta, não abre proteção final |
+| Instabilidade | +2 no próximo dano | +2, limpa ao terminar combate ou restaurar vida | Não contaminar exploração ou próximo encontro |
+| Madeira / barreira | 12 | 8 | Menor desgaste, mesma equivalência |
+| Metal | 25 | 16 | Perigo maior que madeira |
+| Intervalo ambiental | 900 ms | 900 ms | Não multiplicar dano no mesmo contato |
+| Monólitos 2/4/6 | 20/25/20 | 50% do máximo cada | Reserva para o trecho até o próximo ponto |
+| Câmara | 20 | 100% | Testar domínio das fases, não desgaste anterior |
+
+Matriz do golpe: linhas herói + / - / 0, colunas alvo + / - / sem polaridade: 11,19,14 / 19,11,14 / 14,14,14. Dano fictício do golpe de aproximação. A carga neutra não implica imunidade: em golpes carregados reduz o acoplamento em 2 pontos; cargas opostas recebem +1. Campo do Condutor é simplificado: descarga neutra 10, carregada 14; pode aplicar instabilidade mesmo com neutralidade. O Escudo impede a aplicação da instabilidade pelo Condutor. Aterramento protege mas não impede esse estado. Escudo consumido no primeiro dano, expira ao fim do turno inimigo. Aterramento e Escudo não acumulam reduções. Não são blindagens físicas universais.
+
+## Inimigos e encontros
+
+Vida e nível preservados, quantidade/posições/IDs de MapEnemySpawner intactos.
+
+| Classe | Nível / HP | Polaridade | Dano antigo → novo | Comportamento e estratégia | Encontros |
+|---|---|---|---|---|---|
+| WanderingSpark | 1 / 20 | sem fixa | 7 → 5 | ataque por turno, 2 golpes de 14 | 201,203,302,503 |
+| UncontrolledCharge | 2 / 30 | +/- | 13,5 → 5 neutro, 7 igual, 8 oposta | 2 golpes opostos, 3 iguais/neutros; Pulso + golpe oposto após quiz | 202,204,301,303,504 |
+| CorruptedDipole | 3 / 45 | alternante | 16,5 → 7 neutro, 9 igual, 10 oposta | alterna após ataque efetivo; controle + golpes, 3 ações estratégicas | 401,501,602 |
+| UnstableConductor | 3 / 50 | sem fixa | 22 → 10 neutro, 14 carregado | primeiro turno armazena, segundo descarrega e aplica +2 no próximo dano; 4 golpes, neutralidade antes de Escudo | 402,502,601 |
+| BossEnemy | 5 / 100 | polaridade alternante na fase 1 | 9/10/24 → 7/8/18; 6 neutro na fase 2 | três demonstrações, ver abaixo | 701 |
+
+Fronteira: 0; Trilha: 4; Encruzilhada: 3; Vale: 2; Planalto: 4; Ruínas: 2; Câmara: 1; Santuário: 0. Os encontros comuns dependem da proximidade espacial; não são requisitos universais de saída. Simulação eficiente omite 203 e 503; extensa inclui os 15 comuns. Não se presume que a rota de cada jogador seja idêntica. Pulso concedido por quiz KNOW_CHARGE_SIGNS na Encruzilhada; Impulso pelo KNOW_FIELD no Planalto; Escudo pelo KNOW_POTENTIAL nas Ruínas. Nenhum inimigo anterior precisa da técnica posterior.
+
+## Guardião: sequência real
+
+Vida 100. Limites 66,6667 e 33,3333 exigem demonstração antes de transitar. Proteções não são erros nem imunidade eterna. O dano aplicado é limitado ao HP disponível da fase. O HUD usa diferença de HP e informa proteção; não anuncia dano não aplicado. Transição suprime reação extra.
+
+1. Escolher carga igual ao sinal atual e Pulso: 18, interrompe a reação. Repetir observando sinal; duas ações chegam a 66,67 e iniciam FIELD.
+2. Herói à esquerda, Guardião à direita. Campo esquerdo exige carga negativa, campo direito positiva, pois F=qE. Impulso favorável 24; duas ações chegam a 33,33. Reação de campo 8 (6 se neutro); direção alterna após a reação.
+3. Preparação: golpe normal sofre redução a 25%. Descarga anunciada: Escudo, 18/2=9 de dano recebido, abre vulnerabilidade. Um contra-ataque integral; se necessário repete ciclo. Sem Escudo, a descarga não abre vulnerabilidade. A proteção não permite reduzir HP abaixo de 1 antes de uma vulnerabilidade legítima.
+
+Sequência estratégica observada no CI: pulso/pulso/impulso/impulso/golpe/escudo/golpe/golpe/escudo/golpe. HP do chefe por ação: 82, 66,67, 42,67, 33,33, 29,83, 29,83, 15,83, 12,33, 12,33, 0. HP final 74. 10 ações; 8 + 9 + 9 de dano recebido. Erros deliberados de golpe neutro em lugar da técnica levaram a 11 ações e HP 67. Ataque básico sem demonstrar polaridade acaba em derrota; teste de nova tentativa preserva habilidades e progresso.
+
+## Simulações executadas
+
+CombatBalanceChecks utiliza classes reais Hero/Enemy/BattleController/AbilityRegistry/ChapterProgress e recompensas via Merchant.restoreEarnedRewards. Determinístico, sem sorteio. Log COMMON/BOSS/JOURNEY no GitHub Actions. Resultados da execução 47154863037, commit 96bf9c8a2537ba8e2f09f0c528701080cc04ed3e (100 testes, 0 falhas, 0 erros):
+
+| Perfil | Trilha saída | Encruzilhada saída | Vale saída | Planalto saída | Ruínas saída | Ações da jornada | Ações chefe | HP final |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Iniciante (alterna neutro e oposta, erros no chefe) | 95 | 80 | 100 | 68 | 91 | 46 | 11 | 67 |
+| Intermediário (oposta, Impulso; um erro chefe) | 92 | 71 | 91 | 53 | 73 | 46 | 11 | 67 |
+| Estratégico (Pulso para controle, Impulso, evita ambiente) | 92 | 79 | 100 | 80 | 100 | 45 | 10 | 74 |
+| Explorador (todos comuns, madeira e metal) | 92 | 79 | 100 | 75 | 100 | 49 | 10 | 74 |
+
+Neutro explica a menor perda de HP do iniciante em relação ao intermediário: é uma estratégia defensiva legítima, não uma carga inútil. Estratégico poupa vida com controle: exemplo 303, duas ações e nenhum dano recebido, versus ataque oposto que recebe 8. Dipolo 3 ações, recebe 10; Condutor 4 ações, recebe 10 em postura neutra. As simulações registram os encontros reais mas não executam caminhada, colisão, duração física dos pisos, escolhas de diálogo ou interface JavaFX. A ordem dentro da região é uma rota representativa; recompensas simulam conclusão de quiz, não respostas individuais. Não constituem playtest integral. Distâncias de checkpoints e exposição ambiental de uma partida real ainda exigem medição gráfica.
+
+### Escolha da cura
+50% preserva administração de vida e margem para erro. Exemplo intermediário: HP 41 imediatamente antes da cura do Vale, 91 depois, perda 38 no Planalto e 30 nas Ruínas antes da cura. Mantendo a mesma chegada, cura hipotética 30 deixaria apenas 3 HP antes do monólito das Ruínas; 40 deixaria 13; 50 deixa 23. Isso é projeção aritmética sobre danos medidos, não nova simulação de rota. Recuperação completa em todos os pontos eliminaria parte desse desgaste; completa na Câmara é necessária para garantir tentativa com margem. Os usos regulares são únicos por save. Cura é limitada a maxHealth; após derrota HP completo e inimigos comuns reaparecem, sem reativar bônus já usados. O uso do monólito de Coulomb agora é uma flag independente e não pode ser farmado mudando o checkpoint. Saves sem a flag permitem uma primeira ativação (não era possível distinguir uso antigo de simples chegada). Chamber e Ruins mantêm as flags existentes; localização e requisitos de ativação preservados.
+
+## Persistência e integração
+SaveManager mantém versão existente, acrescenta chaves opcionais coulombMonolithActivated e heroCharge; legados assumem false e NEUTRAL, valores inválidos de carga são rejeitados antes de restaurar estado. Sem alteração de vida máxima, IDs ou habilidades. Carga persiste entre combates e ao salvar; morte retorna neutro. Efeitos temporários não persistem.
+
+BattleView chama BattleController.performPlayerAttack() sem dano definido na interface. Sobrecarga com float mantida para testes e compatibilidade; grounding usa método próprio. CombatBalance centraliza valores básicos, sinergias e cura. As mensagens de interface indicam bônus, dano real e proteção. BattleController valida turno e encerra estados ao finalizar.
+
+### Contrato para feature/revisao-final-narrativa
+Atualizar as explicações de golpe de aproximação, Pulso com mesma carga não neutra, controle alternado, Impulso com campo próprio (sinais opostos) e campo direcional do chefe, aterramento defensivo, neutralidade parcial, Escudo fictício no turno de descarga, monólitos 50%/100%. Não ensinar que carga oposta sempre causa mais dano físico ou neutralidade implica imunidade. Guardião: proteção explícita em 2/3 e 1/3 e escudo na descarga. Verificar falas que mencionem 20/25 HP, dano 20, 8, 26 ou descarga dupla. CSV e perguntas não editados. Preservar mudanças localizadas de ExplorationController, BattleView, ChapterProgress e SaveManager ao integrar. Não alterar recursos boss_capitulo1.png, boss_capitulo1_dialogue.png, torrer_boss.png.
+
+## Validação e limites
+Testes anteriores mantidos; expectativas numéricas de CombatScenarioChecks atualizadas apenas para regras deliberadamente modificadas. Novos testes cobrem matriz, técnicas, aterramento, Condutor/Dipolo, cura, flag persistente, perfis, jornada e morte. Nenhuma fusão de branches. A execução JavaFX interativa, percepção de dificuldade, medição de distâncias e teste manual de cada rota permanecem necessários; não foram realizados nesta sessão.

@@ -19,8 +19,10 @@ import java.util.StringJoiner;
 import com.alemdoequilibrio.game.Ability;
 import com.alemdoequilibrio.game.AbilityRegistry;
 import com.alemdoequilibrio.game.ChapterProgress;
+import com.alemdoequilibrio.game.ChargeType;
 import com.alemdoequilibrio.game.CoulombCorridorPuzzle;
 import com.alemdoequilibrio.game.ExplorationZone;
+import com.alemdoequilibrio.game.EnemyIntroType;
 import com.alemdoequilibrio.game.Hero;
 import com.alemdoequilibrio.game.KnowledgeTopic;
 import com.alemdoequilibrio.game.PlanaltoFieldMechanics.Id;
@@ -174,12 +176,16 @@ public class SaveManager {
         lines.add("finalWhiteExitCrossed=" + progress.hasCrossedFinalWhiteExit());
         lines.add("sanctuaryIntroSeen=" + progress.hasSeenSanctuaryIntro());
         lines.add("guardianIntroSeen=" + progress.hasSeenGuardianIntro());
+        lines.add("seenEnemyIntros=" + progress.getSeenEnemyIntros().stream()
+                .map(Enum::name).sorted().collect(java.util.stream.Collectors.joining(",")));
         lines.add("guardianAftermathSeen=" + progress.hasSeenGuardianAftermath());
         lines.add("fragmentRecoverySeen=" + progress.hasSeenFragmentRecovery());
         lines.add("endingDialoguesCompleted=" + progress.getEndingDialoguesCompleted());
         lines.add("chamberMonolithActivated=" + progress.isChamberMonolithActivated());
         lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
         lines.add("ruinsDiscoveryCompleted=" + progress.hasCompletedRuinsDiscovery());
+        lines.add("heroCharge=" + hero.getChargeType().name());
+        lines.add("coulombMonolithActivated=" + progress.isCoulombMonolithActivated());
         lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
         int crossed = progress.getFieldSectorsCompleted();
         lines.add("plateauLastSector=" + (crossed == 0 ? "NONE" : Id.values()[crossed - 1].name()));
@@ -438,6 +444,7 @@ public class SaveManager {
         boolean monolithActivated = monolithValue != null
                 && parseBoolean(monolithValue, "monolithActivated");
 
+        Set<EnemyIntroType> seenEnemyIntros = parseEnemyIntros(values.getOrDefault("seenEnemyIntros", ""));
         Set<Integer> defeatedEnemyIds = parseEnemyIds(
                 values.getOrDefault("defeatedEnemyIds", "")
         );
@@ -509,6 +516,10 @@ public class SaveManager {
         int seals = values.containsKey("ruinsSealsCompleted")
                 ? parseInteger(values.get("ruinsSealsCompleted"), "ruinsSealsCompleted")
                 : (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) ? 2 : 0);
+        ChargeType savedCharge;
+        try { savedCharge = ChargeType.valueOf(values.getOrDefault("heroCharge", "NEUTRAL")); }
+        catch (IllegalArgumentException ex) { throw new SaveFormatException("Carga inválida do herói."); }
+        boolean coulombMonolith = parseBoolean(values.getOrDefault("coulombMonolithActivated", "false"), "coulombMonolithActivated");
         boolean ruinsMonolith = parseBoolean(values.getOrDefault("ruinsMonolithActivated", "false"), "ruinsMonolithActivated");
         if (seals < 0 || seals > 2 || (seals > 0 && !learnedTopics.contains(KnowledgeTopic.KNOW_POTENTIAL))
                 || (ruinsMonolith && seals != 2)
@@ -556,12 +567,14 @@ public class SaveManager {
                 defeatedEnemyIds
         );
 
+        progress.restoreSeenEnemyIntros(seenEnemyIntros);
         progress.restoreChamber(chapterCompleted, chamberMonolith);
         progress.restoreSanctuary(finalExit, chapterCompleted, sanctuaryIntro);
         // A conclusão histórica do capítulo é preservada mesmo se o contador antigo era incompleto.
         progress.restoreEndingNarrative(guardianAftermath, fragmentRecovery, chapterCompleted ? 3 : endingDialogues);
         if (guardianIntro || bossDefeated) progress.markGuardianIntroSeen();
         progress.restoreRuins(seals, ruinsMonolith);
+        progress.restoreCoulombMonolith(coulombMonolith);
         if (ruinsDiscovery) progress.completeRuinsDiscovery();
         progress.restoreCorridor(corridor);
         for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
@@ -597,6 +610,7 @@ public class SaveManager {
         hero.setHealth(
                 health
         );
+        hero.setChargeType(savedCharge);
     }
 
     private Map<String, String>
@@ -900,6 +914,20 @@ public class SaveManager {
                 + ": "
                 + value
         );
+    }
+
+    private Set<EnemyIntroType> parseEnemyIntros(String value) throws SaveFormatException {
+        EnumSet<EnemyIntroType> types = EnumSet.noneOf(EnemyIntroType.class);
+        if (value.isBlank()) return types;
+        for (String part : value.split(",", -1)) {
+            try {
+                if (!types.add(EnemyIntroType.valueOf(part.trim())))
+                    throw new IllegalArgumentException("Tipo repetido");
+            } catch (IllegalArgumentException ex) {
+                throw new SaveFormatException("Tipo de encontro introdutório inválido: " + part);
+            }
+        }
+        return types;
     }
 
     private Set<Integer> parseEnemyIds(String value)

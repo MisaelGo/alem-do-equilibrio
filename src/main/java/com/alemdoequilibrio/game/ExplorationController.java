@@ -36,9 +36,9 @@ public class ExplorationController {
     private static final long ENVIRONMENTAL_DAMAGE_INTERVAL_NANOS =
             900_000_000L;
 
-    private static final float WET_WOOD_DAMAGE = 12.0f;
+    private static final float WET_WOOD_DAMAGE = CombatBalance.WET_WOOD;
 
-    private static final float EXPOSED_METAL_DAMAGE = 25.0f;
+    private static final float EXPOSED_METAL_DAMAGE = CombatBalance.EXPOSED_METAL;
 
     private static final double
             ENEMY_RANGE = 70;
@@ -137,6 +137,7 @@ public class ExplorationController {
 
     private boolean endingJustCompleted;
     private Enemy pendingGuardian;
+    private EnemyIntroEncounter pendingEnemyIntro;
     private boolean guardianIntroFinished;
     private Runnable onChapterCompleted = () -> {};
     private long lastTime;
@@ -415,6 +416,7 @@ public class ExplorationController {
             ExplorationZone zone) {
 
         pendingGuardian = null;
+        pendingEnemyIntro = null;
         guardianIntroFinished = false;
         ruinsAttempt.reset();
         ruinsPanel.setVisible(zone == ExplorationZone.EQUIPOTENTIAL_RUINS);
@@ -612,13 +614,22 @@ public class ExplorationController {
             if (event.getCode()
                     == KeyCode.E) {
 
+                event.consume();
                 handleInteraction(event.isShiftDown());
             }
         });
 
         scene.setOnKeyReleased(
                 event -> {
-            if (event.getCode() == KeyCode.E) interactionKeyHeld = false;
+            if (event.getCode() == KeyCode.E) {
+                interactionKeyHeld = false;
+                if ((pendingEnemyIntro != null || pendingGuardian != null && guardianIntroFinished)
+                        && !dialogueController.isOpen()) {
+                    event.consume();
+                    finishPendingEnemyIntro();
+                    return;
+                }
+            }
 
             if (event.getCode()
                     == KeyCode.W
@@ -654,6 +665,24 @@ public class ExplorationController {
         });
     }
 
+    private void finishPendingEnemyIntro() {
+        if (dialogueController.isOpen()) return;
+        Enemy ready;
+        if (pendingEnemyIntro != null) {
+            ready = pendingEnemyIntro.takeReadyEnemy(false);
+            pendingEnemyIntro = null;
+        } else if (pendingGuardian != null && guardianIntroFinished) {
+            ready = pendingGuardian;
+            pendingGuardian = null;
+            guardianIntroFinished = false;
+        } else {
+            return;
+        }
+        resetKeys();
+        onDialogueFinished.run();
+        if (ready != null) onEnemyEncounter.accept(ready);
+    }
+
     private void handleInteraction(boolean approach) {
 
         if (chargeBalanceController.isOpen() || quizController
@@ -677,14 +706,8 @@ public class ExplorationController {
                     return;
                 }
                 if (dialogueController.isOpen()) return;
-                if (pendingGuardian != null && guardianIntroFinished) {
-                    Enemy guardian = pendingGuardian;
-                    pendingGuardian = null;
-                    guardianIntroFinished = false;
-                    onDialogueFinished.run();
-                    onEnemyEncounter.accept(guardian);
-                    return;
-                }
+                // A batalha começa na soltura de E, não no pressionamento que encerra o diálogo.
+                if (pendingEnemyIntro != null || pendingGuardian != null && guardianIntroFinished) return;
 
                 if (quizController
                         .isOpen()) {
@@ -773,8 +796,8 @@ public class ExplorationController {
                 : !chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? "Conclua a orientação de Íon"
                 : "Santuário estabilizado · siga para a Câmara") : ruinsAttempt.status());
         ruinsPotential.setText(active < 0 ? (completed < 2 ? "Equipotencial: raio " + RuinsSealMechanics.radius(completed)
-                + " px" : "ΔV entre selos = 0") : String.format(java.util.Locale.ROOT,
-                "Raio %d px | ΔV = %+.2f V", RuinsSealMechanics.radius(active), ruinsAttempt.deltaPotential(x,y)));
+                + " px" : "ΔV rel. entre selos = 0") : String.format(java.util.Locale.ROOT,
+                "Raio %d px | ΔV rel. = %+.2f", RuinsSealMechanics.radius(active), ruinsAttempt.deltaPotential(x,y)));
     }
 
     private static CoulombCorridorPuzzle.Rail coulombRail(Interactable target) {
@@ -1063,20 +1086,10 @@ public class ExplorationController {
             return;
         }
 
-        if (zoneManager.getCurrentZone()
-                == ExplorationZone.COULOMB_VALLEY
+        if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
                 && interactable instanceof SceneryInteractable
-                && "COULOMB_MONOLITH_INTERACTION".equals(
-                        interactable.getDialogueId()
-                )
-                && chapterProgress.getCheckpoint() == ExplorationZone.COULOMB_VALLEY) {
-
-            dialogueController.startDialogue(new SceneryInteractable(
-                    interactable.getInteractionName(),
-                    "COULOMB_MONOLITH_REPEAT",
-                    interactable.getX(), interactable.getY(),
-                    interactable.getWidth(), interactable.getHeight()
-            ));
+                && "COULOMB_MONOLITH_INTERACTION".equals(interactable.getDialogueId())) {
+            dialogueController.startDialogue(coulombMonolithDialogue(chapterProgress), interactable);
             return;
         }
 
@@ -1205,7 +1218,7 @@ public class ExplorationController {
         }
         if ("Mara".equalsIgnoreCase(npc.getName())
                 && progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
-            return solved ? "MARA_CROSSROADS_COMPLETE" : "MARA_CROSSROADS_REPEAT";
+            return solved ? (progress.hasConsultedCrossroadsElia() ? "MARA_CROSSROADS_RESEARCH" : "MARA_CROSSROADS_COMPLETE") : "MARA_CROSSROADS_REPEAT";
         }
         if ("Élia".equalsIgnoreCase(npc.getName())
                 && progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)
@@ -1213,6 +1226,11 @@ public class ExplorationController {
             return "ELIA_CROSSROADS_PENDING";
         }
         return null;
+    }
+
+    static String coulombMonolithDialogue(ChapterProgress progress) {
+        if (progress.isCoulombMonolithActivated()) return "COULOMB_MONOLITH_REPEAT";
+        return progress.isMonolithActivated() ? "COULOMB_MONOLITH_INTERACTION" : "COULOMB_MONOLITH_FIRST";
     }
 
     static String ruinsSeraDialogue(ChapterProgress progress) {
@@ -1565,6 +1583,10 @@ public class ExplorationController {
 
     private void completeInteraction(
             Interactable interactable) {
+        if (interactable instanceof EnemyIntroEncounter encounter) {
+            if (encounter == pendingEnemyIntro && encounter.complete(chapterProgress)) onProgressChanged.run();
+            return;
+        }
         if (interactable != null) {
             String id = interactable.getDialogueId();
             boolean changed = switch (id) {
@@ -1629,9 +1651,12 @@ public class ExplorationController {
                 }
                 case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {
                     if (chapterProgress.activateChamberMonolith()) {
-                        hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
+                        hero.restoreHealth();
                         hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                         hud.playCompletionSound();
+                        hud.showCeramicAction("Vida restaurada. Progresso salvo.");
+                    } else {
+                        hud.showCeramicAction("Monólito: progresso salvo.");
                     }
                     onProgressChanged.run();
                     return;
@@ -1647,9 +1672,12 @@ public class ExplorationController {
                 return;
             }
             if (chapterProgress.activateRuinsMonolith()) {
-                hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
+                int healed = Math.round(CombatBalance.healRegular(hero));
                 hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                 hud.playCompletionSound();
+                hud.showCeramicAction("Monólito ativado! +" + healed + " HP.");
+            } else {
+                hud.showCeramicAction("Monólito: progresso salvo.");
             }
             onProgressChanged.run();
             return;
@@ -1665,7 +1693,7 @@ public class ExplorationController {
 
             if (chapterProgress.activateMonolithCheckpoint()) {
                 float before = hero.getHealth();
-                hero.setHealth(Math.min(hero.getMaxHealth(), before + 20.0f));
+                CombatBalance.healRegular(hero);
                 hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                 hud.playCompletionSound();
 
@@ -1689,18 +1717,18 @@ public class ExplorationController {
                         == ExplorationZone.COULOMB_VALLEY
                 && ("COULOMB_MONOLITH_INTERACTION".equals(
                         scenery.getDialogueId())
+                    || "COULOMB_MONOLITH_FIRST".equals(scenery.getDialogueId())
                     || "COULOMB_MONOLITH_REPEAT".equals(
                         scenery.getDialogueId()))) {
 
-            boolean isNewCheckpoint = chapterProgress.getCheckpoint() != ExplorationZone.COULOMB_VALLEY;
-            chapterProgress.reachCheckpoint(ExplorationZone.COULOMB_VALLEY);
+            boolean isNewCheckpoint = chapterProgress.activateCoulombMonolith();
             if (recordNewKnowledge(chapterProgress, KnowledgeTopic.KNOW_COULOMB)) {
                 hud.showConceptLearned(KnowledgeTopic.KNOW_COULOMB);
             }
 
             if (isNewCheckpoint) {
                 float before = hero.getHealth();
-                hero.setHealth(Math.min(hero.getMaxHealth(), before + 25.0f));
+                CombatBalance.healRegular(hero);
                 hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                 hud.playCompletionSound();
 
@@ -1973,6 +2001,7 @@ public class ExplorationController {
 
     private static String arrow(PlanaltoFieldMechanics.Vector v) {
         if (v.x() == 0 && v.y() == 0) return "= 0";
+        if (v.x() != 0 && v.y() != 0) return v.x() > 0 ? (v.y() > 0 ? "↘" : "↗") : (v.y() > 0 ? "↙" : "↖");
         return (v.x() > 0 ? "→" : v.x() < 0 ? "←" : "")
                 + (v.y() > 0 ? "↓" : v.y() < 0 ? "↑" : "");
     }
@@ -2122,6 +2151,15 @@ public class ExplorationController {
         return false;
     }
 
+    enum InsulatorSurface { SAFE, WET_WOOD, EXPOSED_METAL }
+
+    /** Modelo do cenário energizado: a cerâmica cobre o metal; não calcula corrente real. */
+    static InsulatorSurface insulatorSurface(int col, int row, int installedPlates) {
+        int section = InsulatorTrailLayout.getBridgeSectionForTile(col, row);
+        if (section >= 0) return section >= installedPlates ? InsulatorSurface.EXPOSED_METAL : InsulatorSurface.SAFE;
+        return InsulatorTrailLayout.isCeramicTile(col, row) ? InsulatorSurface.SAFE : InsulatorSurface.WET_WOOD;
+    }
+
     private boolean handleEnvironmentalDamage(long now) {
         if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY) return handleCoulombBarrierDamage(now);
         if (zoneManager.getCurrentZone() != ExplorationZone.INSULATOR_TRAIL) {
@@ -2141,13 +2179,10 @@ public class ExplorationController {
             return false;
         }
 
-        int section = InsulatorTrailLayout.getBridgeSectionForTile(col, row);
-        boolean exposedMetal = section >= 0
-                && section >= chapterProgress.getBridgePlatesPlaced();
-        boolean wetWood = section < 0
-                && !InsulatorTrailLayout.isCeramicTile(col, row);
+        InsulatorSurface surface = insulatorSurface(col, row, chapterProgress.getBridgePlatesPlaced());
+        boolean exposedMetal = surface == InsulatorSurface.EXPOSED_METAL;
 
-        if (!exposedMetal && !wetWood) {
+        if (surface == InsulatorSurface.SAFE) {
             return false;
         }
 
@@ -2220,6 +2255,16 @@ public class ExplorationController {
             startChamberDialogue("GUARDIAN_INTRO");
             if (dialogueController.isOpen()) onDialogueStarted.run();
             else pendingGuardian = null;
+            return true;
+        }
+        EnemyIntroEncounter intro = EnemyIntroEncounter.pending(enemy, chapterProgress);
+        if (intro != null) {
+            pendingEnemyIntro = intro;
+            resetKeys();
+            hud.hideInteractionPrompt();
+            dialogueController.startDialogue(intro);
+            if (dialogueController.isOpen()) onDialogueStarted.run();
+            else pendingEnemyIntro = null;
             return true;
         }
         onEnemyEncounter.accept(
@@ -2886,6 +2931,9 @@ public class ExplorationController {
 
     public void closeDialogue() {
 
+        pendingEnemyIntro = null;
+        pendingGuardian = null;
+        guardianIntroFinished = false;
         dialogueController
                 .closeDialogue();
 
@@ -2981,6 +3029,7 @@ public class ExplorationController {
 
         chapterProgress.resetDefeatedEnemiesAfterDeath();
         hero.restoreHealth();
+        hero.setChargeType(ChargeType.NEUTRAL);
 
         loadAccessibleCheckpoint();
 
