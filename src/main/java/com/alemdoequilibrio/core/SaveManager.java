@@ -34,7 +34,7 @@ import com.alemdoequilibrio.game.PlanaltoFieldMechanics.Id;
 public class SaveManager {
 
     private static final int
-            SAVE_VERSION = 3;
+            SAVE_VERSION = 4;
 
     private static final int
             CHAPTER = 1;
@@ -170,6 +170,8 @@ public class SaveManager {
                 + progress.hasSeenInsulatorTrailIntro()
         );
 
+        lines.add("chapterCompleted=" + progress.isChapterCompleted());
+        lines.add("chamberMonolithActivated=" + progress.isChamberMonolithActivated());
         lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
         lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
         int crossed = progress.getFieldSectorsCompleted();
@@ -482,6 +484,15 @@ public class SaveManager {
                 || (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) && seals != 2)) {
             throw new SaveFormatException("Progresso inválido dos selos das Ruínas.");
         }
+        boolean chapterCompleted = saveVersion < 4 ? fragmentObtained
+                : parseBoolean(required(values, "chapterCompleted"), "chapterCompleted");
+        boolean chamberMonolith = saveVersion >= 4
+                && parseBoolean(required(values, "chamberMonolithActivated"), "chamberMonolithActivated");
+        if (chapterCompleted && !fragmentObtained) {
+            throw new SaveFormatException("Capítulo concluído sem Fragmento.");
+        }
+        if (bossDefeated && !fragmentObtained) checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
+        if (fragmentObtained && !chapterCompleted) checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
         progress.restoreFromSave(
                 checkpoint,
                 learnedTopics,
@@ -497,6 +508,7 @@ public class SaveManager {
                 defeatedEnemyIds
         );
 
+        progress.restoreChamber(chapterCompleted, chamberMonolith);
         progress.restoreRuins(seals, ruinsMonolith);
         progress.restoreCorridor(corridor);
         for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
