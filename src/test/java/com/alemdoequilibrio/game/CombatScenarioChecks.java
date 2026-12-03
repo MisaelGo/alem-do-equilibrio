@@ -1,7 +1,5 @@
 package com.alemdoequilibrio.game;
 
-import java.util.EnumSet;
-
 import org.junit.jupiter.api.Test;
 
 /**
@@ -13,39 +11,60 @@ public final class CombatScenarioChecks {
 
     @Test
     public void runAll() {
-        checkBossIsWinnableWithoutAbilities();
+        checkBossRequiresAllAbilities();
         checkRepulsionAndTurnOrder();
         checkChargeSelectionDuringBattle();
         checkFieldImpulseAndShield();
-        checkPotentialPhaseAlternates();
+
         checkDefeatRecovery();
         checkQuizQuestionAvailability();
         checkQuizRewards();
         System.out.println("Combate: todos os cenarios passaram.");
     }
 
-    private static void checkBossIsWinnableWithoutAbilities() {
+    private static void checkBossRequiresAllAbilities() {
         Hero hero = new Hero(0, 0, 200);
-        BossEnemy boss = new BossEnemy(701, "Guardiao", 5, 100.0f);
+        Ability pulse = new RepulsionPulse(), impulse = new FieldImpulse(), shield = new EquipotentialShield();
+        hero.learnAbility(pulse, true);
+        hero.learnAbility(impulse);
+        hero.learnAbility(shield);
+        BossEnemy boss = new BossEnemy(701, "Guardião", 5, 100);
         BattleController battle = new BattleController(hero, boss);
-        EnumSet<BossEnemy.Phase> phases = EnumSet.noneOf(
-                BossEnemy.Phase.class
-        );
-
-        for (int turn = 0; turn < 12 && !battle.isBattleFinished(); turn++) {
-            phases.add(boss.getPhase());
-            battle.performPlayerAttack(20.0f);
-
-            if (!battle.isBattleFinished()) {
-                phases.add(boss.getPhase());
-                battle.performEnemyTurn();
-            }
-        }
-
-        check(battle.getResult() == BattleController.BattleResult.VICTORY,
-                "O chefe deve ser vencivel sem habilidades.");
-        check(hero.isAlive(), "O Hero deve sobreviver ao chefe basico.");
-        check(phases.size() == 3, "As tres fases devem aparecer.");
+        battle.performPlayerAttack(1000);
+        check(boss.getPhase() == BossEnemy.Phase.POLARITY, "Não pode pular polaridade.");
+        battle.performEnemyTurn();
+        battle.setHeroChargeType(ChargeType.NEUTRAL);
+        battle.performPlayerAbility();
+        check(!boss.isMechanicDemonstrated(), "Neutro não produz repulsão.");
+        battle.performEnemyTurn();
+        battle.setHeroChargeType(boss.getChargeType());
+        battle.performPlayerAbility();
+        check(boss.getPhase() == BossEnemy.Phase.FIELD, "Pulso correto libera campo.");
+        battle.performEnemyTurn();
+        battle.performPlayerAttack(1000);
+        check(boss.getPhase() == BossEnemy.Phase.FIELD, "Não pode pular campo.");
+        battle.performEnemyTurn();
+        hero.getAbilityBook().equipAbility(impulse);
+        battle.setHeroChargeType(ChargeType.NEUTRAL);
+        battle.performPlayerAbility();
+        check(!boss.isMechanicDemonstrated(), "Carga neutra não recebe força.");
+        battle.performEnemyTurn();
+        battle.setHeroChargeType(boss.getFieldDirection() == BossEnemy.FieldDirection.LEFT
+                ? ChargeType.NEGATIVE : ChargeType.POSITIVE);
+        battle.performPlayerAbility();
+        check(boss.getPhase() == BossEnemy.Phase.POTENTIAL, "Impulso correto libera potencial.");
+        battle.performEnemyTurn();
+        battle.performPlayerAttack(1000);
+        check(boss.isAlive(), "Não pode vencer antes do escudo.");
+        battle.performEnemyTurn();
+        check(boss.getPotentialCycle() == BossEnemy.PotentialCycle.DISCHARGE, "Aviso antes da descarga.");
+        hero.getAbilityBook().equipAbility(shield);
+        battle.performPlayerAbility();
+        battle.performEnemyTurn();
+        check(boss.getPotentialCycle() == BossEnemy.PotentialCycle.VULNERABLE, "Escudo abre contra-ataque.");
+        battle.performPlayerAttack(1000);
+        check(battle.getResult() == BattleController.BattleResult.VICTORY, "Vitória após três mecanismos.");
+        check(hero.isAlive(), "Estratégia correta deve sobreviver.");
     }
 
     private static void checkRepulsionAndTurnOrder() {
@@ -109,18 +128,6 @@ public final class CombatScenarioChecks {
                 "O Escudo deve reduzir pela metade o dano de 7.");
         check(!defender.isUnstable() && !defender.isEquipotentialShieldActive(),
                 "Instabilidade e protecao devem terminar corretamente.");
-
-        BossEnemy boss = new BossEnemy(8, "Guardiao", 5, 100.0f);
-        boss.takeDamage(40.0f);
-        boss.performTurn(attacker);
-        check(boss.getPhase() == BossEnemy.Phase.FIELD
-                        && boss.getFieldDirection()
-                                == BossEnemy.FieldDirection.RIGHT,
-                "O campo do chefe deve alternar a direcao.");
-        BattleController fieldBattle = new BattleController(attacker, boss);
-        fieldBattle.performPlayerAbility();
-        check(boss.getHealth() == 34.0f,
-                "O Impulso deve aproveitar o campo favoravel do chefe.");
 
         Hero protectedHero = new Hero(0, 0, 200);
         protectedHero.learnAbility(new EquipotentialShield(), true);
@@ -187,28 +194,6 @@ public final class CombatScenarioChecks {
         }
         check(rejectedAfterVictory,
                 "Nao pode mudar a carga depois da batalha.");
-    }
-
-    private static void checkPotentialPhaseAlternates() {
-        BossEnemy boss = new BossEnemy(5, "Guardiao", 5, 100.0f);
-        Hero hero = new Hero(0, 0, 200);
-        boss.takeDamage(70.0f);
-        check(boss.getPhase() == BossEnemy.Phase.POTENTIAL,
-                "O chefe deve chegar a fase de potencial.");
-
-        boss.performTurn(hero);
-        check(boss.isPotentialShieldActive(),
-                "O escudo deve ficar ativo no primeiro turno da fase.");
-        boss.takeDamage(10.0f);
-        check(boss.getHealth() == 25.0f,
-                "O escudo deve reduzir um ataque de 10 para 5.");
-
-        boss.performTurn(hero);
-        check(!boss.isPotentialShieldActive(),
-                "O turno seguinte da fase deve deixar o escudo inativo.");
-        boss.takeDamage(10.0f);
-        check(boss.getHealth() == 15.0f,
-                "Sem escudo, o dano deve ser integral.");
     }
 
     private static void checkDefeatRecovery() {
