@@ -14,7 +14,7 @@ class RuinsPedagogyChecks {
                 "ION_RUINS_WAIT", "ION_INTRO_III", "ION_RUINS_SUCCESS", "ION_RUINS_RETRY",
                 "RUINS_EXIT_NEED_SERA", "RUINS_EXIT_NEED_SEALS", "RUINS_EXIT_NEED_ION",
                 "RUINS_MONOLITH_INTERACTION", "RUINS_MONOLITH_REPEAT",
-                "RUINS_CENTRAL_OBELISK_BEFORE", "RUINS_CENTRAL_OBELISK_AFTER",
+                "RUINS_CENTRAL_OBELISK_UNBRIEFED", "RUINS_CENTRAL_OBELISK_BEFORE", "RUINS_CENTRAL_OBELISK_AFTER",
                 "RUINS_CENTRAL_OBELISK_RESOLVED", "SERA_RUINS_REPEAT",
                 "ION_RUINS_NEED_DISCOVERY", "ION_RUINS_REPEAT", "RUINS_EXIT_NEED_DISCOVERY")) {
             assertFalse(repository.getDialogue(id).isEmpty(), id);
@@ -45,9 +45,16 @@ class RuinsPedagogyChecks {
         assertEquals(14, reward.size());
         assertEquals("Boa sorte, viajante. Que o equilíbrio esteja com você.", reward.getLast().getText());
         for (String id : List.of("SERA_POTENTIAL", "SERA_RUINS_DONE", "ION_INTRO_III",
-                "ION_RUINS_SUCCESS", "ION_RUINS_RETRY", "RUINS_MONOLITH_INTERACTION", "RUINS_MONOLITH_REPEAT")) {
+                "ION_RUINS_SUCCESS", "ION_RUINS_RETRY", "RUINS_MONOLITH_INTERACTION", "RUINS_MONOLITH_REPEAT",
+                "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT", "FRAGMENT_LOCKED")) {
             assertFalse(repo.getDialogue(id).stream().anyMatch(l -> l.getText().contains("Guardião")), id);
         }
+        var unbriefed = repo.getDialogue("RUINS_CENTRAL_OBELISK_UNBRIEFED");
+        assertEquals(2, unbriefed.size());
+        assertTrue(unbriefed.stream().allMatch(line -> line.getSpeaker().equals("Herói")));
+        assertFalse(unbriefed.stream().anyMatch(line -> line.getText().contains("restaurar os selos")));
+        assertEquals("Estranho. Sua energia parece instável. Talvez eu descubra alguma coisa quando restaurar os selos.",
+                repo.getDialogue("RUINS_CENTRAL_OBELISK_BEFORE").getLast().getText());
         var teaching = intro.stream().map(DialogueLine::getText).collect(Collectors.joining(" "));
         for (String obsolete : List.of("U = qV", "W = q", "ΔV =")) assertFalse(teaching.contains(obsolete));
         assertTrue(repo.getDialogue("GUARDIAN_INTRO").stream().anyMatch(l -> l.getText().startsWith("Não fui eu.")));
