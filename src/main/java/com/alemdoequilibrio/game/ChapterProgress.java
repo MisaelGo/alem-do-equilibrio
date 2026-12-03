@@ -27,6 +27,8 @@ public class ChapterProgress {
     private boolean bossDefeated;
 
     private boolean fragmentObtained;
+    private boolean chapterCompleted;
+    private boolean chamberMonolithActivated;
 
     private boolean neutralIonMet;
 
@@ -291,6 +293,7 @@ public class ChapterProgress {
     public void markBossDefeated() {
 
         bossDefeated = true;
+        reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
     }
 
     public boolean isBossDefeated() {
@@ -299,8 +302,34 @@ public class ChapterProgress {
     }
 
     public void markFragmentObtained() {
+        recoverFragment();
+    }
 
+    public boolean recoverFragment() {
+        if (!bossDefeated || fragmentObtained) return false;
         fragmentObtained = true;
+        reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
+        return true;
+    }
+
+    public boolean completeChapter() {
+        if (!fragmentObtained || chapterCompleted) return false;
+        chapterCompleted = true;
+        return true;
+    }
+
+    public boolean isChapterCompleted() { return chapterCompleted; }
+    public boolean isChamberMonolithActivated() { return chamberMonolithActivated; }
+    public boolean activateChamberMonolith() {
+        reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
+        if (chamberMonolithActivated) return false;
+        chamberMonolithActivated = true;
+        return true;
+    }
+    public void restoreChamber(boolean completed, boolean monolith) {
+        if (completed && !fragmentObtained) throw new IllegalArgumentException("Capítulo sem Fragmento");
+        chapterCompleted = completed;
+        chamberMonolithActivated = monolith;
     }
 
     public boolean hasFragmentObtained() {
@@ -509,6 +538,8 @@ public class ChapterProgress {
 
         this.fragmentObtained =
                 fragmentObtained;
+        chapterCompleted = fragmentObtained; // chamadas legadas
+        chamberMonolithActivated = false;
 
         this.neutralIonMet =
                 neutralIonMet;
