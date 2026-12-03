@@ -49,6 +49,15 @@ final class PlanaltoFieldChecks {
         }
     }
 
+    @Test void firstFieldOpposesWalkingWithNegativeCharge() {
+        var sector = PlanaltoSectors.ALL.get(0);
+        assertEquals(Id.FIELD_1, sector.id());
+        // O deslocamento soma o vetor de marcha (módulo máximo 1) à força local.
+        assertTrue(1 + sector.force(ChargeType.NEGATIVE).x() < 0);
+        assertTrue(1 + sector.force(ChargeType.POSITIVE).x() > 1);
+        assertEquals(0.0, sector.force(ChargeType.NEUTRAL).x());
+    }
+
     @Test void localForceDoesNotDependOnProgress() {
         for (var s : PlanaltoSectors.ALL) {
             var center = s.active().center();

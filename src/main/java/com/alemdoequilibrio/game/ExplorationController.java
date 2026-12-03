@@ -477,7 +477,14 @@ public class ExplorationController {
 
         neutralElectricShock.stop();
 
-        if (zone == ExplorationZone.FIELD_PLATEAU) updateFieldStatus();
+        if (zone == ExplorationZone.FIELD_PLATEAU) {
+            // Retomar o primeiro teste com a carga que se opõe ao campo.
+            if (chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD)
+                    && chapterProgress.getFieldSectorsCompleted() == 0) {
+                hero.setChargeType(ChargeType.NEGATIVE);
+            }
+            updateFieldStatus();
+        }
         updateCamera();
     }
     
@@ -1772,6 +1779,10 @@ public class ExplorationController {
 
             if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU
                     && topic == KnowledgeTopic.KNOW_FIELD) {
+                if (chapterProgress.getFieldSectorsCompleted() == 0) {
+                    hero.setChargeType(ChargeType.NEGATIVE);
+                    updateFieldStatus();
+                }
                 chapterProgress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
             }
             hud.showConceptLearned(

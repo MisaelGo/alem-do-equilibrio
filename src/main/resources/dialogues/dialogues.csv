@@ -213,7 +213,7 @@ VECTOR_FIELD;Herói;E a última faixa?
 VECTOR_FIELD;Vetor;Nela, dois campos elétricos atuam ao mesmo tempo. Eles se somam considerando seus sentidos e intensidades.
 VECTOR_FIELD;Herói;Então posso acabar sendo desviado?
 VECTOR_FIELD;Vetor;Sim. Nessa faixa, quero que você atravesse sem sofrer a ação da força elétrica.
-VECTOR_FIELD;Herói;Certo. Vou começar os testes!
+VECTOR_FIELD;Herói;Certo. Vou começar os testes com carga negativa!
 VECTOR_FIELD_HINT_1;Vetor;Para o primeiro teste, observe as setas. Qual carga fará a força elétrica favorecer seu avanço?
 VECTOR_FIELD_HINT_2;Vetor;O campo mudou de sentido. Qual carga fará a força elétrica favorecer seu avanço agora?
 VECTOR_FIELD_HINT_3;Vetor;Dois campos atuam nesta faixa. Qual estado de carga permite atravessar sem sofrer desvios elétricos?
