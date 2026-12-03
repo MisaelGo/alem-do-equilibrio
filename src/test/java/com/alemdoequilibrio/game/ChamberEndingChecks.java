@@ -21,6 +21,9 @@ class ChamberEndingChecks {
         assertTrue(progress.recoverFragment());
         assertFalse(progress.recoverFragment());
         assertFalse(progress.isChapterCompleted());
+        assertFalse(progress.completeChapter());
+        assertTrue(progress.crossFinalWhiteExit());
+        assertFalse(progress.crossFinalWhiteExit());
         assertTrue(progress.completeChapter());
         assertFalse(progress.completeChapter());
     }
@@ -34,13 +37,14 @@ class ChamberEndingChecks {
         assertFalse(progress.activateChamberMonolith());
         progress.markBossDefeated();
         progress.markEnemyDefeated(701);
-        for (int stage = 0; stage < 3; stage++) {
+        for (int stage = 0; stage < 4; stage++) {
             manager.save(progress, hero);
             progress = new ChapterProgress();
             manager.load(progress, hero);
             assertTrue(progress.isBossDefeated());
             assertEquals(stage >= 1, progress.hasFragmentObtained());
-            assertEquals(stage >= 2, progress.isChapterCompleted());
+            assertEquals(stage >= 2, progress.hasCrossedFinalWhiteExit());
+            assertEquals(stage >= 3, progress.isChapterCompleted());
             assertTrue(progress.isChamberMonolithActivated());
             assertFalse(progress.activateChamberMonolith());
             assertTrue(progress.getDefeatedEnemyIds().contains(701));
@@ -49,7 +53,8 @@ class ChamberEndingChecks {
                 progress.reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
                 assertTrue(progress.recoverFragment());
             }
-            if (stage == 1) assertTrue(progress.completeChapter());
+            if (stage == 1) assertTrue(progress.crossFinalWhiteExit());
+            if (stage == 2) assertTrue(progress.completeChapter());
         }
     }
 
@@ -64,9 +69,10 @@ class ChamberEndingChecks {
         manager.save(progress, hero);
         Files.write(file, Files.readAllLines(file).stream()
                 .filter(line -> !line.startsWith("chapterCompleted=") && !line.startsWith("chamberMonolithActivated="))
-                .map(line -> line.replace("saveVersion=4", "saveVersion=3")).toList());
+                .map(line -> line.replace("saveVersion=5", "saveVersion=3")).toList());
         manager.load(progress, hero);
         assertTrue(progress.isChapterCompleted());
+        assertTrue(progress.hasCrossedFinalWhiteExit());
         assertTrue(progress.hasFragmentObtained());
         assertFalse(progress.recoverFragment());
     }
