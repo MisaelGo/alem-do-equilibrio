@@ -293,7 +293,6 @@ public class ChapterProgress {
     public void markBossDefeated() {
 
         bossDefeated = true;
-        reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
     }
 
     public boolean isBossDefeated() {
@@ -308,7 +307,6 @@ public class ChapterProgress {
     public boolean recoverFragment() {
         if (!bossDefeated || fragmentObtained) return false;
         fragmentObtained = true;
-        reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
         return true;
     }
 
