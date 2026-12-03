@@ -17,6 +17,8 @@ public class RepulsionPulse extends Ability {
         );
     }
 
+    @Override public int getCooldownRounds() { return 1; }
+
     @Override
     protected void execute(BattleController battle) {
         Enemy enemy = battle.getEnemy();
