@@ -1537,7 +1537,8 @@ public class ZoneManager {
                 Color.TRANSPARENT
         );
 
-        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS || currentZone == ExplorationZone.FRAGMENT_CHAMBER) {
+        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS || currentZone == ExplorationZone.FRAGMENT_CHAMBER
+                || currentZone == ExplorationZone.FRAGMENT_VAULT) {
             worldLayer.getChildren().add(exitArea);
             return;
         }
