@@ -341,8 +341,6 @@ public class DialogueController {
             case "PROTON_SOLDIER" -> "Soldado Próton";
             case "ELECTRON_SOLDIER" -> "Soldado Elétron";
             default -> switch (source.getInteractionName().trim().toLowerCase(java.util.Locale.ROOT)) {
-                case "guardião", "guardiao", "guardião da ruptura", "guardiao da ruptura" -> GUARDIAN_PORTRAIT;
-
             case "soldado próton" -> "Soldado Próton";
                 case "soldado elétron" -> "Soldado Elétron";
                 default -> speaker;
@@ -572,6 +570,8 @@ public class DialogueController {
 
             case "sera" ->
                     SERA_PORTRAIT;
+
+            case "guardião", "guardiao", "guardião da ruptura", "guardiao da ruptura" -> GUARDIAN_PORTRAIT;
 
             case "soldado próton" ->
                     "/images/proton_soldier_dialogue.png";
