@@ -39,7 +39,7 @@ NILO_CHARGE_SIGNS;Nilo;Em Eletéria, você pode alterar seu estado de carga. Nos
 NILO_CHARGE_SIGNS;Herói;Combates? Como assim?
 NILO_CHARGE_SIGNS;Nilo;Desde a destruição do Núcleo, criaturas hostis começaram a aparecer pela região. Algumas possuem cargas elétricas e utilizam essa energia para atacar.
 NILO_CHARGE_SIGNS;Herói;Então vou ter que enfrentá-las?
-NILO_CHARGE_SIGNS;Nilo;Se quiser recuperar o fragmento, provavelmente não poderá evitar todos os confrontos. Use Analisar para revelar a carga e o comportamento do inimigo. Isso custa uma rodada, mas os dados ficam visíveis até o fim da batalha.
+NILO_CHARGE_SIGNS;Nilo;Se quiser recuperar o fragmento, provavelmente não poderá evitar todos os confrontos. Use Analisar para revelar a carga e o comportamento do inimigo. Isso custa uma rodada em guarda, com metade do dano recebido. Os dados ficam visíveis até o fim da batalha.
 NILO_CHARGE_SIGNS;Herói;Parece que não será tão simples voltar para casa...
 NILO_CHARGE_SIGNS;Nilo;Você também pode utilizar o aterramento para neutralizar sua carga e reduzir o dano recebido naquele turno.
 NILO_CHARGE_SIGNS;Herói;Certo. Por onde devo começar?
