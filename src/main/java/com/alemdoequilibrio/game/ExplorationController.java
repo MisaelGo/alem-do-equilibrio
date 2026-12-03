@@ -614,13 +614,21 @@ public class ExplorationController {
             if (event.getCode()
                     == KeyCode.E) {
 
+                event.consume();
                 handleInteraction(event.isShiftDown());
             }
         });
 
         scene.setOnKeyReleased(
                 event -> {
-            if (event.getCode() == KeyCode.E) interactionKeyHeld = false;
+            if (event.getCode() == KeyCode.E) {
+                interactionKeyHeld = false;
+                if (pendingEnemyIntro != null && !dialogueController.isOpen()) {
+                    event.consume();
+                    finishPendingEnemyIntro();
+                    return;
+                }
+            }
 
             if (event.getCode()
                     == KeyCode.W
@@ -656,6 +664,15 @@ public class ExplorationController {
         });
     }
 
+    private void finishPendingEnemyIntro() {
+        if (pendingEnemyIntro == null || dialogueController.isOpen()) return;
+        Enemy ready = pendingEnemyIntro.takeReadyEnemy(false);
+        pendingEnemyIntro = null;
+        resetKeys();
+        onDialogueFinished.run();
+        if (ready != null) onEnemyEncounter.accept(ready);
+    }
+
     private void handleInteraction(boolean approach) {
 
         if (chargeBalanceController.isOpen() || quizController
@@ -679,16 +696,8 @@ public class ExplorationController {
                     return;
                 }
                 if (dialogueController.isOpen()) return;
-                if (pendingEnemyIntro != null) {
-                    Enemy ready = pendingEnemyIntro.takeReadyEnemy(dialogueController.isOpen());
-                    pendingEnemyIntro = null;
-                    if (ready != null) {
-                        resetKeys();
-                        onDialogueFinished.run();
-                        onEnemyEncounter.accept(ready);
-                        return;
-                    }
-                }
+                // A batalha começa na soltura de E, não no pressionamento que encerra o diálogo.
+                if (pendingEnemyIntro != null) return;
                 if (pendingGuardian != null && guardianIntroFinished) {
                     Enemy guardian = pendingGuardian;
                     pendingGuardian = null;
@@ -1217,7 +1226,7 @@ public class ExplorationController {
         }
         if ("Mara".equalsIgnoreCase(npc.getName())
                 && progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
-            return solved ? "MARA_CROSSROADS_COMPLETE" : "MARA_CROSSROADS_REPEAT";
+            return solved ? (progress.hasConsultedCrossroadsElia() ? "MARA_CROSSROADS_RESEARCH" : "MARA_CROSSROADS_COMPLETE") : "MARA_CROSSROADS_REPEAT";
         }
         if ("Élia".equalsIgnoreCase(npc.getName())
                 && progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)
@@ -2912,6 +2921,7 @@ public class ExplorationController {
 
     public void closeDialogue() {
 
+        pendingEnemyIntro = null;
         dialogueController
                 .closeDialogue();
 
