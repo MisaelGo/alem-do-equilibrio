@@ -100,6 +100,11 @@ public final class TileMapRenderer {
             return;
         }
 
+        boolean ruins = zone == ExplorationZone.EQUIPOTENTIAL_RUINS;
+        Image obsidian = ruins ? resourceManager.getImage(TILE_CHAMBER_OBSIDIAN) : null;
+        Image paving = ruins ? resourceManager.getImage(TILE_PATH) : null;
+        if (ruins) gc.setImageSmoothing(false);
+
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
                 double x = col * tileSize;
@@ -140,6 +145,26 @@ public final class TileMapRenderer {
                 // 3. Trilhas e estruturas específicas da zona
                 if (isZonePathTile(zone, col, row)) {
                     gc.drawImage(theme.path, x, y, tileSize, tileSize);
+                    continue;
+                }
+
+                if (ruins && EquipotentialRuinsLayout.sanctuaryFloor(col, row)) {
+                    gc.drawImage(obsidian, x, y, tileSize, tileSize);
+                    continue;
+                }
+                if (ruins && EquipotentialRuinsLayout.galleryFloor(col, row)) {
+                    gc.drawImage(paving, x, y, tileSize, tileSize);
+                    gc.setFill(javafx.scene.paint.Color.rgb(48, 32, 70, .48));
+                    gc.fillRect(x, y, tileSize, tileSize);
+                    continue;
+                }
+                if (ruins) {
+                    // Quatro lajes formam um medalhão de pedra em vez de repetir o mesmo arco.
+                    gc.save();
+                    gc.translate(x + tileSize / 2, y + tileSize / 2);
+                    gc.scale(col % 2 == 0 ? 1 : -1, row % 2 == 0 ? 1 : -1);
+                    gc.drawImage(theme.ground, -tileSize / 2, -tileSize / 2, tileSize, tileSize);
+                    gc.restore();
                     continue;
                 }
 

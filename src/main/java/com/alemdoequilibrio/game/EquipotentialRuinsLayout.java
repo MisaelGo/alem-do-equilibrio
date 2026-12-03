@@ -30,6 +30,8 @@ public final class EquipotentialRuinsLayout {
     static final Relic MONOLITH = new Relic(Kind.MONOLITH, 1550, 160, 70, 104);
     static final List<Relic> RELICS = List.of(
             MONOLITH, new Relic(Kind.CORE, 862, 723, 76, 108),
+            new Relic(Kind.BROKEN, 824, 752, 29, 26), new Relic(Kind.BROKEN, 945, 752, 29, 26),
+            new Relic(Kind.BROKEN, 824, 853, 29, 26), new Relic(Kind.BROKEN, 945, 853, 29, 26),
             new Relic(Kind.PILLAR, 210, 1310, 52, 98), new Relic(Kind.BROKEN, 218, 1595, 54, 44),
             new Relic(Kind.PILLAR, 445, 1280, 52, 98), new Relic(Kind.BROKEN, 455, 1520, 54, 42),
             new Relic(Kind.PILLAR, 200, 490, 56, 110), new Relic(Kind.DEBRIS, 295, 530, 62, 30),
@@ -54,6 +56,21 @@ public final class EquipotentialRuinsLayout {
     static final List<Rectangle2D> WEST_JAMBS = List.of(
             new Rectangle2D(0, WEST_Y - 20, TILE, 20),
             new Rectangle2D(0, WEST_Y + GATE_HEIGHT, TILE, 20));
+
+    // Rotunda octogonal e galerias pavimentadas que ligam as portas ao altar e às alas.
+    static boolean sanctuaryFloor(int col, int row) {
+        int dx = Math.abs(col - 22), dy = Math.abs(row - 20);
+        return Math.max(dx, dy) <= 11 && dx + dy <= 16;
+    }
+
+    static boolean galleryFloor(int col, int row) {
+        boolean westHall = col >= 2 && col <= 9 && row >= 11 && row <= 25;
+        boolean eastHall = col >= 35 && col <= 40 && row >= 19 && row <= 33;
+        boolean entry = col <= 14 && Math.abs(row - (39 - Math.max(0, col - 5))) <= 2;
+        boolean exit = col >= 29 && Math.abs(row - (7 + Math.max(0, 39 - col))) <= 2;
+        boolean transept = Math.abs(row - 20) <= 1 && col > 7 && col < 37;
+        return westHall || eastHall || entry || exit || transept;
+    }
 
     static boolean rune(int c, int r) {
         return (r == 38 && c % 3 == 1 && c < 16)
