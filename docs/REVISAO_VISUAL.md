@@ -7,13 +7,17 @@
 - ZoneManager: preservar os registros de interação, gatilhos, colisões e atualização dos obeliscos; as mudanças são visuais. Os trilhos e encaixes continuam visíveis.
 - Diálogos e banco de questões não foram editados. A caixa de diálogo ajusta a altura para falas longas; recomenda-se dividir falas extensas em unidades curtas na revisão narrativa.
 
-## Retratos pendentes
+## Retratos integrados
 
-Substituir apenas os dois retratos de soldados, sem mudar seus sprites de mapa.
+Os dois retratos novos foram adicionados em 128 × 150 px, sem modificar os sprites de mapa.
 Caminhos: src/main/resources/images/proton_soldier_dialogue.png e src/main/resources/images/electron_soldier_dialogue.png.
-PNG transparente RGBA, canvas recomendado 128 × 150 px (referência Élia); enquadramento cabeça/ombros, proporções próximas, sem margem transparente excessiva. O quadro existente mede 118 × 118 e a imagem ocupa até 108 × 108 com proporção preservada e smooth=false.
-Estética: pixel art detalhada, contorno escuro, luz superior/lateral, metal sombreado, rosto/visor visível, sem texto. Preservar capacete e símbolo + vermelho ou − azul e identidade dos sprites originais npc_proton_warrior.png e npc_electron_warrior.png. Não ampliar o sprite de mapa como retrato. Enquanto ausentes, o diálogo usa a apresentação sem retrato, sem falhar.
+PNG transparente RGBA, canvas 128 × 150 px (referência Élia); enquadramento cabeça/ombros, proporções próximas, sem margem transparente excessiva. O quadro existente mede 118 × 118 e a imagem ocupa até 108 × 108 com proporção preservada e smooth=false.
+Estética: pixel art detalhada, contorno escuro, luz superior/lateral, metal sombreado, rosto/visor visível, sem texto. Preservar capacete e símbolo + vermelho ou − azul e identidade dos sprites originais npc_proton_warrior.png e npc_electron_warrior.png. Não ampliar o sprite de mapa como retrato. O DialogueController já associa cada retrato ao respectivo soldado.
 Vetor: imagem existente 128 × 150; margens transparentes são recortadas em execução.
+
+## Validação
+
+GitHub Actions, execução 47122129717: 72 testes aprovados, nenhuma falha ou erro (commit 7b396f7d374bb4e8055ee4859a428fe2beeeec75).
 
 ## Verificação manual complementar
 
