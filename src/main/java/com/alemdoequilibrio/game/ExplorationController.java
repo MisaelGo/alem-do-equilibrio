@@ -2980,6 +2980,7 @@ public class ExplorationController {
 
         chapterProgress.resetDefeatedEnemiesAfterDeath();
         hero.restoreHealth();
+        hero.setChargeType(ChargeType.NEUTRAL);
 
         loadAccessibleCheckpoint();
 
