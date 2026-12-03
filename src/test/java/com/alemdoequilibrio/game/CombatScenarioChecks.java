@@ -70,14 +70,15 @@ public final class CombatScenarioChecks {
     private static void checkRepulsionAndTurnOrder() {
         Hero hero = new Hero(0, 0, 200);
         hero.learnAbility(new RepulsionPulse(), true);
+        hero.setChargeType(ChargeType.POSITIVE);
         BattleController battle = new BattleController(
                 hero,
                 new UncontrolledCharge(1, ChargeType.POSITIVE)
         );
 
         battle.performPlayerAbility();
-        check(battle.getEnemy().getHealth() == 22.0f,
-                "O Pulso deve causar 8 de dano.");
+        check(battle.getEnemy().getHealth() == 18.0f,
+                "O Pulso de mesmo sinal deve causar 12 de dano.");
         check(battle.getCurrentTurn() == BattleController.BattleTurn.ENEMY_TURN,
                 "A habilidade deve consumir o turno do jogador.");
         battle.performEnemyTurn();
@@ -87,7 +88,7 @@ public final class CombatScenarioChecks {
 
         battle.performPlayerAbility();
         battle.performEnemyTurn();
-        check(hero.getHealth() == 86.5f
+        check(hero.getHealth() == 93.0f
                         && !battle.wasLastEnemyTurnInterrupted(),
                 "A interrupcao nao pode ocorrer em rodadas consecutivas.");
 
@@ -107,13 +108,14 @@ public final class CombatScenarioChecks {
     private static void checkFieldImpulseAndShield() {
         Hero attacker = new Hero(0, 0, 200);
         attacker.learnAbility(new FieldImpulse(), true);
+        attacker.setChargeType(ChargeType.POSITIVE);
         BattleController impulseBattle = new BattleController(
                 attacker,
                 new UncontrolledCharge(3, ChargeType.NEGATIVE)
         );
         impulseBattle.performPlayerAbility();
-        check(impulseBattle.getEnemy().getHealth() == 4.0f,
-                "O Impulso deve ter bonus contra carga negativa.");
+        check(impulseBattle.getEnemy().getHealth() == 8.0f,
+                "O Impulso deve ter bônus por acoplamento de cargas opostas.");
 
         Hero defender = new Hero(0, 0, 200);
         defender.markUnstable();
@@ -138,7 +140,7 @@ public final class CombatScenarioChecks {
         );
         conductorBattle.performPlayerAbility();
         conductorBattle.performEnemyTurn();
-        check(protectedHero.getHealth() == 89.0f
+        check(protectedHero.getHealth() == 95.0f
                         && !protectedHero.isUnstable(),
                 "O Escudo deve reduzir a descarga e impedir instabilidade.");
     }
