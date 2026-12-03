@@ -153,6 +153,7 @@ ION_SUCCESS_I;Íon;Muito bem! Você conquistou o Pulso de Repulsão.
 ION_SUCCESS_I;Herói;Como posso usá-lo?
 ION_SUCCESS_I;Íon;No seu turno, escolha uma carga positiva ou negativa igual à do inimigo. Abra Técnicas e selecione Pulso de Repulsão.
 ION_SUCCESS_I;Íon;A repulsão fortalece a técnica e pode interromper um ataque. Inimigos comuns precisam de um turno para recuperar o ritmo antes de serem interrompidos novamente.
+ION_SUCCESS_I;Íon;Depois de usar o Pulso, aguarde uma rodada. O menu Técnicas mostra quando ele estará disponível.
 ION_SUCCESS_I;Herói;Vou me lembrar disso.
 ION_SUCCESS_I;Íon;Continue aprendendo. Nos veremos adiante.
 ION_FAILURE_I;Íon;Hm... ainda não.
@@ -239,6 +240,7 @@ ION_FIELD_DONE;Herói;Funciona contra qualquer inimigo?
 ION_FIELD_DONE;Íon;Sim. Contra inimigos carregados, a técnica usa um campo próprio e é mais eficaz com cargas opostas. É uma regra desta técnica de Eletéria.
 ION_FIELD_DONE;Herói;Entendi. Vou lembrar disso.
 ION_FIELD_DONE;Íon;No seu turno, abra Técnicas e selecione Impulso de Campo. Isso consome sua ação. Quando o adversário gerar um campo, escolha a carga que faça a força apontar para ele.
+ION_FIELD_DONE;Íon;O Impulso também recarrega por uma rodada. Enquanto isso, você pode atacar ou usar outra técnica.
 ION_FIELD_DONE;Herói;Vetor descobriu que os campos estão direcionando energia para algum lugar. Sabe para onde?
 ION_FIELD_DONE;Íon;Mais adiante ficam as Ruínas Equipotenciais. É um antigo santuário onde existem estruturas capazes de controlar a distribuição da energia elétrica.
 ION_FIELD_DONE;Herói;Talvez exista alguma ligação com o que está acontecendo aqui.
@@ -331,6 +333,7 @@ ION_RUINS_SUCCESS;Íon;Sim. Ao utilizá-la, você reduz pela metade o dano do pr
 ION_RUINS_SUCCESS;Herói;Isso certamente será útil.
 ION_RUINS_SUCCESS;Íon;Utilize essa habilidade quando perceber que está prestes a receber um ataque poderoso.
 ION_RUINS_SUCCESS;Íon;No seu turno, abra Técnicas e selecione Escudo Equipotencial. A proteção dura até o fim do turno inimigo. É uma técnica de Eletéria, não uma propriedade real das equipotenciais.
+ION_RUINS_SUCCESS;Íon;O Escudo precisa de duas rodadas para recarregar. Reserve-o para a hora certa.
 ION_RUINS_SUCCESS;Herói;O que existe naquela câmara?
 ION_RUINS_SUCCESS;Íon;É uma construção antiga. Há relatos de uma presença poderosa em seu interior, mas ninguém conseguiu investigar de perto.
 ION_RUINS_SUCCESS;Herói;Talvez seja quem está provocando todas essas perturbações.
