@@ -12,6 +12,8 @@ public class EquipotentialShield extends Ability {
         );
     }
 
+    @Override public int getCooldownRounds() { return 2; }
+
     @Override
     protected void execute(BattleController battle) {
         battle.activateEquipotentialShield();
