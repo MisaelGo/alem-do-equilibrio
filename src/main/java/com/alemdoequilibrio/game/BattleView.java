@@ -1850,18 +1850,22 @@ public class BattleView {
         return enemy.getName() + " bloqueia o caminho!";
     }
 
+    private boolean techniqueCooling(String id) {
+        return battleController.getAbilityCooldown(AbilityRegistry.get(id)) > 0;
+    }
+
     private String buildPhysicsInsightText() {
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
-                case POLARITY -> boss.isMechanicDemonstrated() ? "Proteção rompida: ataque com carga oposta." : "Cargas iguais se repelem. Selecione " + boss.getChargeType().getSymbol()
+                case POLARITY -> boss.isMechanicDemonstrated() ? "Proteção rompida: ataque com carga oposta." : techniqueCooling(AbilityRegistry.REPULSION_PULSE_ID) ? "Pulso recarregando. Ataque ou aterre; depois use a mesma carga." : "Cargas iguais se repelem. Selecione " + boss.getChargeType().getSymbol()
                         + " e use Pulso de Repulsão. " + (boss.isMechanicDemonstrated() ? "Proteção rompida." : "Proteção obrigatória.");
-                case FIELD -> boss.isMechanicDemonstrated() ? "Campo demonstrado: ataque enquanto o Impulso recarrega." : "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
+                case FIELD -> boss.isMechanicDemonstrated() ? "Campo demonstrado: ataque enquanto o Impulso recarrega." : techniqueCooling(AbilityRegistry.FIELD_IMPULSE_ID) ? "Impulso recarregando. Use outra ação e observe o campo." : "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
                         + ". Use carga " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "+" : "−")
                         + " para impulsionar o herói →. " + (boss.isMechanicDemonstrated() ? "Mecânica cumprida." : "Proteção obrigatória.");
                 case POTENTIAL -> switch (boss.getPotentialCycle()) {
                     case PREPARATION -> "Preparação: ataque. Reserve o Escudo para a descarga.";
-                    case DISCHARGE -> "Descarga iminente: use o Escudo Equipotencial.";
+                    case DISCHARGE -> techniqueCooling(AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID) ? "Escudo recarregando! Aterre e espere a próxima descarga." : "Descarga iminente: use o Escudo Equipotencial.";
                     case VULNERABLE -> "Vulnerável: contra-ataque agora! O escudo é uma técnica fictícia de proteção.";
                 };
             };
@@ -2105,7 +2109,7 @@ public class BattleView {
         if (enemy instanceof BossEnemy boss) {
             analysis = "ANALISE: Chefe Fase " + (boss.getPhase().ordinal() + 1) + "/3. "
                     + switch (boss.getPhase()) {
-                        case POLARITY -> "Carga (" + boss.getChargeType().getSymbol() + "). Use Pulso com a mesma carga.";
+                        case POLARITY -> buildPhysicsInsightText();
                         case FIELD -> buildPhysicsInsightText();
                         case POTENTIAL -> buildPhysicsInsightText();
                     };
