@@ -20,6 +20,7 @@ public class Hero extends GameCharacter
             equipotentialShieldActive;
 
     private boolean unstable;
+    private boolean grounded;
 
     /*
      * POO 1.3 - Enum:
@@ -110,6 +111,7 @@ public class Hero extends GameCharacter
             unstable = false;
         }
 
+        if (damage > 0.0f && grounded && !equipotentialShieldActive) actualDamage *= .5f;
         if (damage > 0.0f
                 && equipotentialShieldActive) {
 
@@ -239,6 +241,7 @@ public class Hero extends GameCharacter
         this.health = health;
 
         unstable = false;
+        grounded = false;
 
         equipotentialShieldActive =
                 false;
@@ -262,6 +265,7 @@ public class Hero extends GameCharacter
         health = maxHealth;
 
         unstable = false;
+        grounded = false;
 
         equipotentialShieldActive =
                 false;
@@ -291,6 +295,10 @@ public class Hero extends GameCharacter
 
         return equipotentialShieldActive;
     }
+
+    void activateGrounding() { grounded = true; }
+    void expireGrounding() { grounded = false; }
+    void clearInstability() { unstable = false; }
 
     public void markUnstable() {
 

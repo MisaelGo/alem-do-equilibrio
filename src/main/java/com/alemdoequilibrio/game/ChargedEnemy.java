@@ -13,7 +13,7 @@ public class ChargedEnemy extends Enemy {
      * Multiplicador temporario do ataque carregado. A regra pode ser ajustada
      * pelo BattleController quando as interacoes entre cargas forem definidas.
      */
-    private static final float CHARGED_DAMAGE_MULTIPLIER = 1.5f;
+
 
     /*
      * POO 1.3 - Atributo enum:
@@ -60,7 +60,7 @@ public class ChargedEnemy extends Enemy {
         }
 
         float chargedDamage =
-                calculateTurnDamage() * CHARGED_DAMAGE_MULTIPLIER;
+                CombatBalance.chargedDamage(hero, chargeType, 3 + getLevel() * 2);
 
         hero.takeDamage(chargedDamage);
     }

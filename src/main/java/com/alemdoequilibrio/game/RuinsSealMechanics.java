@@ -24,7 +24,8 @@ public final class RuinsSealMechanics {
     public static boolean near(double x,double y,double targetY) {
         return Math.hypot(x-CENTER_X,y-targetY) <= INTERACTION_RADIUS;
     }
-    // Modelo ilustrativo de uma fonte central positiva, em volts; não usa a carga do herói.
+    // Potencial relativo de uma fonte central positiva: r em pixels, 2600 em unidades relativas × px.
+    // A regularização em r=1 é gráfica; não é um cálculo de potencial SI nem depende da carga do herói.
     public static double potential(double x,double y) { return 2600 / Math.max(1,distance(x,y)); }
     public double deltaPotential(double x,double y) {
         return active < 0 ? 0 : potential(x,y) - 2600.0/radius(active);

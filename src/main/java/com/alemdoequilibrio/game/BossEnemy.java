@@ -37,7 +37,7 @@ public class BossEnemy extends Enemy {
             feedback = "Repulsão correta! Proteção rompida; ataque interrompido.";
             takeDamage(18);
         } else {
-            feedback = "Pulso sem repulsão efetiva. Observe o sinal da carga.";
+            feedback = phase == Phase.POLARITY ? "Pulso sem repulsão efetiva. Observe o sinal da carga." : "Pulso sem bônus nesta fase.";
             takeDamage(8);
         }
     }
@@ -46,11 +46,11 @@ public class BossEnemy extends Enemy {
         boolean correct = favorableField(charge);
         if (correct) {
             demonstrated = true;
-            feedback = "F = qE: força favorável! Impulso amplificado.";
+            feedback = "Força na direção do Guardião! Impulso amplificado.";
         } else {
-            feedback = "Impulso comum. A força deve apontar para o Guardião.";
+            feedback = phase == Phase.FIELD ? "Impulso comum. A força deve apontar para o Guardião." : "Impulso sem bônus nesta fase.";
         }
-        takeDamage(correct ? 26 : 12);
+        takeDamage(correct ? 24 : 10);
     }
 
     @Override public void takeDamage(float damage) {
@@ -62,7 +62,13 @@ public class BossEnemy extends Enemy {
         };
         float actual = damage;
         if (phase == Phase.POTENTIAL && cycle != PotentialCycle.VULNERABLE) actual *= 0.25f;
-        super.takeDamage(Math.min(actual, Math.max(0, getHealth() - floor)));
+        float allowed = Math.min(actual, Math.max(0, getHealth() - floor));
+        super.takeDamage(allowed);
+        if (allowed < damage && phase != Phase.POTENTIAL && !demonstrated) {
+            feedback = phase == Phase.POLARITY ? "Limite protegido: Pulso com a mesma carga." : "Limite protegido: Impulso com força para a direita.";
+        } else if (phase == Phase.POTENTIAL && cycle != PotentialCycle.VULNERABLE && damage > 0) {
+            feedback = "Proteção ativa: resista à descarga com Escudo Equipotencial.";
+        }
         if (phase != Phase.POTENTIAL && getHealth() <= floor + 0.0001f && demonstrated) {
             phase = phase == Phase.POLARITY ? Phase.FIELD : Phase.POTENTIAL;
             demonstrated = false;
@@ -83,12 +89,12 @@ public class BossEnemy extends Enemy {
         }
         switch (phase) {
             case POLARITY -> {
-                if (!skipAttack) hero.takeDamage(9);
+                if (!skipAttack) hero.takeDamage(7);
                 skipAttack = false;
                 chargeType = chargeType == ChargeType.POSITIVE ? ChargeType.NEGATIVE : ChargeType.POSITIVE;
             }
             case FIELD -> {
-                hero.takeDamage(10);
+                hero.takeDamage(hero.getChargeType() == ChargeType.NEUTRAL ? 6 : 8);
                 fieldDirection = fieldDirection == FieldDirection.LEFT ? FieldDirection.RIGHT : FieldDirection.LEFT;
             }
             case POTENTIAL -> {
@@ -99,7 +105,7 @@ public class BossEnemy extends Enemy {
                     }
                     case DISCHARGE -> {
                         boolean guarded = hero.isEquipotentialShieldActive();
-                        hero.takeDamage(24);
+                        hero.takeDamage(18);
                         if (guarded && hero.isAlive()) {
                             demonstrated = true;
                             cycle = PotentialCycle.VULNERABLE;
@@ -118,6 +124,13 @@ public class BossEnemy extends Enemy {
         }
     }
 
+    public String protectionHint() {
+        return switch (phase) {
+            case POLARITY -> demonstrated ? "Polaridade demonstrada." : "Limite 2/3: Pulso com a mesma carga.";
+            case FIELD -> demonstrated ? "Campo demonstrado." : "Limite 1/3: Impulso com força à direita.";
+            case POTENTIAL -> cycle == PotentialCycle.VULNERABLE ? "Vulnerável." : "Protegido: use Escudo na descarga.";
+        };
+    }
     public Phase getPhase() { return phase; }
     public ChargeType getChargeType() { return chargeType; }
     public FieldDirection getFieldDirection() { return fieldDirection; }
