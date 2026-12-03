@@ -65,4 +65,35 @@ final class NarrativeFlowRevisionChecks {
             assertTrue(restored.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_FIELD));
         } finally { Files.deleteIfExists(path); }
     }
+
+    @Test void endingResumesAtFirstUnfinishedDialogueAfterReload() throws Exception {
+        var p = new ChapterProgress();
+        var hero = new Hero(0,0,200);
+        assertFalse(p.markGuardianAftermathSeen());
+        assertFalse(p.markFragmentRecoverySeen());
+        assertFalse(p.completeEndingDialogue(0));
+        p.markBossDefeated();
+        assertTrue(p.markGuardianAftermathSeen());
+        assertFalse(p.markGuardianAftermathSeen());
+        assertTrue(p.recoverFragment());
+        assertTrue(p.markFragmentRecoverySeen());
+        assertTrue(p.crossFinalWhiteExit());
+        assertFalse(p.completeEndingDialogue(1));
+        assertTrue(p.completeEndingDialogue(0));
+        var path = Files.createTempFile("ending-narrative", ".txt");
+        try {
+            var manager = new SaveManager(path);
+            manager.save(p, hero);
+            var restored = new ChapterProgress();
+            manager.load(restored, hero);
+            assertTrue(restored.hasSeenGuardianAftermath());
+            assertTrue(restored.hasSeenFragmentRecovery());
+            assertEquals(1, restored.getEndingDialoguesCompleted());
+            assertFalse(restored.completeEndingDialogue(0));
+            assertTrue(restored.completeEndingDialogue(1));
+            assertTrue(restored.completeEndingDialogue(2));
+            assertFalse(restored.completeEndingDialogue(3));
+            assertTrue(restored.completeChapter());
+        } finally { Files.deleteIfExists(path); }
+    }
 }
