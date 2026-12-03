@@ -178,6 +178,7 @@ public class SaveManager {
         lines.add("endingDialoguesCompleted=" + progress.getEndingDialoguesCompleted());
         lines.add("chamberMonolithActivated=" + progress.isChamberMonolithActivated());
         lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
+        lines.add("ruinsDiscoveryCompleted=" + progress.hasCompletedRuinsDiscovery());
         lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
         int crossed = progress.getFieldSectorsCompleted();
         lines.add("plateauLastSector=" + (crossed == 0 ? "NONE" : Id.values()[crossed - 1].name()));
@@ -513,6 +514,9 @@ public class SaveManager {
                 || (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) && seals != 2)) {
             throw new SaveFormatException("Progresso inválido dos selos das Ruínas.");
         }
+        // Saves antigos que já seguiram para a Câmara não precisam voltar para Sera.
+        boolean ruinsDiscovery = parseBoolean(values.getOrDefault("ruinsDiscoveryCompleted", Boolean.toString(seals == 2 && (checkpoint.compareTo(ExplorationZone.EQUIPOTENTIAL_RUINS) > 0 || bossDefeated || fragmentObtained))), "ruinsDiscoveryCompleted");
+        if (ruinsDiscovery && (seals != 2 || !learnedTopics.contains(KnowledgeTopic.KNOW_POTENTIAL))) throw new SaveFormatException("Descoberta de Sera sem selos restaurados.");
         boolean chapterCompleted = saveVersion < 4 ? fragmentObtained
                 : parseBoolean(required(values, "chapterCompleted"), "chapterCompleted");
         boolean chamberMonolith = saveVersion >= 4
@@ -554,6 +558,7 @@ public class SaveManager {
         progress.restoreSanctuary(finalExit, chapterCompleted, sanctuaryIntro);
         progress.restoreEndingNarrative(guardianAftermath, fragmentRecovery, endingDialogues);
         progress.restoreRuins(seals, ruinsMonolith);
+        if (ruinsDiscovery) progress.completeRuinsDiscovery();
         progress.restoreCorridor(corridor);
         for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
         if (crossroadsEliaConsulted) {

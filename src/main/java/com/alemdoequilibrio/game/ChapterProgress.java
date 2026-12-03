@@ -95,6 +95,15 @@ public class ChapterProgress {
 
     private CoulombCorridorPuzzle corridor = CoulombCorridorPuzzle.initial();
 
+    private boolean ruinsDiscoveryCompleted;
+    public boolean hasCompletedRuinsDiscovery() { return ruinsDiscoveryCompleted; }
+    /** Chamado após a última fala de Sera, nunca pela ativação dos selos. */
+    public boolean completeRuinsDiscovery() {
+        if (!ruinsStabilized() || !hasLearned(KnowledgeTopic.KNOW_POTENTIAL) || ruinsDiscoveryCompleted) return false;
+        ruinsDiscoveryCompleted = true;
+        return true;
+    }
+
     private int ruinsSealsCompleted;
     private boolean ruinsMonolithActivated;
     public int getRuinsSealsCompleted() { return ruinsSealsCompleted; }
@@ -588,6 +597,7 @@ public class ChapterProgress {
             );
         }
 
+        ruinsDiscoveryCompleted = false;
         ruinsSealsCompleted = 0;
         ruinsMonolithActivated = false;
         fieldSectorsCompleted = 0;

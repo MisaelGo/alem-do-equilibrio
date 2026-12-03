@@ -750,6 +750,7 @@ public class ExplorationController {
                 ruinsAttempt.begin(pair, x, y);
             } else if (ruinsAttempt.finish(pair, x, y) && chapterProgress.completeRuinsSeal(pair)) {
                 hud.playCompletionSound();
+                if (chapterProgress.ruinsStabilized()) hud.showCeramicAction("Procure Sera para analisar o santuário.");
                 onProgressChanged.run();
             } else {
                 hud.showCeramicAction("Conexão incompleta. Ative o selo inicial e siga a faixa.");
@@ -767,7 +768,10 @@ public class ExplorationController {
         int active = ruinsAttempt.activePair();
         double x = hero.getX() + TILE_SIZE / 2.0, y = hero.getY() + TILE_SIZE / 2.0;
         ruinsStatus.setText(!chapterProgress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL) ? "Converse com Sera"
-                : completed == 2 ? "Santuário estabilizado · procure Íon" : ruinsAttempt.status());
+                : completed == 2 ? (!chapterProgress.hasCompletedRuinsDiscovery() ? "Santuário estabilizado · procure Sera"
+                : !chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL) ? "Procure Íon para o último teste"
+                : !chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? "Conclua a orientação de Íon"
+                : "Santuário estabilizado · siga para a Câmara") : ruinsAttempt.status());
         ruinsPotential.setText(active < 0 ? (completed < 2 ? "Equipotencial: raio " + RuinsSealMechanics.radius(completed)
                 + " px" : "ΔV entre selos = 0") : String.format(java.util.Locale.ROOT,
                 "Raio %d px | ΔV = %+.2f V", RuinsSealMechanics.radius(active), ruinsAttempt.deltaPotential(x,y)));
@@ -953,19 +957,41 @@ public class ExplorationController {
             }
         }
         if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
-            if (interactable instanceof Merchant) {
-                if (!chapterProgress.ruinsStabilized()) {
-                    dialogueController.startDialogue("ION_RUINS_WAIT");
-                    return;
-                }
-                if (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL)) {
-                    startRewardOrRepeat((Merchant) interactable, "ION_RUINS_SUCCESS", "ION_RUINS_REPEAT");
-                    return;
+            if (interactable instanceof Merchant merchant) {
+                String id = ruinsIonDialogue(chapterProgress);
+                switch (id) {
+                    case "ION_INTRO_III" -> { /* O Merchant original inicia o quiz somente ao concluir. */ }
+                    case "ION_RUINS_SUCCESS", "ION_RUINS_REPEAT" -> {
+                        startRewardOrRepeat(merchant, "ION_RUINS_SUCCESS", "ION_RUINS_REPEAT"); return;
+                    }
+                    case "ION_RUINS_NEED_SERA" -> { optionalDialogue(id, "Procure Sera e conheça o santuário."); return; }
+                    case "ION_RUINS_NEED_DISCOVERY" -> { optionalDialogue(id, "Converse novamente com Sera."); return; }
+                    default -> { dialogueController.startDialogue(id); return; }
                 }
             }
-            if ("SERA_POTENTIAL".equals(interactable.getDialogueId())
-                    && chapterProgress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) {
-                dialogueController.startDialogue(chapterProgress.ruinsStabilized() ? "SERA_RUINS_DONE" : "SERA_RUINS_HINT");
+            if ("SERA_POTENTIAL".equals(interactable.getDialogueId())) {
+                String id = ruinsSeraDialogue(chapterProgress);
+                if ("SERA_RUINS_DONE".equals(id)) {
+                    if (dialogueController.hasDialogue(id)) startTrackedDialogue(id);
+                    else hud.showCeramicAction("A descoberta de Sera ainda não está disponível.");
+                    return;
+                }
+                if ("SERA_RUINS_REPEAT".equals(id)) {
+                    optionalDialogue(id, "A investigação continua na antiga câmara."); return;
+                }
+                if ("SERA_RUINS_HINT".equals(id)) {
+                    dialogueController.startDialogue(id); return;
+                }
+            }
+            if ("RUINS_CENTRAL_OBELISK".equals(interactable.getDialogueId())) {
+                String id = ruinsObeliskDialogue(chapterProgress);
+                String fallback = switch (id) {
+                    case "RUINS_CENTRAL_OBELISK_UNINTRODUCED" -> "Um obelisco cercado por círculos luminosos.";
+                    case "RUINS_CENTRAL_OBELISK_BEFORE" -> "O obelisco parece instável.";
+                    case "RUINS_CENTRAL_OBELISK_AFTER" -> "Converse com Sera sobre o obelisco.";
+                    default -> "A energia segue para a antiga câmara.";
+                };
+                optionalDialogue(id, fallback);
                 return;
             }
             if ("RUINS_MONOLITH_INTERACTION".equals(interactable.getDialogueId())
@@ -1185,6 +1211,26 @@ public class ExplorationController {
             return "ELIA_CROSSROADS_PENDING";
         }
         return null;
+    }
+
+    static String ruinsSeraDialogue(ChapterProgress progress) {
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) return "SERA_POTENTIAL";
+        if (!progress.ruinsStabilized()) return "SERA_RUINS_HINT";
+        return progress.hasCompletedRuinsDiscovery() ? "SERA_RUINS_REPEAT" : "SERA_RUINS_DONE";
+    }
+
+    static String ruinsIonDialogue(ChapterProgress progress) {
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) return "ION_RUINS_NEED_SERA";
+        if (!progress.ruinsStabilized()) return "ION_RUINS_WAIT";
+        if (!progress.hasCompletedRuinsDiscovery()) return "ION_RUINS_NEED_DISCOVERY";
+        if (!progress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL)) return "ION_INTRO_III";
+        return progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? "ION_RUINS_REPEAT" : "ION_RUINS_SUCCESS";
+    }
+
+    static String ruinsObeliskDialogue(ChapterProgress progress) {
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) return "RUINS_CENTRAL_OBELISK_UNINTRODUCED";
+        if (!progress.ruinsStabilized()) return "RUINS_CENTRAL_OBELISK_BEFORE";
+        return progress.hasCompletedRuinsDiscovery() ? "RUINS_CENTRAL_OBELISK_RESOLVED" : "RUINS_CENTRAL_OBELISK_AFTER";
     }
 
     private void startTrackedDialogue(String id) {
@@ -1502,6 +1548,7 @@ public class ExplorationController {
             boolean changed = switch (id) {
                 case "VECTOR_CORRIDOR_COMPLETE" -> chapterProgress.completeCoulombDiscovery();
                 case "VECTOR_FIELD_DONE" -> chapterProgress.completeFieldDiscovery();
+                case "SERA_RUINS_DONE" -> chapterProgress.completeRuinsDiscovery();
                 case "ION_SUCCESS_I" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_CHARGE_SIGNS);
                 case "ION_FIELD_DONE" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_FIELD);
                 case "ION_RUINS_SUCCESS" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL);
@@ -1517,6 +1564,7 @@ public class ExplorationController {
                     });
                 }
                 onProgressChanged.run();
+                if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) updateRuinsPanel();
                 return;
             }
         }
@@ -2385,7 +2433,7 @@ public class ExplorationController {
                     ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_FIELD) ? null : "FIELD_EXIT_NEED_REWARD_DIALOGUE") : "FIELD_EXIT_NEED_ION";
             case EQUIPOTENTIAL_RUINS -> !progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)
                     ? "RUINS_EXIT_NEED_SERA" : !progress.ruinsStabilized()
-                    ? "RUINS_EXIT_NEED_SEALS" : hasQuizAndReward(progress, hero,
+                    ? "RUINS_EXIT_NEED_SEALS" : !progress.hasCompletedRuinsDiscovery() ? "RUINS_EXIT_NEED_DISCOVERY" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_POTENTIAL, AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID)
                     ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? null : "RUINS_EXIT_NEED_REWARD_DIALOGUE") : "RUINS_EXIT_NEED_ION";
             case FRAGMENT_CHAMBER -> progress.isBossDefeated() ? null : "FRAGMENT_LOCKED";
@@ -2450,7 +2498,8 @@ public class ExplorationController {
         resetKeys();
         hud.hideInteractionPrompt();
         if (dialogueController.hasDialogue(dialogueId)) dialogueController.startDialogue(dialogueId);
-        else hud.showCeramicAction(dialogueId.contains("DISCOVERY") ? "Converse novamente com Vetor." : "Conclua a orientação de Íon.");
+        else hud.showCeramicAction("RUINS_EXIT_NEED_DISCOVERY".equals(dialogueId) ? "Converse novamente com Sera."
+                : dialogueId.contains("DISCOVERY") ? "Converse novamente com Vetor." : "Conclua a orientação de Íon.");
         if (dialogueController.isOpen()) {
             onDialogueStarted.run();
         }
@@ -2952,6 +3001,7 @@ public class ExplorationController {
         progress.restoreCorridor(new CoulombCorridorPuzzle(true, 2, 3));
         for (var sector : PlanaltoSectors.ALL) progress.completeFieldSector(sector.id());
         progress.restoreRuins(2, true);
+        progress.completeRuinsDiscovery();
         progress.completeCoulombDiscovery();
         progress.completeFieldDiscovery();
         for (KnowledgeTopic topic : progress.getCompletedQuizzes()) progress.completeRewardDialogue(topic);
