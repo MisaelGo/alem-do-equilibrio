@@ -750,6 +750,7 @@ public class ExplorationController {
                 ruinsAttempt.begin(pair, x, y);
             } else if (ruinsAttempt.finish(pair, x, y) && chapterProgress.completeRuinsSeal(pair)) {
                 hud.playCompletionSound();
+                if (chapterProgress.ruinsStabilized()) hud.showCeramicAction("Procure Sera para analisar o santuário.");
                 onProgressChanged.run();
             } else {
                 hud.showCeramicAction("Conexão incompleta. Ative o selo inicial e siga a faixa.");
@@ -767,7 +768,10 @@ public class ExplorationController {
         int active = ruinsAttempt.activePair();
         double x = hero.getX() + TILE_SIZE / 2.0, y = hero.getY() + TILE_SIZE / 2.0;
         ruinsStatus.setText(!chapterProgress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL) ? "Converse com Sera"
-                : completed == 2 ? "Santuário estabilizado · procure Íon" : ruinsAttempt.status());
+                : completed == 2 ? (!chapterProgress.hasCompletedRuinsDiscovery() ? "Santuário estabilizado · procure Sera"
+                : !chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL) ? "Procure Íon para o último teste"
+                : !chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? "Conclua a orientação de Íon"
+                : "Santuário estabilizado · siga para a Câmara") : ruinsAttempt.status());
         ruinsPotential.setText(active < 0 ? (completed < 2 ? "Equipotencial: raio " + RuinsSealMechanics.radius(completed)
                 + " px" : "ΔV entre selos = 0") : String.format(java.util.Locale.ROOT,
                 "Raio %d px | ΔV = %+.2f V", RuinsSealMechanics.radius(active), ruinsAttempt.deltaPotential(x,y)));
@@ -940,6 +944,8 @@ public class ExplorationController {
             if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT && "CHAMBER_FRAGMENT".equals(id)) {
                 if (!chapterProgress.isBossDefeated()) {
                     dialogueController.startDialogue("FRAGMENT_LOCKED");
+                } else if (!chapterProgress.hasSeenSanctuaryIntro()) {
+                    startChamberDialogue("FRAGMENT_SANCTUARY_INTRO");
                 } else if (chapterProgress.recoverFragment()) {
                     onProgressChanged.run();
                     hud.playCompletionSound();
@@ -953,19 +959,41 @@ public class ExplorationController {
             }
         }
         if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
-            if (interactable instanceof Merchant) {
-                if (!chapterProgress.ruinsStabilized()) {
-                    dialogueController.startDialogue("ION_RUINS_WAIT");
-                    return;
-                }
-                if (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL)) {
-                    startRewardOrRepeat((Merchant) interactable, "ION_RUINS_SUCCESS", "ION_RUINS_REPEAT");
-                    return;
+            if (interactable instanceof Merchant merchant) {
+                String id = ruinsIonDialogue(chapterProgress);
+                switch (id) {
+                    case "ION_INTRO_III" -> { /* O Merchant original inicia o quiz somente ao concluir. */ }
+                    case "ION_RUINS_SUCCESS", "ION_RUINS_REPEAT" -> {
+                        startRewardOrRepeat(merchant, "ION_RUINS_SUCCESS", "ION_RUINS_REPEAT"); return;
+                    }
+                    case "ION_RUINS_NEED_SERA" -> { optionalDialogue(id, "Procure Sera e conheça o santuário."); return; }
+                    case "ION_RUINS_NEED_DISCOVERY" -> { optionalDialogue(id, "Converse novamente com Sera."); return; }
+                    default -> { dialogueController.startDialogue(id); return; }
                 }
             }
-            if ("SERA_POTENTIAL".equals(interactable.getDialogueId())
-                    && chapterProgress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) {
-                dialogueController.startDialogue(chapterProgress.ruinsStabilized() ? "SERA_RUINS_DONE" : "SERA_RUINS_HINT");
+            if ("SERA_POTENTIAL".equals(interactable.getDialogueId())) {
+                String id = ruinsSeraDialogue(chapterProgress);
+                if ("SERA_RUINS_DONE".equals(id)) {
+                    if (dialogueController.hasDialogue(id)) startTrackedDialogue(id);
+                    else hud.showCeramicAction("A descoberta de Sera ainda não está disponível.");
+                    return;
+                }
+                if ("SERA_RUINS_REPEAT".equals(id)) {
+                    optionalDialogue(id, "A investigação continua na antiga câmara."); return;
+                }
+                if ("SERA_RUINS_HINT".equals(id)) {
+                    dialogueController.startDialogue(id); return;
+                }
+            }
+            if ("RUINS_CENTRAL_OBELISK".equals(interactable.getDialogueId())) {
+                String id = ruinsObeliskDialogue(chapterProgress);
+                String fallback = switch (id) {
+                    case "RUINS_CENTRAL_OBELISK_UNBRIEFED" -> "Um obelisco cercado por círculos luminosos.";
+                    case "RUINS_CENTRAL_OBELISK_BEFORE" -> "O obelisco parece instável.";
+                    case "RUINS_CENTRAL_OBELISK_AFTER" -> "Converse com Sera sobre o obelisco.";
+                    default -> "A energia segue para a antiga câmara.";
+                };
+                optionalDialogue(id, fallback);
                 return;
             }
             if ("RUINS_MONOLITH_INTERACTION".equals(interactable.getDialogueId())
@@ -1187,6 +1215,26 @@ public class ExplorationController {
         return null;
     }
 
+    static String ruinsSeraDialogue(ChapterProgress progress) {
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) return "SERA_POTENTIAL";
+        if (!progress.ruinsStabilized()) return "SERA_RUINS_HINT";
+        return progress.hasCompletedRuinsDiscovery() ? "SERA_RUINS_REPEAT" : "SERA_RUINS_DONE";
+    }
+
+    static String ruinsIonDialogue(ChapterProgress progress) {
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) return "ION_RUINS_NEED_SERA";
+        if (!progress.ruinsStabilized()) return "ION_RUINS_WAIT";
+        if (!progress.hasCompletedRuinsDiscovery()) return "ION_RUINS_NEED_DISCOVERY";
+        if (!progress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL)) return "ION_INTRO_III";
+        return progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? "ION_RUINS_REPEAT" : "ION_RUINS_SUCCESS";
+    }
+
+    static String ruinsObeliskDialogue(ChapterProgress progress) {
+        if (!progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)) return "RUINS_CENTRAL_OBELISK_UNBRIEFED";
+        if (!progress.ruinsStabilized()) return "RUINS_CENTRAL_OBELISK_BEFORE";
+        return progress.hasCompletedRuinsDiscovery() ? "RUINS_CENTRAL_OBELISK_RESOLVED" : "RUINS_CENTRAL_OBELISK_AFTER";
+    }
+
     private void startTrackedDialogue(String id) {
         dialogueController.startDialogue(new SceneryInteractable("diálogo", id, 0, 0, 1, 1));
     }
@@ -1325,16 +1373,22 @@ public class ExplorationController {
     }
 
     private void startChamberDialogue(String id) {
-        dialogueController.startDialogue(new SceneryInteractable("a Câmara", id, 0, 0, 1, 1));
+        if (dialogueController.hasDialogue(id))
+            dialogueController.startDialogue(new SceneryInteractable("a Câmara", id, 0, 0, 1, 1));
+        else hud.showCeramicAction("Diálogo narrativo indisponível nesta versão.");
     }
 
-    /** Missing narrative IDs must not deadlock the technical flow. */
+    /** Nunca pula uma etapa obrigatória quando o conteúdo está ausente. */
     private void advanceSanctuaryEnding(String id) {
         startChamberDialogue(id);
-        if (!dialogueController.isOpen()) {
-            if ("FINAL_WHITE_EXIT".equals(id)) advanceSanctuaryEnding("CHAPTER_EPILOGUE");
-            else if ("CHAPTER_EPILOGUE".equals(id)) advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
-            else finishSanctuaryEnding();
+    }
+
+    private void resumeSanctuaryEnding() {
+        switch (chapterProgress.getEndingDialoguesCompleted()) {
+            case 0 -> advanceSanctuaryEnding("FINAL_WHITE_EXIT");
+            case 1 -> advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+            case 2 -> advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
+            default -> finishSanctuaryEnding();
         }
     }
 
@@ -1353,8 +1407,7 @@ public class ExplorationController {
             onDialogueStarted.run();
             return true;
         }
-        chapterProgress.markSanctuaryIntroSeen();
-        onProgressChanged.run();
+        // Se faltar o texto, não registra uma conversa que não aconteceu.
         return false;
     }
 
@@ -1370,9 +1423,19 @@ public class ExplorationController {
             return true;
         }
         if (chapterProgress.isChapterCompleted()) return false;
+        if (!chapterProgress.hasSeenFragmentRecovery()) {
+            hero.setPosition(FragmentVaultLayout.EXIT_RETURN_X, FragmentVaultLayout.EXIT_RETURN_Y);
+            heroView.setPosition(hero.getX(), hero.getY());
+            resetKeys(); updateCamera();
+            if (dialogueController.hasDialogue("FRAGMENT_RECOVERED")) {
+                startChamberDialogue("FRAGMENT_RECOVERED");
+                if (dialogueController.isOpen()) onDialogueStarted.run();
+            }
+            return true;
+        }
         if (chapterProgress.crossFinalWhiteExit()) onProgressChanged.run();
         resetKeys();
-        advanceSanctuaryEnding("FINAL_WHITE_EXIT");
+        resumeSanctuaryEnding();
         if (dialogueController.isOpen()) onDialogueStarted.run();
         else if (chapterProgress.isChapterCompleted()) {
             endingJustCompleted = false;
@@ -1441,6 +1504,11 @@ public class ExplorationController {
             }
         }
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS
+                && EquipotentialRuinsLayout.MONOLITH_INTERACTION.equals(interactable.getDialogueId())) {
+            return distanceToBounds(heroCenterX, heroCenterY, ruinsMonolithBounds());
+        }
+
         double targetLeft =
                 interactable.getX();
 
@@ -1502,6 +1570,7 @@ public class ExplorationController {
             boolean changed = switch (id) {
                 case "VECTOR_CORRIDOR_COMPLETE" -> chapterProgress.completeCoulombDiscovery();
                 case "VECTOR_FIELD_DONE" -> chapterProgress.completeFieldDiscovery();
+                case "SERA_RUINS_DONE" -> chapterProgress.completeRuinsDiscovery();
                 case "ION_SUCCESS_I" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_CHARGE_SIGNS);
                 case "ION_FIELD_DONE" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_FIELD);
                 case "ION_RUINS_SUCCESS" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL);
@@ -1517,6 +1586,7 @@ public class ExplorationController {
                     });
                 }
                 onProgressChanged.run();
+                if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) updateRuinsPanel();
                 return;
             }
         }
@@ -1527,7 +1597,11 @@ public class ExplorationController {
         }
         if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
-                case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
+                case "GUARDIAN_INTRO" -> {
+                    guardianIntroFinished = true;
+                    if (chapterProgress.markGuardianIntroSeen()) onProgressChanged.run();
+                    return;
+                }
                 case "GUARDIAN_DEFEATED" -> {
                     if (chapterProgress.markGuardianAftermathSeen()) onProgressChanged.run();
                     return;
@@ -1788,7 +1862,8 @@ public class ExplorationController {
                 if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
                     moveOnPlateau(directionX, directionY, Math.min(deltaTime, 0.05));
                 } else {
-                    moveHeroWithCollisions(directionX, directionY, deltaTime);
+                    // Evita atravessar obstáculos estreitos em um frame excepcionalmente longo.
+                    moveHeroWithCollisions(directionX, directionY, Math.min(deltaTime, 0.05));
                 }
 
                 if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
@@ -2135,11 +2210,16 @@ public class ExplorationController {
         }
 
         if (enemy instanceof BossEnemy) {
+            if (chapterProgress.hasSeenGuardianIntro()) {
+                onEnemyEncounter.accept(enemy);
+                return true;
+            }
             pendingGuardian = enemy;
             guardianIntroFinished = false;
             hud.hideInteractionPrompt();
             startChamberDialogue("GUARDIAN_INTRO");
-            onDialogueStarted.run();
+            if (dialogueController.isOpen()) onDialogueStarted.run();
+            else pendingGuardian = null;
             return true;
         }
         onEnemyEncounter.accept(
@@ -2385,10 +2465,11 @@ public class ExplorationController {
                     ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_FIELD) ? null : "FIELD_EXIT_NEED_REWARD_DIALOGUE") : "FIELD_EXIT_NEED_ION";
             case EQUIPOTENTIAL_RUINS -> !progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)
                     ? "RUINS_EXIT_NEED_SERA" : !progress.ruinsStabilized()
-                    ? "RUINS_EXIT_NEED_SEALS" : hasQuizAndReward(progress, hero,
+                    ? "RUINS_EXIT_NEED_SEALS" : !progress.hasCompletedRuinsDiscovery() ? "RUINS_EXIT_NEED_DISCOVERY" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_POTENTIAL, AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID)
                     ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? null : "RUINS_EXIT_NEED_REWARD_DIALOGUE") : "RUINS_EXIT_NEED_ION";
-            case FRAGMENT_CHAMBER -> progress.isBossDefeated() ? null : "FRAGMENT_LOCKED";
+            case FRAGMENT_CHAMBER -> !progress.isBossDefeated() ? "FRAGMENT_LOCKED"
+                    : !progress.hasSeenGuardianAftermath() ? "GUARDIAN_DEFEATED" : null;
             case FRAGMENT_VAULT -> null;
         };
     }
@@ -2449,8 +2530,10 @@ public class ExplorationController {
     private boolean showProgressionBlocker(String dialogueId) {
         resetKeys();
         hud.hideInteractionPrompt();
-        if (dialogueController.hasDialogue(dialogueId)) dialogueController.startDialogue(dialogueId);
-        else hud.showCeramicAction(dialogueId.contains("DISCOVERY") ? "Converse novamente com Vetor." : "Conclua a orientação de Íon.");
+        if ("GUARDIAN_DEFEATED".equals(dialogueId) && dialogueController.hasDialogue(dialogueId)) startTrackedDialogue(dialogueId);
+        else if (dialogueController.hasDialogue(dialogueId)) dialogueController.startDialogue(dialogueId);
+        else hud.showCeramicAction("RUINS_EXIT_NEED_DISCOVERY".equals(dialogueId) ? "Converse novamente com Sera."
+                : dialogueId.contains("DISCOVERY") ? "Converse novamente com Vetor." : "Conclua a orientação de Íon.");
         if (dialogueController.isOpen()) {
             onDialogueStarted.run();
         }
@@ -2781,18 +2864,14 @@ public class ExplorationController {
         }
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
                 && chapterProgress.hasCrossedFinalWhiteExit() && !chapterProgress.isChapterCompleted()) {
-            switch (chapterProgress.getEndingDialoguesCompleted()) {
-                case 0 -> advanceSanctuaryEnding("FINAL_WHITE_EXIT");
-                case 1 -> advanceSanctuaryEnding("CHAPTER_EPILOGUE");
-                case 2 -> advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
-                default -> finishSanctuaryEnding();
-            }
-            if (dialogueController.isOpen()) onDialogueStarted.run();
-            else if (chapterProgress.isChapterCompleted()) {
+            resumeSanctuaryEnding();
+            if (dialogueController.isOpen()) { onDialogueStarted.run(); return; }
+            if (chapterProgress.isChapterCompleted()) {
                 endingJustCompleted = false;
                 onChapterCompleted.run();
+                return;
             }
-            return;
+            // Sem o conteúdo obrigatório, mantém exploração disponível e a etapa pendente.
         }
         if (startSanctuaryIntro()) return;
         gameLoop.start();
@@ -2834,11 +2913,35 @@ public class ExplorationController {
         mapEnemySpawner.removeEnemy(enemy);
     }
 
+    static Rectangle2D ruinsMonolithBounds() {
+        var relic = EquipotentialRuinsLayout.MONOLITH;
+        return new Rectangle2D(relic.x(), relic.y(), relic.w(), relic.h());
+    }
+
+    /** Posição livre ao redor da estrutura, calculada a partir da geometria vigente. */
+    static Rectangle2D ruinsCheckpointSpawn(CollisionManager collisions) {
+        Rectangle2D body = ruinsMonolithBounds();
+        double middleX = body.getMinX() + body.getWidth() / 2 - TILE_SIZE / 2.0;
+        double middleY = body.getMinY() + body.getHeight() / 2 - TILE_SIZE / 2.0;
+        for (int gap = 5; gap <= 80; gap += 5) {
+            double[][] candidates = {{middleX, body.getMaxY() + gap},
+                    {body.getMaxX() + gap, middleY}, {body.getMinX() - TILE_SIZE - gap, middleY},
+                    {middleX, body.getMinY() - TILE_SIZE - gap}};
+            for (double[] point : candidates) {
+                double x = point[0], y = point[1];
+                if (x < 0 || y < 0 || x + TILE_SIZE > EquipotentialRuinsLayout.SIZE || y + TILE_SIZE > EquipotentialRuinsLayout.SIZE) continue;
+                if (!collisions.collides(x, y, TILE_SIZE, TILE_SIZE)) return new Rectangle2D(x,y,TILE_SIZE,TILE_SIZE);
+            }
+        }
+        return null; // loadZone já posicionou o herói na entrada válida.
+    }
+
     /** Reaparece ao lado do monólito ativado, não no início da zona. */
     private void positionHeroAtCheckpoint() {
         if (chapterProgress.getCheckpoint() == ExplorationZone.EQUIPOTENTIAL_RUINS
                 && chapterProgress.isRuinsMonolithActivated()) {
-            hero.setPosition(RuinsSealMechanics.RETURN_X, RuinsSealMechanics.RETURN_Y);
+            Rectangle2D spawn = ruinsCheckpointSpawn(collisionManager);
+            if (spawn != null) hero.setPosition(spawn.getMinX(), spawn.getMinY());
             heroView.setPosition(hero.getX(), hero.getY());
             updateCamera();
             return;
@@ -2952,6 +3055,7 @@ public class ExplorationController {
         progress.restoreCorridor(new CoulombCorridorPuzzle(true, 2, 3));
         for (var sector : PlanaltoSectors.ALL) progress.completeFieldSector(sector.id());
         progress.restoreRuins(2, true);
+        progress.completeRuinsDiscovery();
         progress.completeCoulombDiscovery();
         progress.completeFieldDiscovery();
         for (KnowledgeTopic topic : progress.getCompletedQuizzes()) progress.completeRewardDialogue(topic);

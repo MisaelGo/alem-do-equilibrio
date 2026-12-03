@@ -301,6 +301,7 @@ SERA_RUINS_DONE;Herói;Quanto mais intensas forem as anomalias, mais energia ess
 SERA_RUINS_DONE;Sera;Exatamente. Restaurar o equilíbrio pode representar uma ameaça ao seu poder.
 SERA_RUINS_DONE;Herói;Preciso descobrir quem está por trás disso.
 SERA_RUINS_DONE;Sera;Converse com Íon antes de partir. Você precisa estar preparado para o que encontrará naquela câmara.
+ION_RUINS_NEED_SERA;Íon;Procure Sera. Ela poderá explicar como funciona este santuário.
 ION_RUINS_WAIT;Íon;Ainda não restaurou os selos? Procure Sera. Precisamos compreender o que está acontecendo antes de seguir para aquela câmara.
 ION_RUINS_SUCCESS;Íon;Muito bem, viajante! Agora posso ensinar o Escudo Equipotencial.
 ION_RUINS_SUCCESS;Herói;Como funciona?

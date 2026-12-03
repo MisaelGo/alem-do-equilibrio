@@ -40,7 +40,13 @@ public class ChapterProgress {
     private boolean crossroadsEliaConsulted;
     private boolean factionConflictResolved;
     private boolean coulombDiscoveryCompleted, fieldDiscoveryCompleted;
-    private boolean guardianAftermathSeen, fragmentRecoverySeen;
+    private boolean guardianIntroSeen, guardianAftermathSeen, fragmentRecoverySeen;
+    public boolean hasSeenGuardianIntro() { return guardianIntroSeen; }
+    public boolean markGuardianIntroSeen() {
+        if (guardianIntroSeen) return false;
+        guardianIntroSeen = true;
+        return true;
+    }
     private int endingDialoguesCompleted;
 
     public boolean hasSeenGuardianAftermath() { return guardianAftermathSeen; }
@@ -94,6 +100,15 @@ public class ChapterProgress {
     }
 
     private CoulombCorridorPuzzle corridor = CoulombCorridorPuzzle.initial();
+
+    private boolean ruinsDiscoveryCompleted;
+    public boolean hasCompletedRuinsDiscovery() { return ruinsDiscoveryCompleted; }
+    /** Chamado após a última fala de Sera, nunca pela ativação dos selos. */
+    public boolean completeRuinsDiscovery() {
+        if (!ruinsStabilized() || !hasLearned(KnowledgeTopic.KNOW_POTENTIAL) || ruinsDiscoveryCompleted) return false;
+        ruinsDiscoveryCompleted = true;
+        return true;
+    }
 
     private int ruinsSealsCompleted;
     private boolean ruinsMonolithActivated;
@@ -380,7 +395,7 @@ public class ChapterProgress {
     }
 
     public boolean completeChapter() {
-        if (!bossDefeated || !fragmentObtained || !finalWhiteExitCrossed || chapterCompleted) return false;
+        if (!bossDefeated || !fragmentObtained || !finalWhiteExitCrossed || endingDialoguesCompleted != 3 || chapterCompleted) return false;
         chapterCompleted = true;
         return true;
     }
@@ -588,6 +603,7 @@ public class ChapterProgress {
             );
         }
 
+        ruinsDiscoveryCompleted = false;
         ruinsSealsCompleted = 0;
         ruinsMonolithActivated = false;
         fieldSectorsCompleted = 0;
@@ -596,6 +612,7 @@ public class ChapterProgress {
         this.factionConflictResolved = false;
         coulombDiscoveryCompleted = false;
         fieldDiscoveryCompleted = false;
+        guardianIntroSeen = false;
         guardianAftermathSeen = false;
         fragmentRecoverySeen = false;
         endingDialoguesCompleted = 0;
