@@ -37,7 +37,7 @@ public class BossEnemy extends Enemy {
             feedback = "Repulsão correta! Proteção rompida; ataque interrompido.";
             takeDamage(18);
         } else {
-            feedback = "Pulso sem repulsão efetiva. Observe o sinal da carga.";
+            feedback = phase == Phase.POLARITY ? "Pulso sem repulsão efetiva. Observe o sinal da carga." : "Pulso sem bônus nesta fase.";
             takeDamage(8);
         }
     }
@@ -48,7 +48,7 @@ public class BossEnemy extends Enemy {
             demonstrated = true;
             feedback = "F = qE: força favorável! Impulso amplificado.";
         } else {
-            feedback = "Impulso comum. A força deve apontar para o Guardião.";
+            feedback = phase == Phase.FIELD ? "Impulso comum. A força deve apontar para o Guardião." : "Impulso sem bônus nesta fase.";
         }
         takeDamage(correct ? 24 : 10);
     }
@@ -66,7 +66,7 @@ public class BossEnemy extends Enemy {
         super.takeDamage(allowed);
         if (allowed < damage && phase != Phase.POTENTIAL && !demonstrated) {
             feedback = phase == Phase.POLARITY ? "Limite protegido: Pulso com a mesma carga." : "Limite protegido: Impulso com força para a direita.";
-        } else if (phase == Phase.POTENTIAL && cycle != PotentialCycle.VULNERABLE) {
+        } else if (phase == Phase.POTENTIAL && cycle != PotentialCycle.VULNERABLE && damage > 0) {
             feedback = "Proteção ativa: resista à descarga com Escudo Equipotencial.";
         }
         if (phase != Phase.POTENTIAL && getHealth() <= floor + 0.0001f && demonstrated) {
