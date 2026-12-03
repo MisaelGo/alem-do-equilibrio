@@ -1086,7 +1086,10 @@ public class ExplorationController {
                         KnowledgeTopic.KNOW_ELECTRIZATION
                 )) {
 
-            dialogueController.startDialogue("ELIA_REPEAT");
+            String id = chapterProgress.isCeramicBridgeComplete()
+                    && dialogueController.hasDialogue("ELIA_REPEAT_BRIDGE_COMPLETE")
+                    ? "ELIA_REPEAT_BRIDGE_COMPLETE" : "ELIA_REPEAT";
+            dialogueController.startDialogue(id);
             return;
         }
 
@@ -1103,8 +1106,15 @@ public class ExplorationController {
             String alternateDialogue =
                     factionCrossroadsAlternateDialogue(npc, chapterProgress);
             if (alternateDialogue != null) {
-                dialogueController.startDialogue(alternateDialogue);
-                return;
+                if (dialogueController.hasDialogue(alternateDialogue)) {
+                    if ("SOLDIER_CONFLICT_RESOLUTION".equals(alternateDialogue)) {
+                        dialogueController.startDialogue(new SceneryInteractable(npc.getName(), alternateDialogue,
+                                npc.getX(), npc.getY(), npc.getWidth(), npc.getHeight()));
+                    } else {
+                        dialogueController.startDialogue(alternateDialogue);
+                    }
+                    return;
+                }
             }
         }
 
@@ -1168,6 +1178,10 @@ public class ExplorationController {
     static String factionCrossroadsAlternateDialogue(
             NPC npc, ChapterProgress progress) {
         boolean solved = progress.hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+        if ("PROTON_SOLDIER".equals(npc.getDialogueId()) || "ELECTRON_SOLDIER".equals(npc.getDialogueId())) {
+            if (progress.isFactionConflictResolved()) return "SOLDIER_PEACEFUL";
+            if (progress.hasConsultedCrossroadsElia()) return "SOLDIER_CONFLICT_RESOLUTION";
+        }
         if ("Mara".equalsIgnoreCase(npc.getName())
                 && progress.hasLearned(KnowledgeTopic.KNOW_FACTION_CONFLICT)) {
             return solved ? "MARA_CROSSROADS_COMPLETE" : "MARA_CROSSROADS_REPEAT";
@@ -1476,6 +1490,11 @@ public class ExplorationController {
 
     private void completeInteraction(
             Interactable interactable) {
+        if (zoneManager.getCurrentZone() == ExplorationZone.FACTION_CROSSROADS && interactable != null
+                && "SOLDIER_CONFLICT_RESOLUTION".equals(interactable.getDialogueId())) {
+            if (chapterProgress.resolveFactionConflict()) onProgressChanged.run();
+            return;
+        }
         if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
                 case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
@@ -1555,7 +1574,9 @@ public class ExplorationController {
 
             boolean isNewCheckpoint = chapterProgress.getCheckpoint() != ExplorationZone.COULOMB_VALLEY;
             chapterProgress.reachCheckpoint(ExplorationZone.COULOMB_VALLEY);
-            chapterProgress.learn(KnowledgeTopic.KNOW_COULOMB);
+            if (recordNewKnowledge(chapterProgress, KnowledgeTopic.KNOW_COULOMB)) {
+                hud.showConceptLearned(KnowledgeTopic.KNOW_COULOMB);
+            }
 
             if (isNewCheckpoint) {
                 float before = hero.getHealth();
@@ -1613,7 +1634,9 @@ public class ExplorationController {
 
         if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
                 && "VECTOR_COULOMB".equals(npc.getDialogueId())) {
+            boolean newConcept = !chapterProgress.hasLearned(KnowledgeTopic.KNOW_COULOMB);
             chapterProgress.meetCoulombVector();
+            if (newConcept) hud.showConceptLearned(KnowledgeTopic.KNOW_COULOMB);
             hud.showCeramicAction("Trilhos liberados. Regule os dois pares de obeliscos.");
             onProgressChanged.run();
             return;
@@ -2728,6 +2751,7 @@ public class ExplorationController {
 
     public void respawnAtCheckpoint() {
 
+        chapterProgress.resetDefeatedEnemiesAfterDeath();
         hero.restoreHealth();
 
         loadAccessibleCheckpoint();

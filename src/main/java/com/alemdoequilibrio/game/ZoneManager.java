@@ -737,8 +737,7 @@ public class ZoneManager {
 
         refreshCoulombCorridor();
 
-        // 4. Estações de Calibração de Distância (d, 2d, 3d)
-        addCoulombDistanceStations();
+        // Os encaixes e marcas dos trilhos são visuais; não são interações.
 
         // 5. Monólito Eletrostático de Coulomb (Checkpoint e restauração)
         addCoulombMonolith();

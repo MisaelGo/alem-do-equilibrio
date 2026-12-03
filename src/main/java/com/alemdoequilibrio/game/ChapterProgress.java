@@ -38,6 +38,19 @@ public class ChapterProgress {
 
     private boolean insulatorTrailIntroSeen;
     private boolean crossroadsEliaConsulted;
+    private boolean factionConflictResolved;
+
+    public boolean isFactionConflictResolved() { return factionConflictResolved; }
+    public boolean resolveFactionConflict() {
+        if (!crossroadsEliaConsulted || factionConflictResolved) return false;
+        factionConflictResolved = true;
+        return true;
+    }
+
+    /** Reinicia apenas os inimigos; a vitória do chefe tem estado próprio. */
+    public void resetDefeatedEnemiesAfterDeath() {
+        defeatedEnemyIds.clear();
+    }
 
     private CoulombCorridorPuzzle corridor = CoulombCorridorPuzzle.initial();
 
@@ -538,6 +551,7 @@ public class ChapterProgress {
         fieldSectorsCompleted = 0;
         corridor = CoulombCorridorPuzzle.initial();
         this.crossroadsEliaConsulted = false;
+        this.factionConflictResolved = false;
         this.learnedTopics.clear();
 
         this.learnedTopics.addAll(

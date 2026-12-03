@@ -128,6 +128,8 @@ public class DialogueRepository {
         }
     }
 
+    public boolean hasDialogue(String id) { return dialogues.containsKey(id); }
+
     public List<DialogueLine> getDialogue(
             String dialogueId) {
 
