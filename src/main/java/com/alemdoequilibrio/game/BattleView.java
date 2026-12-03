@@ -114,6 +114,7 @@ public class BattleView {
     private boolean overlayAttached;
 
     /* Cartão Superior Esquerdo: Herói */
+    private final HBox heroHudCard;
     private final Label heroNameLabel;
     private final Label heroPolarityBadge;
     private final Rectangle heroHpBar;
@@ -124,9 +125,11 @@ public class BattleView {
     private final Button btnChargePos;
 
     /* Brasão 2D Pixel Art no Topo Central */
+    private final StackPane topCrestBox;
     private final ImageView topDuelCrestView;
 
     /* Cartão Superior Direito: Inimigo */
+    private final HBox enemyHudCard;
     private final Label enemyNameLabel;
     private final Label enemyPolarityBadge;
     private final Label enemyPhaseLabel;
@@ -135,6 +138,7 @@ public class BattleView {
     private final ImageView enemyPortraitView;
 
     /* Painel Inferior Esquerdo: Arte 2D do Campo + Mensagem e Leitura Física */
+    private final HBox messageBox;
     private final ImageView battleMenuArtView;
     private final Label roundCounterLabel;
     private final Label stanceStatusLabel;
@@ -142,6 +146,7 @@ public class BattleView {
     private final Label physicsInsightLabel;
 
     /* Painel Inferior Direito: Grade 2x2 de Comandos com Ícones Pixel Art */
+    private final VBox commandBox;
     private final Label commandHeader;
     private final GridPane mainCommandGrid;
     private final GridPane abilityCommandGrid;
@@ -242,7 +247,7 @@ public class BattleView {
         VBox heroInfoCol = new VBox(5, heroTopRow, heroHpRow, chargeButtonsRow);
         heroInfoCol.setAlignment(Pos.CENTER_LEFT);
 
-        HBox heroHudCard = new HBox(12, heroPortraitFrame, heroInfoCol);
+        heroHudCard = new HBox(12, heroPortraitFrame, heroInfoCol);
         heroHudCard.setAlignment(Pos.CENTER_LEFT);
         heroHudCard.getStyleClass().add("pixel-box");
         heroHudCard.setBackground(createCyanHudTexture(430, 96));
@@ -256,7 +261,7 @@ public class BattleView {
         topDuelCrestView.setFitHeight(60);
         topDuelCrestView.setSmooth(false);
 
-        StackPane topCrestBox = new StackPane(topDuelCrestView);
+        topCrestBox = new StackPane(topDuelCrestView);
         topCrestBox.setPrefSize(148, 72);
         topCrestBox.setBackground(createGoldMenuTexture(148, 72));
         topCrestBox.setLayoutX((LOGICAL_WIDTH - 148) / 2.0);
@@ -310,7 +315,7 @@ public class BattleView {
         enemyInfoCol.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(enemyInfoCol, Priority.ALWAYS);
 
-        HBox enemyHudCard = new HBox(12, enemyInfoCol, enemyPortraitFrame);
+        enemyHudCard = new HBox(12, enemyInfoCol, enemyPortraitFrame);
         enemyHudCard.setAlignment(Pos.CENTER_RIGHT);
         enemyHudCard.getStyleClass().add("pixel-box");
         enemyHudCard.setBackground(createCyanHudTexture(430, 96));
@@ -356,7 +361,7 @@ public class BattleView {
         messageTextCol.setAlignment(Pos.TOP_LEFT);
         HBox.setHgrow(messageTextCol, Priority.ALWAYS);
 
-        HBox messageBox = new HBox(14, battleArtFrame, messageTextCol);
+        messageBox = new HBox(14, battleArtFrame, messageTextCol);
         messageBox.setAlignment(Pos.CENTER_LEFT);
         messageBox.getStyleClass().add("panel-box");
         messageBox.setBackground(createGoldMenuTexture(696, 176));
@@ -420,7 +425,7 @@ public class BattleView {
         abilityCommandGrid.setManaged(false);
         VBox.setVgrow(abilityCommandGrid, Priority.ALWAYS);
 
-        VBox commandBox = new VBox(6, commandHeader, mainCommandGrid, abilityCommandGrid, actionHintLabel);
+        commandBox = new VBox(6, commandHeader, mainCommandGrid, abilityCommandGrid, actionHintLabel);
         commandBox.getStyleClass().add("panel-box");
         commandBox.setBackground(createGoldMenuTexture(524, 176));
         commandBox.setLayoutX(732);
@@ -836,45 +841,6 @@ public class BattleView {
         ImageView view = new ImageView(img);
         view.setFitWidth(22);
         view.setFitHeight(22);
-        view.setSmooth(false);
-        return view;
-    }
-
-    /**
-     * Cria a arte 2D em Pixel Art para o topo do banner de Vitória ou Derrota.
-     */
-    private ImageView createEndBannerPixelArt(boolean victory) {
-        int gw = 48;
-        int gh = 22;
-        WritableImage img = new WritableImage(gw * 2, gh * 2);
-        PixelWriter pw = img.getPixelWriter();
-
-        Color main = victory ? Color.web("#F6C83E") : Color.web("#FF6B6B");
-        Color accent = victory ? Color.web("#5CA6AE") : Color.web("#8A242E");
-        Color core = Color.web("#FFF8E7");
-
-        for (int y = 0; y < gh; y++) {
-            for (int x = 0; x < gw; x++) {
-                int dx = Math.abs(x - 24);
-                int dy = Math.abs(y - 11);
-                if (dx + dy * 2 <= 16) {
-                    if (!victory && (x + y) % 5 == 0 && dx <= 3) {
-                        // Fenda de ruptura no cristal de derrota
-                        writeBlock2x2(pw, x, y, Color.web("#140609"));
-                    } else if (dx + dy <= 5) {
-                        writeBlock2x2(pw, x, y, core);
-                    } else {
-                        writeBlock2x2(pw, x, y, main);
-                    }
-                } else if (y == 11 && dx >= 18 && dx <= 22) {
-                    writeBlock2x2(pw, x, y, accent);
-                }
-            }
-        }
-
-        ImageView view = new ImageView(img);
-        view.setFitWidth(96);
-        view.setFitHeight(44);
         view.setSmooth(false);
         return view;
     }
@@ -2612,72 +2578,53 @@ public class BattleView {
     }
 
     /**
-     * Exibe o painel de resultado (Vitória ou Derrota) com ilustração 2D em Pixel Art
-     * e a mesma arquitetura de caixas texturizadas do menu de combate.
+     * Oculta os menus de combate e exibe apenas uma mensagem rápida e direta
+     * de Vitória ou Derrota sem excesso de informações.
      */
     private void showBattleEndBanner(boolean victory) {
         stopMusicOnly();
 
-        Hero hero = battleController.getHero();
-        Enemy enemy = battleController.getEnemy();
+        heroHudCard.setVisible(false);
+        topCrestBox.setVisible(false);
+        enemyHudCard.setVisible(false);
+        messageBox.setVisible(false);
+        commandBox.setVisible(false);
 
-        ImageView emblemArt = createEndBannerPixelArt(victory);
-
-        Label leftSign = new Label(victory ? "+" : "-");
-        leftSign.getStyleClass().add("polarity-badge");
-        leftSign.getStyleClass().add(victory ? "polarity-positive" : "polarity-negative");
-
-        Label title = new Label(victory ? "EQUILIBRIO RESTAURADO" : "COLAPSO DE EQUILIBRIO");
+        Label title = new Label(victory ? "VITÓRIA!" : "DERROTA!");
         title.getStyleClass().add(victory ? "end-title-victory" : "end-title-defeat");
 
-        Label rightSign = new Label(victory ? "+" : "-");
-        rightSign.getStyleClass().add("polarity-badge");
-        rightSign.getStyleClass().add(victory ? "polarity-positive" : "polarity-negative");
+        double boxWidth = 280.0;
+        double boxHeight = 76.0;
 
-        HBox headerRow = new HBox(14, leftSign, title, rightSign);
-        headerRow.setAlignment(Pos.CENTER);
+        StackPane quickBanner = new StackPane(title);
+        quickBanner.setAlignment(Pos.CENTER);
+        quickBanner.getStyleClass().add(victory ? "end-banner-victory" : "end-banner-defeat");
+        quickBanner.setBackground(victory
+                ? createGoldMenuTexture((int) boxWidth, (int) boxHeight)
+                : createCrimsonDefeatTexture((int) boxWidth, (int) boxHeight));
+        quickBanner.setPrefSize(boxWidth, boxHeight);
+        quickBanner.setLayoutX((LOGICAL_WIDTH - boxWidth) / 2.0);
+        quickBanner.setLayoutY((LOGICAL_HEIGHT - boxHeight) / 2.0 - 20.0);
 
-        Label subtitle = new Label(victory
-                ? "O campo eletrostatico local foi estabilizado com sucesso."
-                : "A sobrecarga eletrica superou a resistencia do Heroi.");
-        subtitle.getStyleClass().add("telegraph-text");
+        quickBanner.setOpacity(0.0);
+        quickBanner.setScaleX(0.85);
+        quickBanner.setScaleY(0.85);
 
-        Label targetStat = new Label("ALVO: " + enemy.getName().toUpperCase()
-                + (victory ? " [NEUTRALIZADO]" : " [ATIVO]"));
-        targetStat.getStyleClass().add("command-hint-text");
+        gameRoot.getChildren().add(quickBanner);
 
-        Label heroStat = new Label("HP HEROI: " + Math.round(Math.max(0.0f, hero.getHealth()))
-                + " / " + Math.round(maxHeroHealth)
-                + "  |  RODADAS: " + (battleController.getCompletedRounds() + 1));
-        heroStat.getStyleClass().add("hp-text");
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(140), quickBanner);
+        fadeIn.setToValue(1.0);
 
-        VBox statsBox = new VBox(4, targetStat, heroStat);
-        statsBox.setAlignment(Pos.CENTER);
-        statsBox.getStyleClass().add("end-stat-row");
-        statsBox.setBackground(createDarkInsetTexture(460, 52));
+        ScaleTransition popIn = new ScaleTransition(Duration.millis(140), quickBanner);
+        popIn.setToX(1.0);
+        popIn.setToY(1.0);
 
-        Label footerBadge = new Label(victory
-                ? ">> RETORNANDO A EXPLORACAO DO MAPA <<"
-                : ">> RETORNANDO AO ULTIMO CHECKPOINT <<");
-        footerBadge.getStyleClass().add("end-footer-badge");
-
-        VBox banner = new VBox(8, emblemArt, headerRow, subtitle, statsBox, footerBadge);
-        banner.setAlignment(Pos.CENTER);
-        banner.getStyleClass().add(victory ? "end-banner-victory" : "end-banner-defeat");
-        banner.setBackground(victory
-                ? createGoldMenuTexture(540, 248)
-                : createCrimsonDefeatTexture(540, 248));
-        banner.setLayoutX((LOGICAL_WIDTH - 540) / 2.0);
-        banner.setLayoutY(134);
-        banner.setPrefWidth(540);
-
-        gameRoot.getChildren().add(banner);
+        new ParallelTransition(fadeIn, popIn).play();
 
         if (victory) {
-            playSfxModulated(SFX_VICTORY, 0.32, 0.0, 1.0);
+            playSfxModulated(SFX_VICTORY, 0.24, 0.0, 1.0);
         } else {
-            playSfxModulated(SFX_THUNDER, 0.24, 0.0, 0.85);
-            playSfxModulated(SFX_SHOCK, 0.18, 0.0, 0.78);
+            playSfxModulated(SFX_THUNDER, 0.18, 0.0, 0.90);
         }
     }
 
