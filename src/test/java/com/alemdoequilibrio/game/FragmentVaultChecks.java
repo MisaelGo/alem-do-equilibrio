@@ -14,6 +14,8 @@ class FragmentVaultChecks {
         assertEquals("FRAGMENT_LOCKED", ExplorationController.progressionExitBlocker(
                 ExplorationZone.FRAGMENT_CHAMBER, progress, hero));
         progress.markBossDefeated();
+        assertEquals("GUARDIAN_DEFEATED", ExplorationController.progressionExitBlocker(ExplorationZone.FRAGMENT_CHAMBER, progress, hero));
+        assertTrue(progress.markGuardianAftermathSeen());
         assertNull(ExplorationController.progressionExitBlocker(
                 ExplorationZone.FRAGMENT_CHAMBER, progress, hero));
         assertFalse(progress.hasFragmentObtained());

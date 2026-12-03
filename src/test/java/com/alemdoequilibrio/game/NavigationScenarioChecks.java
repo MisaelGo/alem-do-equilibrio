@@ -87,6 +87,8 @@ final class NavigationScenarioChecks {
         assertEquals("RUINS_EXIT_NEED_SEALS", ExplorationController.progressionExitBlocker(
                 ExplorationZone.EQUIPOTENTIAL_RUINS, progress, hero));
         assertTrue(progress.completeRuinsSeal(1));
+        assertEquals("RUINS_EXIT_NEED_DISCOVERY", ExplorationController.progressionExitBlocker(ExplorationZone.EQUIPOTENTIAL_RUINS, progress, hero));
+        assertTrue(progress.completeRuinsDiscovery());
         assertEquals("RUINS_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
                 ExplorationZone.EQUIPOTENTIAL_RUINS, progress, hero));
         progress.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL);
