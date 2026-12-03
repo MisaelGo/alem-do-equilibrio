@@ -2481,7 +2481,7 @@ public class ExplorationController {
             if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
                     && coulombRail(nearest) != null && chapterProgress.getCorridor().briefed()
                     && !chapterProgress.getCorridor().stabilized()) {
-                hud.showInteractionPrompt("Afastar", "a torre · Shift+E aproxima");
+                hud.showInteractionPrompt("Afastar", "o obelisco · Shift+E aproxima");
                 return;
             }
 
