@@ -319,8 +319,8 @@ public class ChapterProgress {
     public boolean isChapterCompleted() { return chapterCompleted; }
     public boolean isChamberMonolithActivated() { return chamberMonolithActivated; }
     public boolean activateChamberMonolith() {
-        reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
         if (chamberMonolithActivated) return false;
+        reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
         chamberMonolithActivated = true;
         return true;
     }
