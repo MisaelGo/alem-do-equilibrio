@@ -284,7 +284,7 @@ public class BattleView {
         enemyPortraitFrame.getStyleClass().add("pixel-portrait-frame");
         enemyPortraitFrame.setBackground(createDarkInsetTexture(64, 64));
 
-        enemyNameLabel = new Label(battleController.getEnemy().getName());
+        enemyNameLabel = new Label("Inimigo");
         enemyNameLabel.getStyleClass().add("enemy-name");
 
         enemyPolarityBadge = createPolarityBadge(battleController.getEnemy());
@@ -400,7 +400,7 @@ public class BattleView {
         btnAnalyze = createKeyCommandButton(
                 "3",
                 "ANALISAR",
-                "Inspeciona a carga e o campo do inimigo (livre).",
+                "Revela carga e comportamento. Consome uma rodada.",
                 PixelIconType.ANALYZE,
                 false
         );
@@ -551,8 +551,10 @@ public class BattleView {
 
         // 3. Bobina / Emissor Pixel Art do Inimigo (Direita, x = 52, y = 26..49)
         drawPixelTower(pw, 52, 49, enemyColor, heroCore);
-        ChargeType enemyCharge = resolveEnemyChargeType(enemy);
-        drawPixelChargeSign(pw, 52, 16, enemyCharge, enemyColor);
+        boolean analyzed = battleController.isEnemyAnalyzed();
+        ChargeType enemyCharge = analyzed ? resolveEnemyChargeType(enemy) : ChargeType.NEUTRAL;
+        if (analyzed) drawPixelChargeSign(pw, 52, 16, enemyCharge, enemyColor);
+        else drawUnknownCharge(pw, 52, 16, enemyColor);
 
         // 4. Feixes e ondas de interação 2D no centro (x = 23..43, y = 34)
         boolean sameSign = hero.getChargeType() != ChargeType.NEUTRAL
@@ -632,6 +634,13 @@ public class BattleView {
         }
     }
 
+    private void drawUnknownCharge(PixelWriter pw, int cx, int cy, Color color) {
+        String[] glyph = {"111","001","011","010","000","010"};
+        for (int y = 0; y < glyph.length; y++)
+            for (int x = 0; x < 3; x++)
+                if (glyph[y].charAt(x) == '1') writeBlock2x2(pw, cx + x - 1, cy + y - 3, color);
+    }
+
     private void drawPixelChargeSign(PixelWriter pw, int cx, int cy, ChargeType type, Color color) {
         if (type == ChargeType.POSITIVE) {
             for (int i = -3; i <= 3; i++) {
@@ -688,7 +697,8 @@ public class BattleView {
                 }
             }
         }
-        drawPixelChargeSign(pw, 56, 15, resolveEnemyChargeType(enemy), white);
+        if (battleController.isEnemyAnalyzed()) drawPixelChargeSign(pw, 56, 15, resolveEnemyChargeType(enemy), white);
+        else drawUnknownCharge(pw, 56, 15, white);
 
         // Arcos elétricos convergindo no raio central
         for (int x = 19; x <= 49; x++) {
@@ -847,6 +857,7 @@ public class BattleView {
     }
 
     private Color resolveEnemyThemeColor(Enemy enemy) {
+        if (!battleController.isEnemyAnalyzed()) return Color.web("#86949E");
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
                 case POLARITY -> (boss.getChargeType() == ChargeType.POSITIVE)
@@ -1683,9 +1694,10 @@ public class BattleView {
         };
         playSfxModulated(SFX_MENU_SELECT, 0.22, -0.35, pitch);
         playPolarityShiftPulse(selectedCharge);
-        telegraphTextLabel.setText("Carga " + selectedCharge.getSymbol() + " · Golpe: "
-                + Math.round(CombatBalance.basicDamage(battleController.getHero(), battleController.getEnemy()))
-                + " · " + CombatBalance.basicFeedback(battleController.getHero(), battleController.getEnemy()));
+        telegraphTextLabel.setText("Carga " + selectedCharge.getSymbol()
+                + (battleController.isEnemyAnalyzed() ? " · Golpe: "
+                    + Math.round(CombatBalance.basicDamage(battleController.getHero(), battleController.getEnemy()))
+                    + " · " + CombatBalance.basicFeedback(battleController.getHero(), battleController.getEnemy()) : ""));
     }
 
     private void playSfx(String path) {
@@ -1757,6 +1769,11 @@ public class BattleView {
                 "polarity-rupture"
         );
 
+        if (!battleController.isEnemyAnalyzed()) {
+            badge.setText("?");
+            badge.getStyleClass().add("polarity-neutral");
+            return;
+        }
         if (enemy instanceof BossEnemy boss) {
             switch (boss.getPhase()) {
                 case POLARITY -> {
@@ -1834,20 +1851,7 @@ public class BattleView {
     }
 
     private String buildInitialTelegraphText() {
-        Enemy enemy = battleController.getEnemy();
-        if (enemy instanceof BossEnemy) {
-            return "Guardiao da Ruptura bloqueia a Camara! Observe a fase antes de agir.";
-        } else if (enemy instanceof WanderingSpark) {
-            return "Faísca Errante surgiu no caminho! Escolha uma acao.";
-        } else if (enemy instanceof UncontrolledCharge uncharged) {
-            String sign = (uncharged.getChargeType() == ChargeType.POSITIVE) ? "POSITIVA (+)" : "NEGATIVA (-)";
-            return "Carga Descontrolada " + sign + " detectada! Ajuste sua polaridade.";
-        } else if (enemy instanceof CorruptedDipole) {
-            return "Dipolo Corrompido bloqueia a trilha! Ele alterna o sinal a cada turno.";
-        } else if (enemy instanceof UnstableConductor) {
-            return "Condutor Instável no caminho! Ele acumula energia para descarregar.";
-        }
-        return enemy.getName() + " bloqueia o caminho!";
+        return "Um inimigo bloqueia o caminho. Analise-o ou ataque sem informações.";
     }
 
     private boolean techniqueCooling(String id) {
@@ -1855,6 +1859,7 @@ public class BattleView {
     }
 
     private String buildPhysicsInsightText() {
+        if (!battleController.isEnemyAnalyzed()) return "Carga e comportamento desconhecidos. Analisar revela os dados e consome sua ação.";
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
@@ -1910,8 +1915,8 @@ public class BattleView {
                     triggerScreenShake(5, 4);
                     playEnemyHitReaction(false);
                     if (damageDealt > 0) showFloatingDamage(damageDealt, false, false);
-                    telegraphTextLabel.setText(battleController.getActionFeedback() + " Dano: " + Math.round(damageDealt)
-                            + (battleController.getEnemy() instanceof BossEnemy boss ? " · " + boss.protectionHint() : ""));
+                    telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? battleController.getActionFeedback() : "Golpe realizado.") + " Dano: " + Math.round(damageDealt)
+                            + (battleController.isEnemyAnalyzed() && battleController.getEnemy() instanceof BossEnemy boss ? " · " + boss.protectionHint() : ""));
                     updateStatsAndMenuOnly();
                 },
                 () -> {
@@ -1981,7 +1986,7 @@ public class BattleView {
                         if (damageDealt > 0.0f) {
                             showFloatingDamage(damageDealt, false, isBonusHit);
                         }
-                        telegraphTextLabel.setText((battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) + " Dano: " + Math.round(damageDealt));
+                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + Math.round(damageDealt));
                         updateStatsAndMenuOnly();
                     },
                     afterHeroMotion
@@ -2002,7 +2007,7 @@ public class BattleView {
                         if (damageDealt > 0.0f) {
                             showFloatingDamage(damageDealt, false, isBonusHit);
                         }
-                        telegraphTextLabel.setText((battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) + " Dano: " + Math.round(damageDealt));
+                        telegraphTextLabel.setText((battleController.isEnemyAnalyzed() ? (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) : "Técnica utilizada.") + " Dano: " + Math.round(damageDealt));
                         updateStatsAndMenuOnly();
                     },
                     afterHeroMotion
@@ -2045,8 +2050,9 @@ public class BattleView {
                     setButtonsDisabled(false);
                 }
             });
-            telegraphTextLabel.setText("Ataque de " + enemy.getName()
-                    + " INTERROMPIDO por repulsao de mesma carga!");
+            telegraphTextLabel.setText(battleController.isEnemyAnalyzed()
+                    ? "Ataque de " + enemy.getName() + " INTERROMPIDO por repulsão de mesma carga!"
+                    : "Ataque inimigo interrompido!");
             playSfxModulated(SFX_DISCHARGE, 0.22, 0.35, 1.40);
         } else if (damageTaken > 0.0f) {
             boolean heavyAttack = damageTaken >= 10.0f;
@@ -2061,7 +2067,8 @@ public class BattleView {
                         }
                         playHeroHitEffects(heavyAttack);
                         showFloatingDamage(damageTaken, true, heavyAttack);
-                        telegraphTextLabel.setText(enemy instanceof BossEnemy boss ? boss.getFeedback() + " Dano recebido: " + Math.round(damageTaken) : enemy.getName() + " contra-atacou! Herói recebeu " + Math.round(damageTaken) + " de dano.");
+                        telegraphTextLabel.setText(!battleController.isEnemyAnalyzed() ? "O inimigo atacou! Dano recebido: " + Math.round(damageTaken)
+                                : enemy instanceof BossEnemy boss ? boss.getFeedback() + " Dano recebido: " + Math.round(damageTaken) : enemy.getName() + " contra-atacou! Herói recebeu " + Math.round(damageTaken) + " de dano.");
                         updateStatsAndMenuOnly();
                     },
                     () -> {
@@ -2075,13 +2082,15 @@ public class BattleView {
         } else {
             playEnemyChargeAnimation();
             playSfxModulated(SFX_DISCHARGE, 0.18, 0.40, 0.72);
-            if (enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy()) {
+            if (!battleController.isEnemyAnalyzed()) {
+                telegraphTextLabel.setText("O inimigo se movimentou. Nenhum dano recebido.");
+            } else if (enemy instanceof UnstableConductor conductor && conductor.hasStoredEnergy()) {
                 telegraphTextLabel.setText(enemy.getName()
                         + " acumulou energia! Descarga no próximo turno.");
             } else {
                 telegraphTextLabel.setText(enemy.getName() + " alterou a configuracao do campo.");
             }
-            if (enemy instanceof BossEnemy boss) telegraphTextLabel.setText(boss.getFeedback());
+            if (battleController.isEnemyAnalyzed() && enemy instanceof BossEnemy boss) telegraphTextLabel.setText(boss.getFeedback());
             updateStatsAndMenuOnly();
             PauseTransition hold = new PauseTransition(Duration.millis(420));
             hold.setOnFinished(ev -> {
@@ -2096,35 +2105,23 @@ public class BattleView {
     }
 
     private void handleAnalyzeAction() {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || btnAttack.isDisabled()
+                || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) return;
+        if (battleController.isEnemyAnalyzed()) {
+            telegraphTextLabel.setText("Inimigo já analisado. Escolha outra ação.");
             return;
         }
-
-        Enemy enemy = battleController.getEnemy();
+        if (!battleController.performAnalyze()) return;
+        groundingActiveThisRound = false;
+        setButtonsDisabled(true);
         playAnalyzeAnimation();
         playSfxModulated(SFX_MENU_SELECT, 0.22, 0.30, 1.35);
         playSfxModulated(SFX_POSITIVE, 0.15, 0.35, 1.50);
-
-        String analysis;
-        if (enemy instanceof BossEnemy boss) {
-            analysis = "ANALISE: Chefe Fase " + (boss.getPhase().ordinal() + 1) + "/3. "
-                    + switch (boss.getPhase()) {
-                        case POLARITY -> buildPhysicsInsightText();
-                        case FIELD -> buildPhysicsInsightText();
-                        case POTENTIAL -> buildPhysicsInsightText();
-                    };
-        } else if (enemy instanceof CorruptedDipole dipole) {
-            analysis = "ANALISE: Dipolo (" + dipole.getChargeType().getSymbol() + "). Alterna o sinal apos cada ataque.";
-        } else if (enemy instanceof ChargedEnemy charged) {
-            analysis = "ANALISE: Carga " + charged.getChargeType().getDescription()
-                    + " (" + charged.getChargeType().getSymbol() + "). Sinais iguais se repelem.";
-        } else if (enemy instanceof UnstableConductor conductor) {
-            analysis = "ANALISE: Condutor " + (conductor.hasStoredEnergy() ? "SOBRECARREGADO (neutro, aterramento ou Escudo)." : "carregando energia.");
-        } else {
-            analysis = "ANALISE: Faísca sem polaridade fixa (HP " + Math.round(enemy.getHealth()) + ").";
-        }
-
-        telegraphTextLabel.setText(analysis);
+        telegraphTextLabel.setText("Análise concluída. Dados revelados. Turno do inimigo.");
+        updateStatsAndMenuOnly();
+        PauseTransition scan = new PauseTransition(Duration.millis(650));
+        scan.setOnFinished(e -> executeEnemyTurn());
+        scan.play();
     }
 
     private void handleGroundingAction() {
@@ -2242,6 +2239,7 @@ public class BattleView {
     }
 
     private String evaluateAbilitySynergyTag(Ability ability) {
+        if (!battleController.isEnemyAnalyzed()) return "";
         Enemy enemy = battleController.getEnemy();
         Hero hero = battleController.getHero();
 
@@ -2839,7 +2837,7 @@ public class BattleView {
     private void setButtonsDisabled(boolean disabled) {
         btnAttack.setDisable(disabled);
         btnAbilities.setDisable(disabled);
-        btnAnalyze.setDisable(disabled);
+        btnAnalyze.setDisable(disabled || battleController.isEnemyAnalyzed());
         btnGrounding.setDisable(disabled);
         btnChargeNeg.setDisable(disabled);
         btnChargeNeu.setDisable(disabled);
@@ -2911,10 +2909,15 @@ public class BattleView {
                 : "TECNICAS");
 
         // 5. Atualiza Polaridade, Fase e Insight Físico do Inimigo / Chefe
+        boolean analyzed = battleController.isEnemyAnalyzed();
+        enemyNameLabel.setText(analyzed ? enemy.getName() : "Inimigo");
+        btnAnalyze.setText(analyzed ? "ANALISADO" : "ANALISAR");
         applyEnemyPolarityBadgeState(enemyPolarityBadge, enemy);
         physicsInsightLabel.setText(buildPhysicsInsightText());
 
-        if (enemy instanceof BossEnemy boss) {
+        if (!analyzed) {
+            enemyPhaseLabel.setText("NÃO ANALISADO");
+        } else if (enemy instanceof BossEnemy boss) {
             String phaseDescription = switch (boss.getPhase()) {
                 case POLARITY -> "FASE 1/3 :: POLARIDADE (" + boss.getChargeType().getSymbol() + ")";
                 case FIELD -> "FASE 2/3 :: CAMPO (" + (boss.getFieldDirection() == BossEnemy.FieldDirection.LEFT ? "<- ESQ" : "-> DIR") + ")";
