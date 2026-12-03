@@ -2700,6 +2700,29 @@ public class ExplorationController {
         loadZone(ExplorationZone.COULOMB_VALLEY);
     }
 
+    /** Prepara uma partida isolada imediatamente antes da batalha final. */
+    public void prepareBossPreview() {
+        prepareBossPreviewProgress(chapterProgress, hero);
+        loadZone(ExplorationZone.FRAGMENT_CHAMBER);
+        hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
+    }
+
+    static void prepareBossPreviewProgress(ChapterProgress progress, Hero hero) {
+        progress.restoreFromSave(ExplorationZone.FRAGMENT_CHAMBER,
+                java.util.EnumSet.allOf(KnowledgeTopic.class),
+                java.util.EnumSet.of(KnowledgeTopic.KNOW_CHARGE_SIGNS,
+                        KnowledgeTopic.KNOW_FIELD, KnowledgeTopic.KNOW_POTENTIAL),
+                false, false, true, true, true,
+                ChapterProgress.CERAMIC_BRIDGE_PLATES, false, true, java.util.Set.of());
+        progress.markCrossroadsEliaConsulted();
+        progress.restoreCorridor(new CoulombCorridorPuzzle(true, 2, 3));
+        for (var sector : PlanaltoSectors.ALL) progress.completeFieldSector(sector.id());
+        progress.restoreRuins(2, true);
+        progress.reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
+        Merchant.restoreEarnedRewards(hero, progress);
+        hero.restoreHealth();
+    }
+
     private void loadAccessibleCheckpoint() {
         ExplorationZone requested = chapterProgress.getCheckpoint();
         ExplorationZone accessible = accessibleCheckpoint(chapterProgress, hero);
