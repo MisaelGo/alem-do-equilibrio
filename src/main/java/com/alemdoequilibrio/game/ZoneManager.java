@@ -1138,6 +1138,8 @@ public class ZoneManager {
         worldLayer.getChildren().add(new FragmentVaultView(chapterProgress::hasFragmentObtained));
         addChamberInteraction("o Fragmento", FragmentChamberLayout.FRAGMENT, FragmentVaultLayout.ALTAR);
         createReturnArea(0, FragmentVaultLayout.GATE_TOP, 15, FragmentVaultLayout.GATE_HEIGHT);
+        createExitArea("", FragmentVaultLayout.EXIT_X, FragmentVaultLayout.EXIT_Y,
+                FragmentVaultLayout.EXIT_WIDTH, FragmentVaultLayout.EXIT_HEIGHT);
     }
 
     private void addChamberInteraction(String name, String id, FragmentChamberLayout.Fixture fixture) {
