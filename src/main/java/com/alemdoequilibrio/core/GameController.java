@@ -489,6 +489,7 @@ public class GameController {
 
                 chapterProgress
                         .markBossDefeated();
+                chapterProgress.reachCheckpoint(com.alemdoequilibrio.game.ExplorationZone.FRAGMENT_CHAMBER);
 
             }
 
