@@ -6,6 +6,7 @@ import java.util.Objects;
 
 import com.alemdoequilibrio.core.ResourceManager;
 
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -1526,9 +1527,9 @@ public class ZoneManager {
 
         exitArea =
                 new Rectangle(
-                        x,
+                        x + width - 5,
                         y,
-                        width,
+                        5,
                         height
                 );
 
@@ -1588,10 +1589,18 @@ public class ZoneManager {
     private void createReturnArea(
             double x, double y, double width, double height) {
 
-        returnArea = new Rectangle(x, y, width, height);
+        returnArea = new Rectangle(x, y, 5, height);
         returnArea.setFill(Color.TRANSPARENT);
 
         worldLayer.getChildren().add(returnArea);
+    }
+
+    /** Centro da abertura, com uma margem interior que evita retorno imediato. */
+    Rectangle2D passageSpawn(boolean returning, double size) {
+        Rectangle gate = returning ? exitArea : returnArea;
+        if (gate == null) return null;
+        double x = returning ? gate.getX() + gate.getWidth() - size - 20 : gate.getX() + 20;
+        return new Rectangle2D(x, gate.getY() + (gate.getHeight() - size) / 2, size, size);
     }
 
     public boolean intersectsReturn(

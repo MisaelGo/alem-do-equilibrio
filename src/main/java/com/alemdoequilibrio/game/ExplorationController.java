@@ -146,6 +146,7 @@ public class ExplorationController {
     private long lastTime;
 
     private long lastEnvironmentalDamageTime;
+    private double barrierContactX, barrierContactY;
 
     private double cameraX;
 
@@ -489,6 +490,7 @@ public class ExplorationController {
         updateCeramicHud();
 
         lastEnvironmentalDamageTime = 0L;
+        barrierContactX = barrierContactY = 0;
         resetKeys();
 
         neutralElectricShock.stop();
@@ -516,6 +518,7 @@ public class ExplorationController {
     private void positionHeroAtZoneStart(
         ExplorationZone zone) {
 
+        if (zone != ExplorationZone.NEUTRAL_BORDER && positionAtPassage(false)) return;
         switch (zone) {
 
             case NEUTRAL_BORDER ->
@@ -1728,6 +1731,7 @@ public class ExplorationController {
                     directionX += 1;
                 }
 
+                barrierContactX = barrierContactY = 0;
                 if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
                     moveOnPlateau(directionX, directionY, Math.min(deltaTime, 0.05));
                 } else {
@@ -1904,6 +1908,7 @@ public class ExplorationController {
                             TILE_SIZE
                     )) {
 
+                if (touchesActiveCoulombBarrier(hero.getX(), hero.getY())) barrierContactX = normalizedX;
                 hero.setPosition(
                         previousX,
                         previousY
@@ -1942,6 +1947,7 @@ public class ExplorationController {
                             TILE_SIZE
                     )) {
 
+                if (touchesActiveCoulombBarrier(hero.getX(), hero.getY())) barrierContactY = normalizedY;
                 hero.setPosition(
                         previousX,
                         previousY
@@ -1957,7 +1963,44 @@ public class ExplorationController {
      *
      * @return true quando ocorreu morte/reaparecimento neste frame.
      */
+    private boolean touchesActiveCoulombBarrier(double x, double y) {
+        return zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
+                && !chapterProgress.getCorridor().stabilized()
+                && new Rectangle2D(x, y, TILE_SIZE, TILE_SIZE).intersects(
+                    CoulombValleyLayout.BARRIER_X, CoulombValleyLayout.BARRIER_Y,
+                    CoulombValleyLayout.BARRIER_WIDTH, CoulombValleyLayout.BARRIER_HEIGHT);
+    }
+
+    private boolean handleCoulombBarrierDamage(long now) {
+        if (chapterProgress.getCorridor().stabilized() || (barrierContactX == 0 && barrierContactY == 0)) return false;
+        if (lastEnvironmentalDamageTime != 0L && now - lastEnvironmentalDamageTime < ENVIRONMENTAL_DAMAGE_INTERVAL_NANOS) return false;
+        lastEnvironmentalDamageTime = now;
+        if (!neutralElectricShock.isPlaying()) neutralElectricShock.play();
+        hero.takeDamage(WET_WOOD_DAMAGE);
+        hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
+        if (!hero.isAlive()) {
+            respawnAtCheckpoint();
+            onProgressChanged.run();
+            return true;
+        }
+        double norm = Math.hypot(barrierContactX, barrierContactY);
+        // Pequeno recuo em passos unitários, sem atravessar obstáculos.
+        for (int i = 0; i < TILE_SIZE / 2; i++) {
+            double x = hero.getX() - barrierContactX / norm;
+            double y = hero.getY() - barrierContactY / norm;
+            if (x < 0 || y < 0 || x + TILE_SIZE > zoneManager.getCurrentWorldWidth()
+                    || y + TILE_SIZE > zoneManager.getCurrentWorldHeight()
+                    || collisionManager.collides(x, y, TILE_SIZE, TILE_SIZE)) break;
+            hero.setPosition(x, y);
+        }
+        heroView.setPosition(hero.getX(), hero.getY());
+        hud.showCeramicAction("Descarga elétrica! -" + (int) WET_WOOD_DAMAGE + " HP");
+        onProgressChanged.run();
+        return false;
+    }
+
     private boolean handleEnvironmentalDamage(long now) {
+        if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY) return handleCoulombBarrierDamage(now);
         if (zoneManager.getCurrentZone() != ExplorationZone.INSULATOR_TRAIL) {
             return false;
         }
@@ -2098,9 +2141,25 @@ public class ExplorationController {
         }
     }
 
+    private boolean positionAtPassage(boolean returning) {
+        Rectangle2D spawn = zoneManager.passageSpawn(returning, TILE_SIZE);
+        if (spawn == null) return false;
+        for (int inward = 0; inward <= 80; inward += 5) {
+            double x = spawn.getMinX() + (returning ? -inward : inward);
+            double y = spawn.getMinY();
+            if (!collisionManager.collides(x, y, TILE_SIZE, TILE_SIZE)) {
+                hero.setPosition(x, y);
+                heroView.setPosition(x, y);
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void positionHeroAtReturnSpawn(
             ExplorationZone prevZone) {
 
+        if (positionAtPassage(true)) return;
         switch (prevZone) {
 
             case NEUTRAL_BORDER ->
