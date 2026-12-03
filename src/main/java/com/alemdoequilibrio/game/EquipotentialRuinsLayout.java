@@ -35,9 +35,9 @@ public final class EquipotentialRuinsLayout {
             if (kind != Kind.MONOLITH) return List.of(base());
             // O monólito tem corpo estreito e pedestal largo. As três faixas
             // cobrem toda a estrutura visível sem preencher os cantos transparentes.
-            return List.of(new Rectangle2D(x + w * .16, y, w * .68, h * .64),
-                    new Rectangle2D(x + w * .09, y + h * .64, w * .82, h * .22),
-                    new Rectangle2D(x, y + h * .86, w, h * .14));
+            return List.of(new Rectangle2D(x + w * .14, y, w * .72, h * .60),
+                    new Rectangle2D(x + w * .07, y + h * .60, w * .86, h * .21),
+                    new Rectangle2D(x, y + h * .81, w, h * .19));
         }
     }
     private static Relic atFoot(Kind kind, double x, double foot, double width, double ratio) {
