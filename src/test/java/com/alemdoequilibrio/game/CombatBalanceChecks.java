@@ -206,4 +206,82 @@ class CombatBalanceChecks {
         assertTrue(ExplorationController.canFaceBoss(p,h));
         assertTrue(boss(h,Profile.STRATEGIC)<20);
     }
+    @Test void realAttacksCannotSkipProtectionAndWrongTimingCanBeRecovered() {
+        var h=hero();
+        learn(h,AbilityRegistry.REPULSION_PULSE_ID);
+        learn(h,AbilityRegistry.FIELD_IMPULSE_ID);
+        learn(h,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID);
+        var e=new BossEnemy(701,"Guardião",5,100);
+        var b=new BattleController(h,e);
+        // Normal attack only, never injected damage.
+        for(int i=0;i<3;i++){
+            b.setHeroChargeType(opposite(e.getChargeType()));
+            b.performPlayerAttack(); round(b);
+        }
+        assertEquals(100f*2/3,e.getHealth(),.001);
+        assertEquals(BossEnemy.Phase.POLARITY,e.getPhase());
+        assertTrue(e.protectionHint().contains("Pulso"));
+        b.setHeroChargeType(ChargeType.NEUTRAL);
+        ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
+        assertFalse(e.isMechanicDemonstrated());
+        b.setHeroChargeType(e.getChargeType());
+        ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
+        assertEquals(BossEnemy.Phase.FIELD,e.getPhase());
+        b.setHeroChargeType(ChargeType.NEUTRAL);
+        ability(b,AbilityRegistry.FIELD_IMPULSE_ID); round(b);
+        assertFalse(e.isMechanicDemonstrated());
+        for(int i=0;i<3 && e.getPhase()==BossEnemy.Phase.FIELD;i++){
+            b.setHeroChargeType(e.getFieldDirection()==BossEnemy.FieldDirection.LEFT?ChargeType.NEGATIVE:ChargeType.POSITIVE);
+            ability(b,AbilityRegistry.FIELD_IMPULSE_ID); round(b);
+        }
+        assertEquals(BossEnemy.Phase.POTENTIAL,e.getPhase());
+        assertEquals(BossEnemy.PotentialCycle.PREPARATION,e.getPotentialCycle());
+        // A premature shield expires before the discharge; grounding is not a substitute.
+        ability(b,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID); round(b);
+        assertFalse(h.isEquipotentialShieldActive());
+        assertEquals(BossEnemy.PotentialCycle.DISCHARGE,e.getPotentialCycle());
+        float hp=h.getHealth();
+        b.performGrounding(); round(b);
+        assertEquals(hp-9,h.getHealth(),.001);
+        assertFalse(e.isMechanicDemonstrated());
+        assertEquals(BossEnemy.PotentialCycle.PREPARATION,e.getPotentialCycle());
+        for(int i=0;i<12&&!b.isBattleFinished();i++){
+            if(e.getPotentialCycle()==BossEnemy.PotentialCycle.DISCHARGE){
+                hp=h.getHealth();
+                ability(b,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID); round(b);
+                assertEquals(hp-9,h.getHealth(),.001);
+                assertEquals(BossEnemy.PotentialCycle.VULNERABLE,e.getPotentialCycle());
+            } else { b.performPlayerAttack(); round(b); }
+        }
+        assertEquals(BattleController.BattleResult.VICTORY,b.getResult());
+        assertTrue(h.isAlive());
+        assertFalse(h.isEquipotentialShieldActive());
+    }
+    @Test void regularMonolithFlagsSurviveDeathAndRepeatedVisits(@TempDir Path dir) throws Exception {
+        var h=hero(); var p=new ChapterProgress();
+        h.setHealth(10);
+        assertTrue(p.activateMonolithCheckpoint());
+        CombatBalance.healRegular(h);
+        assertEquals(60,h.getHealth(),.001);
+        assertFalse(p.activateMonolithCheckpoint());
+        assertTrue(p.activateCoulombMonolith());
+        CombatBalance.healRegular(h);
+        assertEquals(100,h.getHealth(),.001);
+        p.learn(KnowledgeTopic.KNOW_POTENTIAL);
+        p.completeRuinsSeal(0); p.completeRuinsSeal(1);
+        h.setHealth(21);
+        assertTrue(p.activateRuinsMonolith());
+        CombatBalance.healRegular(h);
+        assertEquals(71,h.getHealth(),.001);
+        var save=new SaveManager(dir.resolve("monoliths.txt"));
+        save.save(p,h);
+        var restored=new ChapterProgress(); var other=hero();
+        save.load(restored,other);
+        assertEquals(71,other.getHealth(),.001);
+        restored.resetDefeatedEnemiesAfterDeath(); other.restoreHealth();
+        assertEquals(100,other.getHealth(),.001);
+        assertFalse(restored.activateMonolithCheckpoint());
+        assertFalse(restored.activateCoulombMonolith());
+        assertFalse(restored.activateRuinsMonolith());
+    }
 }
