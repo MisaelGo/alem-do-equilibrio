@@ -174,19 +174,7 @@ public class PrologueController {
                 "-fx-background-color: #000000;"
         );
 
-        // Mesmo estilo do aviso de interação com NPCs (tecla + instrução).
-        // A arte original tem a letra E gravada: aqui usamos a versão
-        // flexível do HUD para que a tecla correta seja ESC.
-        Label skipKey = new Label("ESC");
-        skipKey.getStyleClass().add("hud-interaction-key");
-        Label skipText = new Label("Pressione ESC para pular");
-        skipText.getStyleClass().add("hud-interaction-text");
-        javafx.scene.layout.HBox skipPrompt = new javafx.scene.layout.HBox(
-                10, skipKey, skipText);
-        skipPrompt.getStyleClass().add("hud-interaction-prompt");
-        skipPrompt.setMaxSize(
-                javafx.scene.layout.Region.USE_PREF_SIZE,
-                javafx.scene.layout.Region.USE_PREF_SIZE);
+        InteractionPromptArt skipPrompt = new InteractionPromptArt(resourceManager, "Pular prólogo");
         skipPrompt.setOnMouseClicked(event -> completePrologue());
         skipPrompt.setCursor(javafx.scene.Cursor.HAND);
         StackPane.setAlignment(skipPrompt, Pos.BOTTOM_CENTER);
