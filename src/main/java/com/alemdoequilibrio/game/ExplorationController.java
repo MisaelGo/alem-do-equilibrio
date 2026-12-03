@@ -1632,6 +1632,9 @@ public class ExplorationController {
                         hero.restoreHealth();
                         hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                         hud.playCompletionSound();
+                        hud.showCeramicAction("Vida restaurada. Progresso salvo.");
+                    } else {
+                        hud.showCeramicAction("Monólito: progresso salvo.");
                     }
                     onProgressChanged.run();
                     return;
@@ -1647,9 +1650,12 @@ public class ExplorationController {
                 return;
             }
             if (chapterProgress.activateRuinsMonolith()) {
-                hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
+                int healed = Math.round(CombatBalance.healRegular(hero));
                 hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
                 hud.playCompletionSound();
+                hud.showCeramicAction("Monólito ativado! +" + healed + " HP.");
+            } else {
+                hud.showCeramicAction("Monólito: progresso salvo.");
             }
             onProgressChanged.run();
             return;
