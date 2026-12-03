@@ -1110,9 +1110,9 @@ public class ExplorationController {
                     factionCrossroadsAlternateDialogue(npc, chapterProgress);
             if (alternateDialogue != null) {
                 if (dialogueController.hasDialogue(alternateDialogue)) {
-                    if ("SOLDIER_CONFLICT_RESOLUTION".equals(alternateDialogue)) {
-                        dialogueController.startDialogue(new SceneryInteractable(npc.getName(), alternateDialogue,
-                                npc.getX(), npc.getY(), npc.getWidth(), npc.getHeight()));
+                    if ("SOLDIER_CONFLICT_RESOLUTION".equals(alternateDialogue)
+                            || "SOLDIER_PEACEFUL".equals(alternateDialogue)) {
+                        dialogueController.startDialogue(alternateDialogue, npc);
                     } else {
                         dialogueController.startDialogue(alternateDialogue);
                     }
