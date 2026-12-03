@@ -14,11 +14,13 @@ class EnemyAnalysisChecks {
         assertTrue(b.isEnemyAnalyzed());
         assertEquals(hp,e.getHealth());
         assertEquals(100,h.getHealth(),.001);
+        assertTrue(h.isObservationGuardActive());
         assertEquals(BattleController.BattleTurn.ENEMY_TURN,b.getCurrentTurn());
         assertThrows(IllegalStateException.class,b::performAnalyze);
         assertThrows(IllegalStateException.class,b::performPlayerAttack);
         b.performEnemyTurn();
-        assertEquals(95,h.getHealth(),.001);
+        assertEquals(97.5,h.getHealth(),.001);
+        assertFalse(h.isObservationGuardActive());
         assertEquals(1,b.getCompletedRounds());
         assertFalse(b.performAnalyze());
         assertEquals(1,b.getCompletedRounds());
@@ -81,7 +83,7 @@ class EnemyAnalysisChecks {
         var boss = new BossEnemy(701,"Guardião",5,100);
         var b = new BattleController(h,boss);
         assertTrue(b.performAnalyze()); b.performEnemyTurn();
-        assertEquals(93,h.getHealth(),.001);
+        assertEquals(96.5,h.getHealth(),.001);
         assertTrue(b.isEnemyAnalyzed());
         int actions=1;
         while(!b.isBattleFinished() && actions<20) {
@@ -115,7 +117,7 @@ class EnemyAnalysisChecks {
         }
         assertEquals(BattleController.BattleResult.VICTORY,b.getResult());
         assertEquals(11,actions);
-        assertEquals(67,h.getHealth(),.001);
+        assertEquals(70.5,h.getHealth(),.001);
         System.out.printf("ANALYSIS BOSS actions=%d HP=%.2f%n",actions,h.getHealth());
     }
 }
