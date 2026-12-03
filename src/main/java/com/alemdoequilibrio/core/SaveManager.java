@@ -170,6 +170,8 @@ public class SaveManager {
                 + progress.hasSeenInsulatorTrailIntro()
         );
 
+        lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
+        lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
         int crossed = progress.getFieldSectorsCompleted();
         lines.add("plateauLastSector=" + (crossed == 0 ? "NONE" : Id.values()[crossed - 1].name()));
         CoulombCorridorPuzzle corridor = progress.getCorridor();
@@ -470,6 +472,16 @@ public class SaveManager {
             learnedTopics.add(KnowledgeTopic.KNOW_FIELD);
             crossed = Id.values().length;
         }
+        // Campos opcionais mantêm a compatibilidade com saves anteriores da versão 3.
+        int seals = values.containsKey("ruinsSealsCompleted")
+                ? parseInteger(values.get("ruinsSealsCompleted"), "ruinsSealsCompleted")
+                : (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) ? 2 : 0);
+        boolean ruinsMonolith = parseBoolean(values.getOrDefault("ruinsMonolithActivated", "false"), "ruinsMonolithActivated");
+        if (seals < 0 || seals > 2 || (seals > 0 && !learnedTopics.contains(KnowledgeTopic.KNOW_POTENTIAL))
+                || (ruinsMonolith && seals != 2)
+                || (completedQuizzes.contains(KnowledgeTopic.KNOW_POTENTIAL) && seals != 2)) {
+            throw new SaveFormatException("Progresso inválido dos selos das Ruínas.");
+        }
         progress.restoreFromSave(
                 checkpoint,
                 learnedTopics,
@@ -485,6 +497,7 @@ public class SaveManager {
                 defeatedEnemyIds
         );
 
+        progress.restoreRuins(seals, ruinsMonolith);
         progress.restoreCorridor(corridor);
         for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);
         if (crossroadsEliaConsulted) {
