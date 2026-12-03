@@ -39,6 +39,7 @@ public class DialogueController {
             "/images/vetor_dialogue.png";
 
     private static final String SERA_PORTRAIT = "/images/sera_dialogue.png";
+    private static final String GUARDIAN_PORTRAIT = "/images/boss_capitulo1_dialogue.png";
 
     private static final String MARA_PORTRAIT =
             "/images/mara_dialogue.png";
@@ -340,7 +341,9 @@ public class DialogueController {
             case "PROTON_SOLDIER" -> "Soldado Próton";
             case "ELECTRON_SOLDIER" -> "Soldado Elétron";
             default -> switch (source.getInteractionName().trim().toLowerCase(java.util.Locale.ROOT)) {
-                case "soldado próton" -> "Soldado Próton";
+                case "guardião", "guardiao", "guardião da ruptura", "guardiao da ruptura" -> GUARDIAN_PORTRAIT;
+
+            case "soldado próton" -> "Soldado Próton";
                 case "soldado elétron" -> "Soldado Elétron";
                 default -> speaker;
             };
@@ -501,7 +504,7 @@ public class DialogueController {
 
         var image = resourceManager.getImage(portraitPath);
         portraitView.setViewport(null);
-        if (VETOR_PORTRAIT.equals(portraitPath) || SERA_PORTRAIT.equals(portraitPath)) {
+        if (VETOR_PORTRAIT.equals(portraitPath) || SERA_PORTRAIT.equals(portraitPath) || GUARDIAN_PORTRAIT.equals(portraitPath)) {
             // Recorta somente margens alfa; mantém a proporção e os pixels originais.
             portraitView.setViewport(opaqueBounds(image));
         }

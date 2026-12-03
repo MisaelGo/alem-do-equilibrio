@@ -225,6 +225,13 @@ public class MapEnemySpawner {
             imageView.setFitHeight(height);
             imageView.setPreserveRatio(true);
             imageView.setSmooth(false);
+            if (enemy instanceof BossEnemy) {
+                imageView.setViewport(DialogueController.opaqueBounds(sprite));
+                // Mantém a área de encontro e ancora o sprite novo pelos pés.
+                var bounds = imageView.getBoundsInLocal();
+                imageView.setLayoutX((width - bounds.getWidth()) / 2.0);
+                imageView.setLayoutY(height - bounds.getHeight());
+            }
             visualBody = imageView;
 
             // Animação de flutuação / hovering suave
@@ -282,7 +289,7 @@ public class MapEnemySpawner {
 
     private String getEnemySpritePath(Enemy enemy) {
         if (enemy instanceof BossEnemy) {
-            return "/images/enemy_map_boss.png";
+            return "/images/boss_capitulo1.png";
         }
         if (enemy instanceof UnstableConductor) {
             return "/images/enemy_map_conductor.png";

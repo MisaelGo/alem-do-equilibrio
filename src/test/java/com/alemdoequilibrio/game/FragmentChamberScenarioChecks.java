@@ -70,10 +70,23 @@ class FragmentChamberScenarioChecks {
                 assertEquals(!collisions.collides(x*step, y*step, 40, 40), visited[x][y]);
     }
 
+    @Test void towersAndObelisksHaveBaseCollisionAndDepth() {
+        var map = collisions();
+        for (var f : FIXTURES) {
+            if (f.kind() != Kind.COLUMN && f.kind() != Kind.SPLINTER) continue;
+            assertTrue(map.collides(f.x(), f.foot() - 5, 1, 1));
+            assertTrue(ZoneManager.chamberFixtureOccludes(f.x()-20, f.foot()-70, f, f.height()));
+            assertFalse(ZoneManager.chamberFixtureOccludes(f.x()-20, f.foot()+1, f, f.height()));
+            assertFalse(ZoneManager.chamberFixtureOccludes(f.x()+f.width(), f.foot()-70, f, f.height()));
+        }
+        assertEquals("/images/boss_capitulo1_dialogue.png", DialogueController.getPortraitPath("Guardião"));
+    }
+
     @Test void chamberTexturesAndGuardianSpriteAreInTheGame() {
         for (String path : List.of(FragmentChamberView.STONE, FragmentChamberView.SIGIL,
                 FragmentChamberView.GEM, FragmentChamberView.MONOLITH_ART, "/images/tile_chamber_obsidian.png",
-                "/images/tile_chamber_core_floor.png", "/images/enemy_map_boss.png"))
+                "/images/tile_chamber_core_floor.png", FragmentChamberView.TOWER_ART,
+                "/images/boss_capitulo1.png", "/images/boss_capitulo1_dialogue.png"))
             assertNotNull(getClass().getResource(path), path);
     }
 }

@@ -98,6 +98,7 @@ public class ZoneManager {
 
     private Group coulombPositive, coulombNegative, coulombArc;
     private java.util.List<RuinsSanctuaryView.ElevatedRelic> ruinsObelisks = java.util.List.of();
+    private java.util.List<FragmentChamberView.ElevatedFixture> chamberFixtures = java.util.List.of();
     private record PlateauRedPylon(ImageView sprite, double x, double footY, double height) {}
     private final java.util.List<PlateauRedPylon> plateauRedPylons = new java.util.ArrayList<>();
     private Circle positiveLamp, negativeLamp;
@@ -178,6 +179,7 @@ public class ZoneManager {
 
         plateauRedPylons.clear();
         ruinsObelisks = java.util.List.of();
+        chamberFixtures = java.util.List.of();
         coulombPositive = null;
         coulombNegative = null;
         coulombArc = null;
@@ -916,6 +918,13 @@ public class ZoneManager {
 
     /** Atualização localizada de profundidade: mantém a assinatura chamada pela câmera. */
     void updateBlueObeliskDepth(Node hero, double heroX, double heroY) {
+        if (currentZone == ExplorationZone.FRAGMENT_CHAMBER) {
+            for (var object : chamberFixtures) {
+                boolean behind = chamberFixtureOccludes(heroX, heroY, object.fixture(), object.visualHeight());
+                object.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder() + 1);
+            }
+            return;
+        }
         if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
             updateRuinsObeliskDepth(hero, heroX, heroY);
             return;
@@ -947,6 +956,11 @@ public class ZoneManager {
             boolean behind = ruinsObeliskOccludes(heroX, heroY, obelisk.relic());
             obelisk.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder());
         }
+    }
+
+    static boolean chamberFixtureOccludes(double heroX, double heroY, FragmentChamberLayout.Fixture f, double height) {
+        return heroX + 40 > f.x() - f.width() / 2.0 && heroX < f.x() + f.width() / 2.0
+                && heroY + 40 > f.foot() - height && heroY < f.foot() && heroY + 40 <= f.foot();
     }
 
     static boolean ruinsObeliskOccludes(double heroX, double heroY, EquipotentialRuinsLayout.Relic relic) {
@@ -1154,7 +1168,10 @@ public class ZoneManager {
 
     private void buildFragmentChamber() {
 
-        worldLayer.getChildren().add(new FragmentChamberView(resourceManager, chapterProgress::isBossDefeated));
+        var chamber = new FragmentChamberView(resourceManager, chapterProgress::isBossDefeated);
+        worldLayer.getChildren().add(chamber);
+        chamberFixtures = chamber.elevatedFixtures();
+        for (var fixture : chamberFixtures) worldLayer.getChildren().add(fixture.sprite());
         addChamberInteraction("o monólito", FragmentChamberLayout.MONOLITH, FragmentChamberLayout.SAVE_STONE);
         createReturnArea(0, FragmentChamberLayout.GATE_TOP, 15, FragmentChamberLayout.GATE_HEIGHT);
         createExitArea("Santuário do Fragmento", FragmentChamberLayout.SIZE - 15,

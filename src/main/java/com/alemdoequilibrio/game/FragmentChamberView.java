@@ -25,6 +25,11 @@ final class FragmentChamberView extends Group {
     static final String STONE = "/images/tile_chamber_wall.png", SIGIL = "/images/tile_ruins_gold_rune.png";
     static final String GEM = "/images/coulomb_obelisk_neg.png", MONOLITH_ART = "/images/monolito_isolante.png";
     private static final Color GOLD = Color.web("#ad925c"), DARK = Color.web("#241d30");
+    static final String TOWER_ART = "/images/torrer_boss.png";
+    record ElevatedFixture(ImageView sprite, Fixture fixture, double visualHeight) {}
+    private final java.util.List<ElevatedFixture> elevated = new java.util.ArrayList<>();
+    private final java.util.Map<String, Rectangle2D> spriteBounds = new java.util.HashMap<>();
+    java.util.List<ElevatedFixture> elevatedFixtures() { return java.util.List.copyOf(elevated); }
     private final Group runes = new Group();
 
     FragmentChamberView(ResourceManager rm, BooleanSupplier defeated) {
@@ -102,22 +107,25 @@ final class FragmentChamberView extends Group {
 
     private void addFixture(ResourceManager rm, Fixture f) {
         int w = f.width(), h = f.height();
-        if (f.kind() == Kind.SPLINTER || f.kind() == Kind.MONOLITH) {
-            Image image = rm.getImage(f.kind() == Kind.MONOLITH ? MONOLITH_ART : GEM);
+        if (f.kind() == Kind.SPLINTER || f.kind() == Kind.MONOLITH || f.kind() == Kind.COLUMN) {
+            String art = switch (f.kind()) {
+                case MONOLITH -> MONOLITH_ART;
+                case COLUMN -> TOWER_ART;
+                default -> GEM;
+            };
+            Image image = rm.getImage(art);
             ImageView view = new ImageView(image);
-            if (f.kind() == Kind.SPLINTER) {
-                view.setViewport(new Rectangle2D(image.getWidth() * .15, 0,
-                        image.getWidth() * .7, image.getHeight() * .58));
-                view.setEffect(new ColorAdjust(.46, .23, -.06, .12));
-            }
+            // Exibe a estrutura inteira, retirando apenas margens transparentes.
+            Rectangle2D bounds = spriteBounds.computeIfAbsent(art, key -> DialogueController.opaqueBounds(image));
+            view.setViewport(bounds);
+            if (f.kind() == Kind.SPLINTER) view.setEffect(new ColorAdjust(.46, .23, -.06, .12));
             view.setSmooth(false);
             view.setFitWidth(w);
             view.setPreserveRatio(true);
-            var crop = view.getViewport();
-            double naturalHeight = w * (crop == null ? image.getHeight() / image.getWidth()
-                    : crop.getHeight() / crop.getWidth());
+            double naturalHeight = w * bounds.getHeight() / bounds.getWidth();
             view.relocate(f.x() - w / 2.0, f.foot() - naturalHeight);
-            getChildren().add(view);
+            if (f.kind() == Kind.MONOLITH) getChildren().add(view);
+            else elevated.add(new ElevatedFixture(view, f, naturalHeight));
             return;
         }
         Canvas stone = new Canvas(w, h);
@@ -125,23 +133,11 @@ final class FragmentChamberView extends Group {
         var g = stone.getGraphicsContext2D();
         g.setImageSmoothing(false);
         Image blocks = rm.getImage(STONE);
-        if (f.kind() == Kind.COLUMN) {
-            g.drawImage(blocks, 8, 9, w-16, h-17);
-            g.setFill(DARK);
-            for (int x = 14; x < w-12; x += 9) g.fillRect(x, 17, 3, h-34);
-            g.drawImage(blocks, 0, 0, w, 15);
-            g.drawImage(blocks, 1, h-18, w-2, 18);
+        for (int i = 0; i < 3; i++) {
+            int inset = i * 13, top = h-24-i*22;
+            g.drawImage(blocks, inset, top, w-inset*2, 24);
             g.setFill(GOLD);
-            g.fillRect(3, 13, w-6, 3);
-            g.fillRect(5, h-17, w-10, 2);
-            g.drawImage(rm.getImage(SIGIL), w/2-9, 30, 18, 18);
-        } else {
-            for (int i = 0; i < 3; i++) {
-                int inset = i * 13, top = h-24-i*22;
-                g.drawImage(blocks, inset, top, w-inset*2, 24);
-                g.setFill(GOLD);
-                g.fillRect(inset+2, top, w-inset*2-4, 3);
-            }
+            g.fillRect(inset+2, top, w-inset*2-4, 3);
         }
         getChildren().add(stone);
     }

@@ -32,7 +32,7 @@ final class FragmentChamberLayout {
             splinter(560, 994), splinter(1208, 689), splinter(1190, 1172), splinter(648, 585));
 
     private static Fixture column(int x, int y) { return new Fixture(Kind.COLUMN, x, y, 58, 114); }
-    private static Fixture splinter(int x, int y) { return new Fixture(Kind.SPLINTER, x, y, 46, 76); }
+    private static Fixture splinter(int x, int y) { return new Fixture(Kind.SPLINTER, x, y, 46, (int) Math.round(46 * 831.0 / 384)); }
 
     static boolean wall(int col, int row) {
         int x = col * TILE + TILE / 2, y = row * TILE + TILE / 2;

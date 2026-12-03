@@ -323,13 +323,18 @@ RUINS_MONOLITH_INTERACTION;Herói;Um monólito. Posso registrar meu progresso e 
 RUINS_MONOLITH_REPEAT;Herói;Posso registrar meu progresso novamente aqui.
 
 GUARDIAN_INTRO;Narração;Uma luz violeta pulsa na Câmara. O chão estremece.
+GUARDIAN_INTRO;Guardião;Então você é o viajante que vem interferindo nos meus planos.
 GUARDIAN_INTRO;Herói;Sera descobriu que a energia das anomalias está sendo direcionada para cá. É você quem a está acumulando?
-GUARDIAN_INTRO;Guardião;Sou o Guardião da Ruptura. Sabotei os equipamentos, intensifiquei as perturbações e incentivei as disputas entre as facções. Enquanto discutiam, aprendi a dominar essa energia.
-GUARDIAN_INTRO;Herói;Você destruiu o Núcleo?
-GUARDIAN_INTRO;Guardião;Não fui eu. Mas a ruptura me deu uma oportunidade.
+GUARDIAN_INTRO;Guardião;Sou o Guardião da Ruptura. Toda essa energia está sob meu controle.
+GUARDIAN_INTRO;Herói;Foi você quem sabotou as máquinas e colocou Prótons e Elétrons uns contra os outros?
+GUARDIAN_INTRO;Guardião;Enquanto eles se acusavam, ninguém percebia o que eu fazia. Cada perturbação tornava meu poder maior.
+GUARDIAN_INTRO;Herói;Então foi você quem destruiu o Núcleo do Equilíbrio?
+GUARDIAN_INTRO;Guardião;Não. Mas sua ruptura me ofereceu uma oportunidade que eu não deixaria escapar.
 GUARDIAN_INTRO;Guardião;Vocês chamam isso de desequilíbrio. Eu chamo de liberdade. Enquanto aquele Núcleo existia, meu poder era limitado. Por que eu permitiria que vocês o restaurassem?
-GUARDIAN_INTRO;Herói;Então você impediu as investigações para manter seu domínio. Não vou deixar que continue.
-GUARDIAN_INTRO;Guardião;E agora impedirei você de recuperar o Fragmento. Mostre se compreendeu as forças que pretende enfrentar.
+GUARDIAN_INTRO;Herói;Você está colocando toda uma região em perigo só para manter seu poder.
+GUARDIAN_INTRO;Guardião;E você acredita que pode tirar isso de mim?
+GUARDIAN_INTRO;Herói;Vou recuperar o Fragmento. Não vou deixar que continue usando as anomalias contra os habitantes.
+GUARDIAN_INTRO;Guardião;Então venha, viajante. Vamos descobrir se tudo o que aprendeu será suficiente para me deter.
 GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia.
 GUARDIAN_DEFEATED;Herói;Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso encontrar o primeiro fragmento.
 FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.

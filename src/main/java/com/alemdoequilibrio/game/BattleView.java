@@ -1296,7 +1296,9 @@ public class BattleView {
         standaloneEnemy.setPreserveRatio(true);
         standaloneEnemy.setSmooth(false);
         try {
-            standaloneEnemy.setImage(resourceManager.getImage(resolveEnemySpritePath()));
+            Image sprite = resourceManager.getImage(resolveEnemySpritePath());
+            standaloneEnemy.setImage(sprite);
+            if (battleController.getEnemy() instanceof BossEnemy) standaloneEnemy.setViewport(DialogueController.opaqueBounds(sprite));
         } catch (Exception ignored) {
         }
         standaloneEnemy.setLayoutX(830);
@@ -1620,7 +1622,7 @@ public class BattleView {
     private String resolveEnemySpritePath() {
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy) {
-            return "/images/enemy_map_boss.png";
+            return "/images/boss_capitulo1.png";
         } else if (enemy instanceof CorruptedDipole) {
             return "/images/enemy_map_dipole.png";
         } else if (enemy instanceof UncontrolledCharge uncharged) {
@@ -1641,6 +1643,7 @@ public class BattleView {
         try {
             Image img = resourceManager.getImage(resolveEnemySpritePath());
             enemyPortraitView.setImage(img);
+            if (battleController.getEnemy() instanceof BossEnemy) enemyPortraitView.setViewport(DialogueController.opaqueBounds(img));
         } catch (Exception ignored) {
         }
     }
