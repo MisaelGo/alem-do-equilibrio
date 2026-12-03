@@ -137,6 +137,7 @@ public class ExplorationController {
 
     private boolean endingJustCompleted;
     private Enemy pendingGuardian;
+    private EnemyIntroEncounter pendingEnemyIntro;
     private boolean guardianIntroFinished;
     private Runnable onChapterCompleted = () -> {};
     private long lastTime;
@@ -415,6 +416,7 @@ public class ExplorationController {
             ExplorationZone zone) {
 
         pendingGuardian = null;
+        pendingEnemyIntro = null;
         guardianIntroFinished = false;
         ruinsAttempt.reset();
         ruinsPanel.setVisible(zone == ExplorationZone.EQUIPOTENTIAL_RUINS);
@@ -677,6 +679,16 @@ public class ExplorationController {
                     return;
                 }
                 if (dialogueController.isOpen()) return;
+                if (pendingEnemyIntro != null) {
+                    Enemy ready = pendingEnemyIntro.takeReadyEnemy(dialogueController.isOpen());
+                    pendingEnemyIntro = null;
+                    if (ready != null) {
+                        resetKeys();
+                        onDialogueFinished.run();
+                        onEnemyEncounter.accept(ready);
+                        return;
+                    }
+                }
                 if (pendingGuardian != null && guardianIntroFinished) {
                     Enemy guardian = pendingGuardian;
                     pendingGuardian = null;
@@ -1565,6 +1577,10 @@ public class ExplorationController {
 
     private void completeInteraction(
             Interactable interactable) {
+        if (interactable instanceof EnemyIntroEncounter encounter) {
+            if (encounter == pendingEnemyIntro && encounter.complete(chapterProgress)) onProgressChanged.run();
+            return;
+        }
         if (interactable != null) {
             String id = interactable.getDialogueId();
             boolean changed = switch (id) {
@@ -2220,6 +2236,16 @@ public class ExplorationController {
             startChamberDialogue("GUARDIAN_INTRO");
             if (dialogueController.isOpen()) onDialogueStarted.run();
             else pendingGuardian = null;
+            return true;
+        }
+        EnemyIntroEncounter intro = EnemyIntroEncounter.pending(enemy, chapterProgress);
+        if (intro != null) {
+            pendingEnemyIntro = intro;
+            resetKeys();
+            hud.hideInteractionPrompt();
+            dialogueController.startDialogue(intro);
+            if (dialogueController.isOpen()) onDialogueStarted.run();
+            else pendingEnemyIntro = null;
             return true;
         }
         onEnemyEncounter.accept(
