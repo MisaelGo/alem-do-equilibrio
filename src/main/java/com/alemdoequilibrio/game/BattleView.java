@@ -1854,13 +1854,13 @@ public class BattleView {
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
-                case POLARITY -> "Cargas iguais se repelem. Selecione " + boss.getChargeType().getSymbol()
+                case POLARITY -> boss.isMechanicDemonstrated() ? "Proteção rompida: ataque com carga oposta." : "Cargas iguais se repelem. Selecione " + boss.getChargeType().getSymbol()
                         + " e use Pulso de Repulsão. " + (boss.isMechanicDemonstrated() ? "Proteção rompida." : "Proteção obrigatória.");
-                case FIELD -> "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
+                case FIELD -> boss.isMechanicDemonstrated() ? "Campo demonstrado: ataque enquanto o Impulso recarrega." : "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
                         + ". Use carga " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "+" : "−")
                         + " para impulsionar o herói →. " + (boss.isMechanicDemonstrated() ? "Mecânica cumprida." : "Proteção obrigatória.");
                 case POTENTIAL -> switch (boss.getPotentialCycle()) {
-                    case PREPARATION -> "Preparação: aguarde o aviso da descarga.";
+                    case PREPARATION -> "Preparação: ataque. Reserve o Escudo para a descarga.";
                     case DISCHARGE -> "Descarga iminente: use o Escudo Equipotencial.";
                     case VULNERABLE -> "Vulnerável: contra-ataque agora! O escudo é uma técnica fictícia de proteção.";
                 };
@@ -1926,6 +1926,14 @@ public class BattleView {
         if (battleController.isBattleFinished() || btnAttack.isDisabled() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
+
+        int cooldown = battleController.getAbilityCooldown(ability);
+        if (cooldown > 0) {
+            telegraphTextLabel.setText(ability.getName() + ": recarga de " + cooldown
+                    + (cooldown == 1 ? " rodada. Escolha outra ação." : " rodadas. Escolha outra ação."));
+            return;
+        }
+        if (!battleController.isAbilityAvailable(ability)) return;
 
         groundingActiveThisRound = false;
         battleController.getHero().getAbilityBook().equipAbility(ability);
@@ -2144,7 +2152,7 @@ public class BattleView {
 
     private void showAbilitySubmenu() {
         buildAbilitySubmenu();
-        commandHeader.setText("+ TECNICAS [1-3] | [4/ESC] VOLTAR +");
+        commandHeader.setText("+ TECNICAS [1-3] | RECARGA EM RODADAS +");
         mainCommandGrid.setVisible(false);
         mainCommandGrid.setManaged(false);
         abilityCommandGrid.setVisible(true);
@@ -2163,9 +2171,11 @@ public class BattleView {
         } else {
             for (int i = 0; i < Math.min(3, learnedAbilities.size()); i++) {
                 Ability ability = learnedAbilities.get(i);
-                String synergyTag = evaluateAbilitySynergyTag(ability);
+                int cooldown = battleController.getAbilityCooldown(ability);
+                String synergyTag = cooldown == 0 ? evaluateAbilitySynergyTag(ability) : "";
                 boolean hasSynergy = !synergyTag.isEmpty();
-                String shortName = shortenAbilityName(ability) + (hasSynergy ? " [+]" : "");
+                String shortName = cooldown > 0 ? cooldownButtonText(ability, cooldown)
+                        : shortenAbilityName(ability) + (hasSynergy ? " [+]" : "");
                 String hint = ability.getDescription() + (hasSynergy ? " [" + synergyTag + "]" : "");
 
                 Button btnSkill = createKeyCommandButton(
@@ -2175,6 +2185,10 @@ public class BattleView {
                         resolveAbilityIcon(ability),
                         hasSynergy
                 );
+                btnSkill.setDisable(cooldown > 0 || btnAttack.isDisabled());
+                btnSkill.setAccessibleText(ability.getName() + (cooldown > 0
+                        ? " — Recarga: " + cooldown + (cooldown == 1 ? " rodada" : " rodadas")
+                        : " — Disponível"));
                 btnSkill.setOnAction(e -> handlePlayerAbility(ability));
                 abilityCommandGrid.add(btnSkill, i % 2, i / 2);
             }
@@ -2189,6 +2203,12 @@ public class BattleView {
         );
         btnBack.setOnAction(e -> showMainMenu());
         abilityCommandGrid.add(btnBack, 1, 1);
+    }
+
+    static String cooldownButtonText(Ability ability, int remaining) {
+        String name = ability instanceof RepulsionPulse ? "PULSO" :
+                ability instanceof FieldImpulse ? "IMPULSO" : "ESCUDO";
+        return name + " | RECARGA " + remaining;
     }
 
     private PixelIconType resolveAbilityIcon(Ability ability) {
@@ -2820,6 +2840,7 @@ public class BattleView {
         btnChargeNeg.setDisable(disabled);
         btnChargeNeu.setDisable(disabled);
         btnChargePos.setDisable(disabled);
+        if (abilityCommandGrid.isVisible()) buildAbilitySubmenu();
     }
 
     private void updateHeroStanceStatus(Hero hero) {
@@ -2879,8 +2900,10 @@ public class BattleView {
 
         // 4. Atualiza Contagem de Habilidades no Botão Principal
         int abilityCount = hero.getAbilityBook().getAbilities().size();
+        long readyCount = hero.getAbilityBook().getAbilities().stream()
+                .filter(a -> battleController.getAbilityCooldown(a) == 0).count();
         btnAbilities.setText(abilityCount > 0
-                ? "TECNICAS (" + abilityCount + ")"
+                ? "TECNICAS (" + readyCount + "/" + abilityCount + ")"
                 : "TECNICAS");
 
         // 5. Atualiza Polaridade, Fase e Insight Físico do Inimigo / Chefe
