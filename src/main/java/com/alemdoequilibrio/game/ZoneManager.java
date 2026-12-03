@@ -184,12 +184,12 @@ public class ZoneManager {
         currentWorldWidth =
                 zone == ExplorationZone.NEUTRAL_BORDER
                         ? NEUTRAL_BORDER_WIDTH
-                        : WORLD_WIDTH;
+                        : zone == ExplorationZone.EQUIPOTENTIAL_RUINS ? EquipotentialRuinsLayout.SIZE : WORLD_WIDTH;
 
         currentWorldHeight =
                 zone == ExplorationZone.NEUTRAL_BORDER
                         ? NEUTRAL_BORDER_HEIGHT
-                        : WORLD_HEIGHT;
+                        : zone == ExplorationZone.EQUIPOTENTIAL_RUINS ? EquipotentialRuinsLayout.SIZE : WORLD_HEIGHT;
 
         worldLayer.setPrefSize(
                 currentWorldWidth,
@@ -1064,15 +1064,13 @@ public class ZoneManager {
      */
     private void buildEquipotentialRuins() {
 
-        addZoneTitle(
-                "RUÍNAS EQUIPOTENCIAIS"
-        );
+        worldLayer.getChildren().add(new RuinsSanctuaryView(resourceManager));
 
         NPC sera =
                 new NPC(
                         "Sera",
-                        650,
-                        1650,
+                        EquipotentialRuinsLayout.SERA_X,
+                        EquipotentialRuinsLayout.SERA_Y,
                         40,
                         50,
                         KnowledgeTopic
@@ -1088,8 +1086,8 @@ public class ZoneManager {
         Merchant ion =
                 new Merchant(
                         "Íon",
-                        1250,
-                        1650,
+                        EquipotentialRuinsLayout.ION_X,
+                        EquipotentialRuinsLayout.ION_Y,
                         40,
                         50,
                         "ION_INTRO_III",
@@ -1109,59 +1107,16 @@ public class ZoneManager {
                 Color.GOLDENROD
         );
 
-        addEquipotentialRing(
-                1700,
-                1050,
-                140
-        );
-
-        addEquipotentialRing(
-                1700,
-                1050,
-                260
-        );
-
-        addEquipotentialRing(
-                1700,
-                1050,
-                380
-        );
-
-        Label ringLabel =
-                new Label(
-                        "Linhas equipotenciais"
-                );
-
-        ringLabel.relocate(
-                1550,
-                600
-        );
-
-        worldLayer
-                .getChildren()
-                .add(ringLabel);
-
-        createCheckpointArea(
-                2450,
-                1300,
-                220,
-                220
-        );
-
-        createReturnArea(
-                0,
-                1450,
-                15,
-                300
-        );
-
-        createExitArea(
-                "Câmara do Fragmento",
-                WORLD_WIDTH - 15,
-                1450,
-                15,
-                300
-        );
+        for (var seal : EquipotentialRuinsLayout.SEALS) {
+            interactables.add(new SceneryInteractable(seal.start() ? "o selo inicial" : "o selo final",
+                    seal.id(), EquipotentialRuinsLayout.CENTER_X - 18, seal.y() - 18, 36, 36));
+        }
+        var base = EquipotentialRuinsLayout.MONOLITH.base();
+        interactables.add(new SceneryInteractable("o monólito das Ruínas", EquipotentialRuinsLayout.MONOLITH_INTERACTION,
+                base.getMinX(), base.getMinY(), base.getWidth(), base.getHeight()));
+        createReturnArea(0, EquipotentialRuinsLayout.WEST_Y, 15, EquipotentialRuinsLayout.GATE_HEIGHT);
+        createExitArea("Câmara do Fragmento", EquipotentialRuinsLayout.SIZE - 15,
+                EquipotentialRuinsLayout.EAST_Y, 15, EquipotentialRuinsLayout.GATE_HEIGHT);
     }
 
     private void buildFragmentChamber() {
@@ -1562,80 +1517,6 @@ public class ZoneManager {
                 );
     }
 
-    private void addEquipotentialRing(
-            double centerX,
-            double centerY,
-            double radius) {
-
-        Circle ring =
-                new Circle(
-                        centerX,
-                        centerY,
-                        radius
-                );
-
-        ring.setFill(
-                Color.TRANSPARENT
-        );
-
-        ring.setStroke(
-                Color.DARKVIOLET
-        );
-
-        ring.setStrokeWidth(
-                5
-        );
-
-        worldLayer
-                .getChildren()
-                .add(ring);
-    }
-
-    private void createCheckpointArea(
-            double x,
-            double y,
-            double width,
-            double height) {
-
-        checkpointArea =
-                new Rectangle(
-                        x,
-                        y,
-                        width,
-                        height
-                );
-
-        checkpointArea.setFill(
-                Color.rgb(
-                        70,
-                        130,
-                        220,
-                        0.25
-                )
-        );
-
-        checkpointArea.setStroke(
-                Color.DODGERBLUE
-        );
-
-        Label label =
-                new Label(
-                        "CHECKPOINT"
-                );
-
-        label.relocate(
-                x + 45,
-                y - 30
-        );
-
-        worldLayer
-                .getChildren()
-                .addAll(
-                        checkpointArea,
-                        label
-                );
-    }
-
     private void createExitArea(
             String destination,
             double x,
@@ -1654,6 +1535,11 @@ public class ZoneManager {
         exitArea.setFill(
                 Color.TRANSPARENT
         );
+
+        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+            worldLayer.getChildren().add(exitArea);
+            return;
+        }
 
         Label exitLabel =
                 new Label(

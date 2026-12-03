@@ -178,14 +178,14 @@ public class MapEnemySpawner {
             case EQUIPOTENTIAL_RUINS -> {
                 spawnEnemy(
                         new UnstableConductor(601),
-                        1400,
-                        1150
+                        EquipotentialRuinsLayout.CONDUCTOR_X,
+                        EquipotentialRuinsLayout.CONDUCTOR_Y
                 );
 
                 spawnEnemy(
                         new CorruptedDipole(602, ChargeType.POSITIVE),
-                        2350,
-                        900
+                        EquipotentialRuinsLayout.DIPOLE_X,
+                        EquipotentialRuinsLayout.DIPOLE_Y
                 );
             }
 
