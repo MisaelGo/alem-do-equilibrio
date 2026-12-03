@@ -140,6 +140,8 @@ public class ExplorationController {
             onProgressChanged;
 
     private boolean endingJustCompleted;
+    private boolean sanctuaryIntroShown;
+    private boolean whiteExitContact;
     private Enemy pendingGuardian;
     private boolean guardianIntroFinished;
     private Runnable onChapterCompleted = () -> {};
@@ -434,6 +436,8 @@ public class ExplorationController {
 
         pendingGuardian = null;
         guardianIntroFinished = false;
+        whiteExitContact = false;
+        sanctuaryIntroShown = false;
         ruinsAttempt.reset();
         ruinsPanel.setVisible(zone == ExplorationZone.EQUIPOTENTIAL_RUINS);
         fieldAttempt.reset();
@@ -960,6 +964,10 @@ public class ExplorationController {
 
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) {
             String id = interactable.getDialogueId();
+            if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT && "FINAL_WHITE_EXIT".equals(id)) {
+                openWhiteExitDialogue();
+                return;
+            }
             if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT && "CHAMBER_FRAGMENT".equals(id)) {
                 if (!chapterProgress.isBossDefeated()) {
                     dialogueController.startDialogue("FRAGMENT_LOCKED");
@@ -1426,8 +1434,10 @@ public class ExplorationController {
         if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
                 case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
-                case "FRAGMENT_RECOVERED" -> { startChamberDialogue("POST_BOSS_ENDING"); return; }
-                case "POST_BOSS_ENDING" -> {
+                case "FRAGMENT_RECOVERED" -> { return; }
+                case "FINAL_WHITE_EXIT" -> { startChamberDialogue("CHAPTER_EPILOGUE"); return; }
+                case "CHAPTER_EPILOGUE" -> { startChamberDialogue("NEXT_CHAPTER_MESSAGE"); return; }
+                case "NEXT_CHAPTER_MESSAGE" -> {
                     if (chapterProgress.completeChapter()) { onProgressChanged.run(); endingJustCompleted = true; }
                     return;
                 }
@@ -2049,6 +2059,25 @@ public class ExplorationController {
         heroView.setPosition(hero.getX(), hero.getY());
     }
 
+    private void openWhiteExitDialogue() {
+        if (chapterProgress.isChapterCompleted()) return;
+        if (!chapterProgress.hasFragmentObtained()) {
+            dialogueController.startDialogue("SANCTUARY_EXIT_NEED_FRAGMENT");
+        } else {
+            startChamberDialogue("FINAL_WHITE_EXIT");
+        }
+    }
+
+    private boolean showSanctuaryIntro() {
+        if (zoneManager.getCurrentZone() != ExplorationZone.FRAGMENT_VAULT
+                || sanctuaryIntroShown || chapterProgress.hasFragmentObtained()) return false;
+        sanctuaryIntroShown = true;
+        hud.hideInteractionPrompt();
+        startChamberDialogue("FRAGMENT_SANCTUARY_INTRO");
+        onDialogueStarted.run();
+        return true;
+    }
+
     private boolean
             handleZoneTransition() {
 
@@ -2071,16 +2100,20 @@ public class ExplorationController {
             }
         }
 
-        if (!zoneManager
-                .intersectsExit(
-                        hero.getX(),
-                        hero.getY(),
-                        TILE_SIZE,
-                        TILE_SIZE
-                )) {
-
+        boolean touchingExit = zoneManager.intersectsExit(hero.getX(), hero.getY(), TILE_SIZE, TILE_SIZE);
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) {
+            if (!touchingExit) { whiteExitContact = false; return false; }
+            if (whiteExitContact || chapterProgress.isChapterCompleted()) return false;
+            whiteExitContact = true;
+            openWhiteExitDialogue();
+            if (dialogueController.isOpen()) {
+                hud.hideInteractionPrompt();
+                onDialogueStarted.run();
+                return true;
+            }
             return false;
         }
+        if (!touchingExit) return false;
 
         if (zoneManager.getCurrentZone()
                 == ExplorationZone.INSULATOR_TRAIL
@@ -2144,6 +2177,7 @@ public class ExplorationController {
         if (nextZone == ExplorationZone.FRAGMENT_VAULT) {
             chapterProgress.reachCheckpoint(nextZone);
             onProgressChanged.run();
+            showSanctuaryIntro();
         }
 
         // A primeira entrada na Trilha dos Isolantes dispara o aviso
@@ -2576,12 +2610,7 @@ public class ExplorationController {
             return;
         }
 
-        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
-                && chapterProgress.hasFragmentObtained() && !chapterProgress.isChapterCompleted()) {
-            startChamberDialogue("POST_BOSS_ENDING");
-            onDialogueStarted.run();
-            return;
-        }
+        if (showSanctuaryIntro()) return;
         gameLoop.start();
     }
 
