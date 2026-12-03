@@ -21,6 +21,7 @@ import com.alemdoequilibrio.game.AbilityRegistry;
 import com.alemdoequilibrio.game.ChapterProgress;
 import com.alemdoequilibrio.game.CoulombCorridorPuzzle;
 import com.alemdoequilibrio.game.ExplorationZone;
+import com.alemdoequilibrio.game.EnemyIntroType;
 import com.alemdoequilibrio.game.Hero;
 import com.alemdoequilibrio.game.KnowledgeTopic;
 import com.alemdoequilibrio.game.PlanaltoFieldMechanics.Id;
@@ -174,6 +175,8 @@ public class SaveManager {
         lines.add("finalWhiteExitCrossed=" + progress.hasCrossedFinalWhiteExit());
         lines.add("sanctuaryIntroSeen=" + progress.hasSeenSanctuaryIntro());
         lines.add("guardianIntroSeen=" + progress.hasSeenGuardianIntro());
+        lines.add("seenEnemyIntros=" + progress.getSeenEnemyIntros().stream()
+                .map(Enum::name).sorted().collect(java.util.stream.Collectors.joining(",")));
         lines.add("guardianAftermathSeen=" + progress.hasSeenGuardianAftermath());
         lines.add("fragmentRecoverySeen=" + progress.hasSeenFragmentRecovery());
         lines.add("endingDialoguesCompleted=" + progress.getEndingDialoguesCompleted());
@@ -438,6 +441,7 @@ public class SaveManager {
         boolean monolithActivated = monolithValue != null
                 && parseBoolean(monolithValue, "monolithActivated");
 
+        Set<EnemyIntroType> seenEnemyIntros = parseEnemyIntros(values.getOrDefault("seenEnemyIntros", ""));
         Set<Integer> defeatedEnemyIds = parseEnemyIds(
                 values.getOrDefault("defeatedEnemyIds", "")
         );
@@ -556,6 +560,7 @@ public class SaveManager {
                 defeatedEnemyIds
         );
 
+        progress.restoreSeenEnemyIntros(seenEnemyIntros);
         progress.restoreChamber(chapterCompleted, chamberMonolith);
         progress.restoreSanctuary(finalExit, chapterCompleted, sanctuaryIntro);
         // A conclusão histórica do capítulo é preservada mesmo se o contador antigo era incompleto.
@@ -900,6 +905,20 @@ public class SaveManager {
                 + ": "
                 + value
         );
+    }
+
+    private Set<EnemyIntroType> parseEnemyIntros(String value) throws SaveFormatException {
+        EnumSet<EnemyIntroType> types = EnumSet.noneOf(EnemyIntroType.class);
+        if (value.isBlank()) return types;
+        for (String part : value.split(",", -1)) {
+            try {
+                if (!types.add(EnemyIntroType.valueOf(part.trim())))
+                    throw new IllegalArgumentException("Tipo repetido");
+            } catch (IllegalArgumentException ex) {
+                throw new SaveFormatException("Tipo de encontro introdutório inválido: " + part);
+            }
+        }
+        return types;
     }
 
     private Set<Integer> parseEnemyIds(String value)
