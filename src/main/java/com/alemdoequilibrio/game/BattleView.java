@@ -1299,12 +1299,11 @@ public class BattleView {
         standaloneEnemy.setSmooth(false);
         try {
             Image sprite = resourceManager.getImage(resolveEnemySpritePath());
-            standaloneEnemy.setImage(sprite);
-            if (battleController.getEnemy() instanceof BossEnemy) standaloneEnemy.setViewport(DialogueController.opaqueBounds(sprite));
+            EnemyArtwork.fitSprite(standaloneEnemy, sprite, 72, 72);
         } catch (Exception ignored) {
         }
-        standaloneEnemy.setLayoutX(830);
-        standaloneEnemy.setLayoutY(270);
+        standaloneEnemy.setLayoutX(830 + standaloneEnemy.getLayoutX());
+        standaloneEnemy.setLayoutY(270 + standaloneEnemy.getLayoutY());
 
         mapHeroNode = standaloneHero;
         mapEnemyNode = standaloneEnemy;
@@ -1629,30 +1628,14 @@ public class BattleView {
      * Usa os sprites 2D em Pixel Art nativos dos inimigos.
      */
     private String resolveEnemySpritePath() {
-        Enemy enemy = battleController.getEnemy();
-        if (enemy instanceof BossEnemy) {
-            return "/images/boss_capitulo1.png";
-        } else if (enemy instanceof CorruptedDipole) {
-            return "/images/enemy_map_dipole.png";
-        } else if (enemy instanceof UncontrolledCharge uncharged) {
-            return (uncharged.getChargeType() == ChargeType.POSITIVE)
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        } else if (enemy instanceof UnstableConductor) {
-            return "/images/enemy_map_conductor.png";
-        } else if (enemy instanceof ChargedEnemy charged) {
-            return (charged.getChargeType() == ChargeType.POSITIVE)
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        }
-        return "/images/enemy_map_wandering_spark.png";
+        return EnemyArtwork.spritePath(battleController.getEnemy());
     }
 
     private void loadEnemyPortrait() {
         try {
             Image img = resourceManager.getImage(resolveEnemySpritePath());
             enemyPortraitView.setImage(img);
-            if (battleController.getEnemy() instanceof BossEnemy) enemyPortraitView.setViewport(DialogueController.opaqueBounds(img));
+            enemyPortraitView.setViewport(EnemyArtwork.contentBounds(img));
         } catch (Exception ignored) {
         }
     }

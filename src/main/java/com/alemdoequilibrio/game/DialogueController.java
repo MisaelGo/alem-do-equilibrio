@@ -503,7 +503,8 @@ public class DialogueController {
         portraitView.setViewport(null);
         if (VETOR_PORTRAIT.equals(portraitPath) || SERA_PORTRAIT.equals(portraitPath) || GUARDIAN_PORTRAIT.equals(portraitPath) || currentInteractable instanceof EnemyIntroEncounter) {
             // Recorta somente margens alfa; mantém a proporção e os pixels originais.
-            portraitView.setViewport(opaqueBounds(image));
+            portraitView.setViewport(currentInteractable instanceof EnemyIntroEncounter
+                    ? EnemyArtwork.contentBounds(image) : opaqueBounds(image));
         }
         portraitView.setImage(image);
 

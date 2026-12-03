@@ -21,12 +21,6 @@ public enum EnemyIntroType {
 
     public String portraitPath(Enemy enemy) {
         if (of(enemy) != this) return null;
-        return switch (this) {
-            case SPARK -> "/images/enemy_battle_wandering_spark.png";
-            case CHARGE -> ((UncontrolledCharge) enemy).getChargeType() == ChargeType.POSITIVE
-                    ? "/images/enemy_battle_charge_pos.png" : "/images/enemy_battle_charge_neg.png";
-            case CONDUCTOR -> "/images/enemy_battle_conductor.png";
-            case DIPOLE -> "/images/enemy_battle_dipole.png";
-        };
+        return EnemyArtwork.portraitPath(enemy);
     }
 }

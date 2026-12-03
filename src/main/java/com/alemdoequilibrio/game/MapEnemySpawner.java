@@ -220,18 +220,8 @@ public class MapEnemySpawner {
         try {
             String spritePath = getEnemySpritePath(enemy);
             Image sprite = resourceManager.getImage(spritePath);
-            ImageView imageView = new ImageView(sprite);
-            imageView.setFitWidth(width);
-            imageView.setFitHeight(height);
-            imageView.setPreserveRatio(true);
-            imageView.setSmooth(false);
-            if (enemy instanceof BossEnemy) {
-                imageView.setViewport(DialogueController.opaqueBounds(sprite));
-                // Mantém a área de encontro e ancora o sprite novo pelos pés.
-                var bounds = imageView.getBoundsInLocal();
-                imageView.setLayoutX((width - bounds.getWidth()) / 2.0);
-                imageView.setLayoutY(height - bounds.getHeight());
-            }
+            ImageView imageView = new ImageView();
+            EnemyArtwork.fitSprite(imageView, sprite, width, height);
             visualBody = imageView;
 
             // Animação de flutuação / hovering suave
@@ -288,26 +278,7 @@ public class MapEnemySpawner {
     }
 
     private String getEnemySpritePath(Enemy enemy) {
-        if (enemy instanceof BossEnemy) {
-            return "/images/boss_capitulo1.png";
-        }
-        if (enemy instanceof UnstableConductor) {
-            return "/images/enemy_map_conductor.png";
-        }
-        if (enemy instanceof CorruptedDipole) {
-            return "/images/enemy_map_dipole.png";
-        }
-        if (enemy instanceof UncontrolledCharge charge) {
-            return charge.getChargeType() == ChargeType.POSITIVE
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        }
-        if (enemy instanceof ChargedEnemy charged) {
-            return charged.getChargeType() == ChargeType.POSITIVE
-                    ? "/images/enemy_map_charge_pos.png"
-                    : "/images/enemy_map_charge_neg.png";
-        }
-        return "/images/enemy_map_wandering_spark.png";
+        return EnemyArtwork.spritePath(enemy);
     }
 
     private double getEnemyWidth(Enemy enemy) {
