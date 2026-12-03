@@ -42,11 +42,33 @@ final class PlanaltoFieldChecks {
                 boolean expected = switch (sector.id()) {
                     case FIELD_1 -> charge == ChargeType.POSITIVE;
                     case FIELD_2 -> charge == ChargeType.NEGATIVE;
-                    case FIELD_3 -> true; // A trajetória observada já compensou qualquer desvio.
+                    case FIELD_3 -> charge == ChargeType.NEUTRAL;
                 };
                 assertEquals(expected, crossed, sector.id() + " " + charge);
             }
         }
+    }
+
+    @Test void localForceDoesNotDependOnProgress() {
+        for (var s : PlanaltoSectors.ALL) {
+            var center = s.active().center();
+            for (var charge : ChargeType.values()) {
+                assertEquals(s.force(charge), PlanaltoFieldMechanics.localForce(
+                        PlanaltoSectors.ALL, charge, center.x(), center.y()));
+            }
+        }
+        var outside = PlanaltoFieldMechanics.localForce(PlanaltoSectors.ALL, ChargeType.POSITIVE, 0, 0);
+        assertEquals(0, outside.x());
+        assertEquals(0, outside.y());
+    }
+
+    @Test void thirdSectorRejectsLateNeutralSwitchAndAllowsRetry() {
+        var s = sector(Id.FIELD_3, new Vector(0, -1));
+        var attempt = new PlanaltoFieldMechanics();
+        assertFalse(attempt.advance(s, ChargeType.POSITIVE, 5, 15, 95, 15));
+        assertFalse(attempt.advance(s, ChargeType.NEUTRAL, 95, 15, 104, 15));
+        assertFalse(attempt.advance(s, ChargeType.NEUTRAL, 104, 15, 115, 15));
+        assertTrue(attempt.advance(s, ChargeType.NEUTRAL, 5, 15, 104, 15));
     }
 
     @Test void lateSwitchBypassAndPushingAgainstWallDoNotCount() {
