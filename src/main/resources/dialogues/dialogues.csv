@@ -331,10 +331,10 @@ GUARDIAN_INTRO;Herói;Então você impediu as investigações para manter seu do
 GUARDIAN_INTRO;Guardião;E agora impedirei você de recuperar o Fragmento. Mostre se compreendeu as forças que pretende enfrentar.
 GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia.
 GUARDIAN_DEFEATED;Herói;Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso encontrar o primeiro fragmento.
-FRAGMENT_LOCKED;Herói;O Guardião ainda protege a passagem para o Fragmento. Preciso derrotá-lo primeiro.
+FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.
 FRAGMENT_RECOVERED;Narração;O primeiro fragmento do Núcleo repousa nas mãos do viajante. Seu brilho lembra a luz daquela noite.
 FRAGMENT_RECOVERED;Herói;Talvez exista uma ligação com minha chegada. Ainda preciso descobrir.
-CHAMBER_MONOLITH_INTERACTION;Herói;Um último lugar seguro antes do Guardião. Preciso recuperar minhas forças.
+CHAMBER_MONOLITH_INTERACTION;Herói;Um lugar seguro. Preciso recuperar minhas forças antes de investigar esta câmara.
 CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
 
 FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o ar repousa. Uma luz serena envolve o antigo santuário.
@@ -372,6 +372,8 @@ SOLDIER_PEACEFUL_ELECTRON;Soldado Elétron;Boa sorte na sua investigação, viaj
 FIELD_EXIT_NEED_DISCOVERY;Herói;Já atravessei os campos. Preciso ouvir o que Vetor descobriu antes de continuar.
 COULOMB_EXIT_NEED_DISCOVERY;Herói;Os obeliscos estão estáveis. Preciso ouvir o que Vetor encontrou nos registros.
 
+RUINS_CENTRAL_OBELISK_UNBRIEFED;Herói;Que obelisco imponente... Parece que todos esses círculos estão relacionados a ele.
+RUINS_CENTRAL_OBELISK_UNBRIEFED;Herói;Estranho. Sua energia parece instável. Talvez Sera saiba o que aconteceu aqui.
 RUINS_CENTRAL_OBELISK_BEFORE;Herói;Que obelisco imponente... Parece que todos esses círculos estão relacionados a ele.
 RUINS_CENTRAL_OBELISK_BEFORE;Herói;Estranho. Sua energia parece instável. Talvez eu descubra alguma coisa quando restaurar os selos.
 RUINS_CENTRAL_OBELISK_AFTER;Herói;O obelisco voltou a funcionar, mas sua energia parece estar sendo direcionada para outro lugar.
