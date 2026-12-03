@@ -328,6 +328,7 @@ CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
 FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o ar repousa. Uma luz serena envolve o antigo santuário.
 FRAGMENT_SANCTUARY_INTRO;Herói;Aqui... até o silêncio parece diferente.
 FINAL_WHITE_EXIT;Herói;Essa luz... não sei aonde leva. Mas agora tenho uma pista.
-CHAPTER_EPILOGUE;Narração;As anomalias começam a ceder. Na Encruzilhada, Prótons e Elétrons encontram uma razão para deixar as acusações de lado.
+CHAPTER_EPILOGUE;Narração;As anomalias começam a ceder, confirmando a pista de Nilo. Na Encruzilhada, Prótons e Elétrons têm uma razão para deixar as acusações de lado.
 CHAPTER_EPILOGUE;Narração;O primeiro Fragmento foi recuperado. Outros ainda aguardam.
 NEXT_CHAPTER_MESSAGE;Narração;O equilíbrio começa a voltar. A jornada continua.
+SANCTUARY_EXIT_NEED_FRAGMENT;Herói;Ainda não. O Fragmento está aqui. Não posso partir sem ele.
