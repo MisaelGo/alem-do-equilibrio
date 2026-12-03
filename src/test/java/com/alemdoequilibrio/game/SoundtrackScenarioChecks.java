@@ -28,4 +28,21 @@ final class SoundtrackScenarioChecks {
                 Soundtrack.fallbackForZone(ExplorationZone.INSULATOR_TRAIL));
         assertNull(Soundtrack.fallbackForZone(ExplorationZone.FACTION_CROSSROADS));
     }
+    @Test
+    void allBattleSoundEffectsArePackaged() throws Exception {
+        int checked = 0;
+        for (var field : BattleView.class.getDeclaredFields()) {
+            if (!field.getName().startsWith("SFX_") || field.getType() != String.class
+                    || !java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+            field.setAccessible(true);
+            String path = (String) field.get(null);
+            try (var stream = BattleView.class.getResourceAsStream(path)) {
+                assertNotNull(stream, field.getName() + ": " + path);
+                assertNotEquals(-1, stream.read(), "Áudio vazio: " + path);
+            }
+            checked++;
+        }
+        assertEquals(7, checked);
+        assertNotNull(BattleView.class.getResource(Soundtrack.VICTORY));
+    }
 }

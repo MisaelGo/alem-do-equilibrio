@@ -75,13 +75,13 @@ public class BattleView {
     private static final double ENEMY_STAGE_Y = 252.0;
 
     /* Caminhos de Áudio e Efeitos Sonoros */
-    private static final String SFX_HIT = "/audio/sfx_hit_player.wav";
+    private static final String SFX_HIT = "/audio/sfx_hit.wav";
     private static final String SFX_SHOCK = "/audio/electric_shock.mp3";
     private static final String SFX_DISCHARGE = "/audio/sfx_electric_discharge.wav";
     private static final String SFX_VICTORY = "/audio/sfx_quiz_correct.wav";
     private static final String SFX_MENU_SELECT = "/audio/sfx_menu_select.wav";
-    private static final String SFX_THUNDER = "/audio/prologue_thunder.mp3";
-    private static final String SFX_POSITIVE = "/audio/prologue_positive_theme.mp3";
+    private static final String SFX_THUNDER = "/audio/estrondo_thunder.mp3";
+    private static final String SFX_POSITIVE = "/audio/check.mp3";
 
     private static final String DEFAULT_ACTION_HINT =
             "Teclas [1-4] Acoes | [Q/E] Trocar Carga (- 0 +)";
