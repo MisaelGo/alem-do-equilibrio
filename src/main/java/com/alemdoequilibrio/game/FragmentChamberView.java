@@ -112,8 +112,11 @@ final class FragmentChamberView extends Group {
             }
             view.setSmooth(false);
             view.setFitWidth(w);
-            view.setFitHeight(h);
-            view.relocate(f.x() - w / 2.0, f.foot() - h);
+            view.setPreserveRatio(true);
+            var crop = view.getViewport();
+            double naturalHeight = w * (crop == null ? image.getHeight() / image.getWidth()
+                    : crop.getHeight() / crop.getWidth());
+            view.relocate(f.x() - w / 2.0, f.foot() - naturalHeight);
             getChildren().add(view);
             return;
         }

@@ -71,6 +71,12 @@ public class CollisionManager {
             if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS && EquipotentialRuinsLayout.SEALS.stream()
                     .anyMatch(seal -> seal.id().equals(interactable.getDialogueId()))) continue;
 
+            if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS &&
+                    (EquipotentialRuinsLayout.MONOLITH_INTERACTION.equals(interactable.getDialogueId())
+                    || EquipotentialRuinsLayout.CENTRAL_OBELISK_INTERACTION.equals(interactable.getDialogueId()))) {
+                continue; // A geometria sólida é registrada pelo layout, não pela área de interação.
+            }
+
             // Áreas de pegar/instalar são marcadores, não objetos sólidos.
             if (zone == ExplorationZone.INSULATOR_TRAIL
                     && (InsulatorTrailLayout.CERAMIC_PILE_INTERACTION
@@ -161,7 +167,7 @@ public class CollisionManager {
                 }
                 obstacles.addAll(EquipotentialRuinsLayout.WEST_JAMBS);
                 for (var relic : EquipotentialRuinsLayout.RELICS) {
-                    if (relic != EquipotentialRuinsLayout.MONOLITH) obstacles.add(relic.base());
+                    obstacles.addAll(relic.collisionAreas());
                 }
             }
             case FRAGMENT_CHAMBER -> {

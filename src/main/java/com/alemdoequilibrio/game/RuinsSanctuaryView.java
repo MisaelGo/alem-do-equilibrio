@@ -23,6 +23,9 @@ final class RuinsSanctuaryView extends Group {
     static final String GEM = "/images/coulomb_obelisk_pos.png";
     static final String MONOLITH_IMAGE = "/images/monolito_isolante.png";
     private static final Color GOLD = Color.web("#f7cf80"), VIOLET = Color.web("#e4acff");
+    record ElevatedRelic(Relic relic, ImageView sprite) {}
+    private final java.util.List<ElevatedRelic> elevated = new java.util.ArrayList<>();
+    java.util.List<ElevatedRelic> elevatedRelics() { return java.util.List.copyOf(elevated); }
     private final Rectangle[] motes = new Rectangle[16];
 
     RuinsSanctuaryView(ResourceManager resources) {
@@ -122,7 +125,7 @@ final class RuinsSanctuaryView extends Group {
         var kind = relic.kind();
         String path = switch (kind) {
             case MONOLITH -> MONOLITH_IMAGE;
-            case CORE, CRYSTAL -> GEM;
+            case CORE -> GEM;
             default -> PILLAR;
         };
         Image image = resources.getImage(path);
@@ -131,15 +134,17 @@ final class RuinsSanctuaryView extends Group {
         switch (kind) {
             case BROKEN -> sprite.setViewport(new Rectangle2D(0, h * .63, w, h * .37));
             case DEBRIS -> sprite.setViewport(new Rectangle2D(w * .12, h * .81, w * .78, h * .18));
-            case CRYSTAL -> sprite.setViewport(new Rectangle2D(w * .12, 0, w * .76, h * .52));
             default -> { }
         }
-        if (kind == Kind.CORE || kind == Kind.CRYSTAL) sprite.setEffect(new ColorAdjust(-.52, .12, .08, .08));
+        if (kind == Kind.CORE) sprite.setEffect(new ColorAdjust(-.52, .12, .08, .08));
         else if (kind != Kind.MONOLITH) sprite.setEffect(new ColorAdjust(.13, -.6, -.07, .06));
         sprite.setSmooth(false);
         sprite.setFitWidth(relic.w());
-        sprite.setFitHeight(relic.h());
+        sprite.setPreserveRatio(true);
+        sprite.setMouseTransparent(true);
         sprite.relocate(relic.x(), relic.y());
-        getChildren().add(sprite);
+        // Obeliscos elevados precisam ser irmãos do herói, não filhos do piso.
+        if (relic.elevated()) elevated.add(new ElevatedRelic(relic, sprite));
+        else getChildren().add(sprite);
     }
 }
