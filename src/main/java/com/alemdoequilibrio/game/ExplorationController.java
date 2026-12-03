@@ -139,6 +139,10 @@ public class ExplorationController {
     private final Runnable
             onProgressChanged;
 
+    private boolean endingJustCompleted;
+    private Enemy pendingGuardian;
+    private boolean guardianIntroFinished;
+    private Runnable onChapterCompleted = () -> {};
     private long lastTime;
 
     private long lastEnvironmentalDamageTime;
@@ -428,6 +432,8 @@ public class ExplorationController {
     private void loadZone(
             ExplorationZone zone) {
 
+        pendingGuardian = null;
+        guardianIntroFinished = false;
         ruinsAttempt.reset();
         ruinsPanel.setVisible(zone == ExplorationZone.EQUIPOTENTIAL_RUINS);
         fieldAttempt.reset();
@@ -673,6 +679,21 @@ public class ExplorationController {
                             .advanceDialogue();
 
             if (!stillOpen) {
+                if (chapterProgress.isChapterCompleted() && zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER
+                        && endingJustCompleted) {
+                    endingJustCompleted = false;
+                    onChapterCompleted.run();
+                    return;
+                }
+                if (dialogueController.isOpen()) return;
+                if (pendingGuardian != null && guardianIntroFinished) {
+                    Enemy guardian = pendingGuardian;
+                    pendingGuardian = null;
+                    guardianIntroFinished = false;
+                    onDialogueFinished.run();
+                    onEnemyEncounter.accept(guardian);
+                    return;
+                }
 
                 if (quizController
                         .isOpen()) {
@@ -939,6 +960,23 @@ public class ExplorationController {
     private void startInteractionDialogue(
             Interactable interactable) {
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER) {
+            String id = interactable.getDialogueId();
+            if ("CHAMBER_FRAGMENT".equals(id)) {
+                if (!chapterProgress.isBossDefeated()) {
+                    dialogueController.startDialogue("FRAGMENT_LOCKED");
+                } else if (chapterProgress.recoverFragment()) {
+                    onProgressChanged.run();
+                    hud.playCompletionSound();
+                    startChamberDialogue("FRAGMENT_RECOVERED");
+                }
+                return;
+            }
+            if ("CHAMBER_MONOLITH_INTERACTION".equals(id) && chapterProgress.isChamberMonolithActivated()) {
+                startChamberDialogue("CHAMBER_MONOLITH_REPEAT");
+                return;
+            }
+        }
         if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
             if (interactable instanceof Merchant) {
                 if (!chapterProgress.ruinsStabilized()) {
@@ -1234,8 +1272,8 @@ public class ExplorationController {
                 Double.MAX_VALUE;
 
         for (Interactable interactable
-                : zoneManager
-                        .getInteractables()) {
+                : chamberInteractables()) {
+            if (chapterProgress.hasFragmentObtained() && "CHAMBER_FRAGMENT".equals(interactable.getDialogueId())) continue;
 
             double distance =
                     distanceTo(
@@ -1256,6 +1294,29 @@ public class ExplorationController {
         }
 
         return nearest;
+    }
+
+    private List<Interactable> chamberInteractables() {
+        var objects = new java.util.ArrayList<Interactable>(zoneManager.getInteractables());
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER) {
+            // Fallback for the original map; the integrated scenario supplies these IDs.
+            if (objects.stream().noneMatch(i -> "CHAMBER_FRAGMENT".equals(i.getDialogueId())))
+                objects.add(new SceneryInteractable("o Fragmento", "CHAMBER_FRAGMENT", 870, 370, 60, 60));
+            if (objects.stream().noneMatch(i -> "CHAMBER_MONOLITH_INTERACTION".equals(i.getDialogueId())))
+                objects.add(new SceneryInteractable("o monólito", "CHAMBER_MONOLITH_INTERACTION", 180, 1500, 60, 60));
+        }
+        return objects;
+    }
+
+    private void startChamberDialogue(String id) {
+        dialogueController.startDialogue(new SceneryInteractable("a Câmara", id, 0, 0, 1, 1));
+    }
+
+    public void setOnChapterCompleted(Runnable callback) { onChapterCompleted = Objects.requireNonNull(callback); }
+
+    public void showGuardianDefeated() {
+        startChamberDialogue("GUARDIAN_DEFEATED");
+        onDialogueStarted.run();
     }
 
     private double distanceTo(
@@ -1366,6 +1427,26 @@ public class ExplorationController {
 
     private void completeInteraction(
             Interactable interactable) {
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER && interactable != null) {
+            switch (interactable.getDialogueId()) {
+                case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
+                case "FRAGMENT_RECOVERED" -> { startChamberDialogue("POST_BOSS_ENDING"); return; }
+                case "POST_BOSS_ENDING" -> {
+                    if (chapterProgress.completeChapter()) { onProgressChanged.run(); endingJustCompleted = true; }
+                    return;
+                }
+                case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {
+                    if (chapterProgress.activateChamberMonolith()) {
+                        hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
+                        hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
+                        hud.playCompletionSound();
+                    }
+                    onProgressChanged.run();
+                    return;
+                }
+                default -> { }
+            }
+        }
         if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS
                 && interactable != null && ("RUINS_MONOLITH_INTERACTION".equals(interactable.getDialogueId())
                 || "RUINS_MONOLITH_REPEAT".equals(interactable.getDialogueId()))) {
@@ -1886,6 +1967,14 @@ public class ExplorationController {
                     ExplorationZone.FRAGMENT_CHAMBER, chapterProgress, hero));
         }
 
+        if (enemy instanceof BossEnemy) {
+            pendingGuardian = enemy;
+            guardianIntroFinished = false;
+            hud.hideInteractionPrompt();
+            startChamberDialogue("GUARDIAN_INTRO");
+            onDialogueStarted.run();
+            return true;
+        }
         onEnemyEncounter.accept(
                 enemy
         );
@@ -2317,6 +2406,10 @@ public class ExplorationController {
                 findNearestInteractable();
 
         if (nearest != null) {
+            if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER && "CHAMBER_FRAGMENT".equals(nearest.getDialogueId())) {
+                hud.showInteractionPrompt(chapterProgress.isBossDefeated() ? "Recuperar" : "Examinar", "o Fragmento");
+                return;
+            }
             if ("VECTOR_COULOMB".equals(nearest.getDialogueId()) && !chapterProgress.getCorridor().briefed()) {
                 hud.showInteractionPrompt("o pesquisador");
                 return;
@@ -2479,6 +2572,12 @@ public class ExplorationController {
             return;
         }
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER
+                && chapterProgress.hasFragmentObtained() && !chapterProgress.isChapterCompleted()) {
+            startChamberDialogue("POST_BOSS_ENDING");
+            onDialogueStarted.run();
+            return;
+        }
         gameLoop.start();
     }
 
