@@ -55,14 +55,14 @@ public class PrologueController {
         "Aquela parecia ser apenas mais uma noite de tempestade.",
         "A chuva não dava trégua, e os trovões pareciam cada vez mais próximos.",
         "Eu estava em casa quando ouvi um barulho estranho.",
-        "Não parecia um trovão.",
+        "Não parecia um trovão. Era um ruído diferente.",
         "Vinha de algum lugar lá fora.",
 
         "Esperei alguns segundos, tentando entender o que havia escutado.",
         "Então ouvi novamente.",
         "Dessa vez, tive certeza de que vinha de perto da porta.",
-        "Não sei por que decidi investigar.",
-        "Talvez devesse ter ignorado.",
+        "Fiquei curioso e decidi investigar.",
+        "Não imaginava o que encontraria.",
 
         "Levantei e caminhei até a entrada.",
         "Assim que abri a porta, uma luz intensa surgiu diante de mim.",
@@ -75,7 +75,7 @@ public class PrologueController {
         "...e da sensação de estar caindo.",
         "Depois disso, tudo ficou escuro.",
 
-        "Quando abri os olhos novamente, já não estava em casa."
+        "Quando abri os olhos, estava longe de casa, sem saber como voltar."
     };
 
     private static final int DISTANT_THUNDER_LINE = 6;
