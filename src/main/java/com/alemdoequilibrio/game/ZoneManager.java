@@ -181,15 +181,18 @@ public class ZoneManager {
                 .getChildren()
                 .clear();
 
-        currentWorldWidth =
-                zone == ExplorationZone.NEUTRAL_BORDER
-                        ? NEUTRAL_BORDER_WIDTH
-                        : zone == ExplorationZone.EQUIPOTENTIAL_RUINS ? EquipotentialRuinsLayout.SIZE : WORLD_WIDTH;
-
-        currentWorldHeight =
-                zone == ExplorationZone.NEUTRAL_BORDER
-                        ? NEUTRAL_BORDER_HEIGHT
-                        : zone == ExplorationZone.EQUIPOTENTIAL_RUINS ? EquipotentialRuinsLayout.SIZE : WORLD_HEIGHT;
+        currentWorldWidth = switch (zone) {
+            case NEUTRAL_BORDER -> NEUTRAL_BORDER_WIDTH;
+            case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.SIZE;
+            case FRAGMENT_CHAMBER -> FragmentChamberLayout.SIZE;
+            default -> WORLD_WIDTH;
+        };
+        currentWorldHeight = switch (zone) {
+            case NEUTRAL_BORDER -> NEUTRAL_BORDER_HEIGHT;
+            case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.SIZE;
+            case FRAGMENT_CHAMBER -> FragmentChamberLayout.SIZE;
+            default -> WORLD_HEIGHT;
+        };
 
         worldLayer.setPrefSize(
                 currentWorldWidth,
@@ -1121,30 +1124,16 @@ public class ZoneManager {
 
     private void buildFragmentChamber() {
 
-        addZoneTitle(
-                "CÂMARA DO FRAGMENTO"
-        );
+        worldLayer.getChildren().add(new FragmentChamberView(resourceManager, chapterProgress::hasFragmentObtained));
+        addChamberInteraction("o Fragmento", FragmentChamberLayout.FRAGMENT, FragmentChamberLayout.DAIS);
+        addChamberInteraction("o monólito", FragmentChamberLayout.MONOLITH, FragmentChamberLayout.SAVE_STONE);
+        createReturnArea(0, FragmentChamberLayout.GATE_TOP, 15, FragmentChamberLayout.GATE_HEIGHT);
+    }
 
-        createReturnArea(
-                0,
-                1450,
-                15,
-                300
-        );
-
-        Label label =
-                new Label(
-                        "O Guardião da Ruptura aguarda no centro da câmara."
-                );
-
-        label.relocate(
-                500,
-                1500
-        );
-
-        worldLayer
-                .getChildren()
-                .add(label);
+    private void addChamberInteraction(String name, String id, FragmentChamberLayout.Fixture fixture) {
+        var base = fixture.base();
+        interactables.add(new SceneryInteractable(name, id, base.getMinX(), base.getMinY(),
+                base.getWidth(), base.getHeight()));
     }
 
     private void addZoneTitle(

@@ -103,7 +103,7 @@ public final class TileMapRenderer {
         boolean ruins = zone == ExplorationZone.EQUIPOTENTIAL_RUINS;
         Image obsidian = ruins ? resourceManager.getImage(TILE_CHAMBER_OBSIDIAN) : null;
         Image paving = ruins ? resourceManager.getImage(TILE_PATH) : null;
-        if (ruins) gc.setImageSmoothing(false);
+        if (ruins || zone == ExplorationZone.FRAGMENT_CHAMBER) gc.setImageSmoothing(false);
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
@@ -112,7 +112,9 @@ public final class TileMapRenderer {
 
                 // 1. Limites e obstáculos do cenário
                 boolean isWall;
-                if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+                if (zone == ExplorationZone.FRAGMENT_CHAMBER) {
+                    isWall = FragmentChamberLayout.wall(col, row);
+                } else if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
                     isWall = EquipotentialRuinsLayout.wall(col, row);
                 } else if (zone == ExplorationZone.INSULATOR_TRAIL) {
                     isWall = InsulatorTrailLayout.isWallTile(col, row, columns, rows);
@@ -131,6 +133,15 @@ public final class TileMapRenderer {
                 }
                 if (isWall) {
                     gc.drawImage(theme.wall, x, y, tileSize, tileSize);
+                    if (zone == ExplorationZone.FRAGMENT_CHAMBER) {
+                        boolean rim = !FragmentChamberLayout.wall(col, row + 1)
+                                || !FragmentChamberLayout.wall(col, row - 1)
+                                || !FragmentChamberLayout.wall(col - 1, row)
+                                || !FragmentChamberLayout.wall(col + 1, row);
+                        gc.setFill(rim ? javafx.scene.paint.Color.rgb(36, 19, 49, .18)
+                                : javafx.scene.paint.Color.rgb(12, 10, 20, .84));
+                        gc.fillRect(x, y, tileSize, tileSize);
+                    }
                     continue;
                 }
 
@@ -283,10 +294,7 @@ public final class TileMapRenderer {
 
             case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.rune(col, row);
 
-            case FRAGMENT_CHAMBER ->
-                // Câmara do Fragmento: corredor de acesso e grande arena circular central
-                (row >= 38 && row <= 41 && col >= 2 && col <= 28)
-                || (Math.hypot(col - 42, row - 22) <= 12);
+            case FRAGMENT_CHAMBER -> FragmentChamberLayout.inlay(col, row);
         };
     }
 
