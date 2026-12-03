@@ -150,10 +150,9 @@ public class GameController {
         } catch (Exception ignored) {
         }
         coulombPreview = Boolean.getBoolean("alem.preview.coulomb");
-        // Temporário: iniciar no Santuário do Fragmento, depois do Guardião.
-        bossPreview = true;
+        bossPreview = Boolean.getBoolean("alem.preview.boss");
         if (bossPreview) {
-            explorationController.prepareFinalLevelPreview();
+            explorationController.prepareBossPreview();
             changeState(GameState.EXPLORATION);
         } else if (coulombPreview) {
             explorationController.prepareCoulombPreview();
