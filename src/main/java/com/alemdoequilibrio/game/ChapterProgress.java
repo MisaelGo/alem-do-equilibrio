@@ -135,6 +135,16 @@ public class ChapterProgress {
         ruinsMonolithActivated = monolith;
     }
 
+    private boolean coulombMonolithActivated;
+    public boolean isCoulombMonolithActivated() { return coulombMonolithActivated; }
+    public boolean activateCoulombMonolith() {
+        reachCheckpoint(ExplorationZone.COULOMB_VALLEY);
+        if (coulombMonolithActivated) return false;
+        coulombMonolithActivated = true;
+        return true;
+    }
+    public void restoreCoulombMonolith(boolean activated) { coulombMonolithActivated = activated; }
+
     private int fieldSectorsCompleted;
 
     public int getFieldSectorsCompleted() { return fieldSectorsCompleted; }
