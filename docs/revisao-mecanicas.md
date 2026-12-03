@@ -14,3 +14,6 @@ O CSV narrativo deve fornecer ELIA_REPEAT_BRIDGE_COMPLETE, SOLDIER_CONFLICT_RESO
 - Conferir ausência de interações com marcos e preservação dos encaixes.
 - Verificar notificações de conceitos novos, morte por combate e ambiente, inimigos comuns e preservação da vitória do chefe.
 - Percorrer Planalto, Ruínas, Câmara e Santuário até a saída branca.
+
+## Registro de conceitos
+A balança de torção e o monólito podem ensinar Coulomb antes de Vetor, sem liberar os trilhos: a conversa com Vetor continua obrigatória para a atividade. A notificação de superposição não se repete se o conceito já estiver registrado em um save anterior.

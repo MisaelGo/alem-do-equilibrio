@@ -1600,6 +1600,16 @@ public class ExplorationController {
             return;
         }
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
+                && interactable != null
+                && CoulombValleyLayout.TORSION_BALANCE_INTERACTION.equals(interactable.getDialogueId())) {
+            if (recordNewKnowledge(chapterProgress, KnowledgeTopic.KNOW_COULOMB)) {
+                hud.showConceptLearned(KnowledgeTopic.KNOW_COULOMB);
+                onProgressChanged.run();
+            }
+            return;
+        }
+
         if (interactable
                 instanceof Merchant merchant) {
 
@@ -1788,6 +1798,7 @@ public class ExplorationController {
         int index = chapterProgress.getFieldSectorsCompleted();
         boolean briefed = chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD);
         var sector = index < PlanaltoSectors.ALL.size() ? PlanaltoSectors.ALL.get(index) : null;
+        boolean alreadyKnewSuperposition = chapterProgress.hasLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
         double x = hero.getX() + TILE_SIZE / 2, y = hero.getY() + TILE_SIZE / 2;
         var charge = hero.getChargeType();
         var local = PlanaltoFieldMechanics.localForce(PlanaltoSectors.ALL, charge, x, y);
@@ -1799,7 +1810,7 @@ public class ExplorationController {
                 hero.getX() + TILE_SIZE / 2, hero.getY() + TILE_SIZE / 2)
                 && chapterProgress.completeFieldSector(sector.id())) {
             fieldAttempt.reset();
-            if (chapterProgress.crossedPlateau()) {
+            if (chapterProgress.crossedPlateau() && !alreadyKnewSuperposition) {
                 hud.showConceptLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
             } else {
                 hud.playCompletionSound();

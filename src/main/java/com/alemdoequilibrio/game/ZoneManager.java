@@ -937,20 +937,6 @@ public class ZoneManager {
         negativeLamp.setFill(Color.web(state.isSafe(CoulombCorridorPuzzle.Rail.NEGATIVE) ? "#a6eac7" : "#ffae66"));
     }
 
-    private void addCoulombDistanceStations() {
-        addDistanceStation(CoulombValleyLayout.MARKER_D_X, CoulombValleyLayout.MARKER_D_Y,
-                "d", CoulombValleyLayout.MARKER_D_INTERACTION);
-        addDistanceStation(CoulombValleyLayout.MARKER_2D_X, CoulombValleyLayout.MARKER_2D_Y,
-                "2d", CoulombValleyLayout.MARKER_2D_INTERACTION);
-        addDistanceStation(CoulombValleyLayout.MARKER_3D_X, CoulombValleyLayout.MARKER_3D_Y,
-                "3d", CoulombValleyLayout.MARKER_3D_INTERACTION);
-    }
-
-    private void addDistanceStation(double x, double y, String mark, String id) {
-        double w = CoulombValleyLayout.MARKER_WIDTH, h = CoulombValleyLayout.MARKER_HEIGHT;
-        interactables.add(new SceneryInteractable("o Marco " + mark, id, x, y, w, h));
-    }
-
     private void addCoulombMonolith() {
         double x = CoulombValleyLayout.MONOLITH_X;
         double y = CoulombValleyLayout.MONOLITH_Y;
