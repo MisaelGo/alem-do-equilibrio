@@ -28,6 +28,8 @@ public class ChapterProgress {
 
     private boolean fragmentObtained;
     private boolean chapterCompleted;
+    private boolean finalWhiteExitCrossed;
+    private boolean sanctuaryIntroSeen;
     private boolean chamberMonolithActivated;
 
     private boolean neutralIonMet;
@@ -307,11 +309,23 @@ public class ChapterProgress {
     public boolean recoverFragment() {
         if (!bossDefeated || fragmentObtained) return false;
         fragmentObtained = true;
+        reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
+        return true;
+    }
+
+    public boolean hasCrossedFinalWhiteExit() { return finalWhiteExitCrossed; }
+    public boolean hasSeenSanctuaryIntro() { return sanctuaryIntroSeen; }
+    public void markSanctuaryIntroSeen() { sanctuaryIntroSeen = true; }
+
+    public boolean crossFinalWhiteExit() {
+        if (!bossDefeated || !fragmentObtained || finalWhiteExitCrossed) return false;
+        finalWhiteExitCrossed = true;
+        reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
         return true;
     }
 
     public boolean completeChapter() {
-        if (!fragmentObtained || chapterCompleted) return false;
+        if (!bossDefeated || !fragmentObtained || !finalWhiteExitCrossed || chapterCompleted) return false;
         chapterCompleted = true;
         return true;
     }
@@ -326,8 +340,16 @@ public class ChapterProgress {
     }
     public void restoreChamber(boolean completed, boolean monolith) {
         if (completed && !fragmentObtained) throw new IllegalArgumentException("Capítulo sem Fragmento");
-        chapterCompleted = completed;
+        restoreSanctuary(completed, completed, false);
         chamberMonolithActivated = monolith;
+    }
+
+    public void restoreSanctuary(boolean exitCrossed, boolean completed, boolean introSeen) {
+        if ((exitCrossed && (!bossDefeated || !fragmentObtained)) || (completed && !exitCrossed))
+            throw new IllegalArgumentException("Progresso inválido do santuário");
+        finalWhiteExitCrossed = exitCrossed;
+        chapterCompleted = completed;
+        sanctuaryIntroSeen = introSeen;
     }
 
     public boolean hasFragmentObtained() {
@@ -536,7 +558,9 @@ public class ChapterProgress {
 
         this.fragmentObtained =
                 fragmentObtained;
-        chapterCompleted = fragmentObtained; // chamadas legadas
+        chapterCompleted = false;
+        finalWhiteExitCrossed = false;
+        sanctuaryIntroSeen = false;
         chamberMonolithActivated = false;
 
         this.neutralIonMet =
