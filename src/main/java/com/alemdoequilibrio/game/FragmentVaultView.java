@@ -16,6 +16,12 @@ import static com.alemdoequilibrio.game.FragmentVaultLayout.*;
 final class FragmentVaultView extends Group {
     FragmentVaultView(BooleanSupplier recovered) {
         setMouseTransparent(true);
+        Rectangle doorway = new Rectangle(EXIT_X, EXIT_Y, EXIT_WIDTH, EXIT_HEIGHT);
+        doorway.setArcWidth(28);
+        doorway.setArcHeight(28);
+        doorway.setFill(Color.web("#f9fcff"));
+        doorway.setEffect(new javafx.scene.effect.DropShadow(38, Color.web("#e1f3ff")));
+        getChildren().add(doorway);
         Circle ring = new Circle(ALTAR_X, ALTAR_FOOT - 36, 125, Color.TRANSPARENT);
         ring.setStroke(Color.web("#b99c64"));
         ring.setStrokeWidth(3);
