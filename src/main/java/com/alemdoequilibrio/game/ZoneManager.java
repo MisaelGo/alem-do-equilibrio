@@ -912,9 +912,7 @@ public class ZoneManager {
     /** Ordena apenas o obelisco azul em relação ao herói, usando a base móvel. */
     void updateBlueObeliskDepth(Node hero, double heroX, double heroY) {
         if (currentZone != ExplorationZone.COULOMB_VALLEY || coulombNegative == null) return;
-        boolean behind = heroX + 40 > coulombNegative.getLayoutX()
-                && heroX < coulombNegative.getLayoutX() + 80
-                && heroY + 40 < coulombNegative.getLayoutY() + 116;
+        boolean behind = blueObeliskOccludes(heroX, heroY, coulombNegative.getLayoutX(), coulombNegative.getLayoutY());
         var nodes = worldLayer.getChildren();
         int blue = nodes.indexOf(coulombNegative), player = nodes.indexOf(hero);
         if (blue < 0 || player < 0) return;
@@ -925,6 +923,11 @@ public class ZoneManager {
             nodes.remove(coulombNegative);
             nodes.add(Math.min(blueOriginalIndex, nodes.size()), coulombNegative);
         }
+    }
+
+    static boolean blueObeliskOccludes(double heroX, double heroY, double blueX, double blueY) {
+        return heroX + 40 > blueX && heroX < blueX + 80
+                && heroY + 40 > blueY && heroY + 40 < blueY + 116;
     }
 
     void refreshCoulombCorridor() {
