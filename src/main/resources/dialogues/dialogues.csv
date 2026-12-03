@@ -355,9 +355,11 @@ GUARDIAN_INTRO;Guardião;Vocês chamam isso de desequilíbrio. Eu chamo de liber
 GUARDIAN_INTRO;Herói;Você está colocando toda uma região em perigo só para manter seu poder.
 GUARDIAN_INTRO;Guardião;E você acredita que pode tirar isso de mim?
 GUARDIAN_INTRO;Herói;Vou recuperar o Fragmento. Não vou deixar que continue usando as anomalias contra os habitantes.
-GUARDIAN_INTRO;Guardião;Então venha, viajante. Vamos descobrir se tudo o que aprendeu será suficiente para me deter.
-GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia. O fluxo de energia que alimentava seu poder começa a enfraquecer.
-GUARDIAN_DEFEATED;Herói;Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso encontrar o primeiro fragmento.
+GUARDIAN_INTRO;Guardião;Está vendo aquela barreira? Ela protege a passagem para o Fragmento e é sustentada pelo meu poder.
+GUARDIAN_INTRO;Herói;Então, para chegar ao Fragmento, preciso derrotar você.
+GUARDIAN_INTRO;Guardião;Exatamente, viajante. Vamos descobrir se tudo o que aprendeu será suficiente para me deter.
+GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia. O fluxo de energia que alimentava seu poder começa a enfraquecer, e a barreira desaparece.
+GUARDIAN_DEFEATED;Herói;A passagem está livre! Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso recuperar o primeiro Fragmento.
 FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.
 FRAGMENT_RECOVERED;Narração;O primeiro fragmento do Núcleo repousa nas mãos do viajante. Seu brilho lembra a luz daquela noite.
 FRAGMENT_RECOVERED;Herói;Talvez exista uma ligação com minha chegada. Ainda preciso descobrir.
