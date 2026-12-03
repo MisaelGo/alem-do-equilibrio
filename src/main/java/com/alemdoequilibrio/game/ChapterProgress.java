@@ -40,6 +40,29 @@ public class ChapterProgress {
     private boolean crossroadsEliaConsulted;
     private boolean factionConflictResolved;
     private boolean coulombDiscoveryCompleted, fieldDiscoveryCompleted;
+    private boolean guardianAftermathSeen, fragmentRecoverySeen;
+    private int endingDialoguesCompleted;
+
+    public boolean hasSeenGuardianAftermath() { return guardianAftermathSeen; }
+    public boolean markGuardianAftermathSeen() {
+        if (!bossDefeated || guardianAftermathSeen) return false;
+        guardianAftermathSeen = true; return true;
+    }
+    public boolean hasSeenFragmentRecovery() { return fragmentRecoverySeen; }
+    public boolean markFragmentRecoverySeen() {
+        if (!fragmentObtained || fragmentRecoverySeen) return false;
+        fragmentRecoverySeen = true; return true;
+    }
+    public int getEndingDialoguesCompleted() { return endingDialoguesCompleted; }
+    public boolean completeEndingDialogue(int index) {
+        if (!finalWhiteExitCrossed || index != endingDialoguesCompleted || index >= 3) return false;
+        endingDialoguesCompleted++; return true;
+    }
+    public void restoreEndingNarrative(boolean guardian, boolean fragment, int ending) {
+        if ((guardian && !bossDefeated) || (fragment && !fragmentObtained) || ending < 0 || ending > 3
+                || (ending > 0 && !finalWhiteExitCrossed)) throw new IllegalArgumentException("Progresso narrativo final inválido");
+        guardianAftermathSeen = guardian; fragmentRecoverySeen = fragment; endingDialoguesCompleted = ending;
+    }
     private final java.util.EnumSet<KnowledgeTopic> rewardDialoguesCompleted = java.util.EnumSet.noneOf(KnowledgeTopic.class);
 
     public boolean hasCompletedCoulombDiscovery() { return coulombDiscoveryCompleted; }
@@ -573,6 +596,9 @@ public class ChapterProgress {
         this.factionConflictResolved = false;
         coulombDiscoveryCompleted = false;
         fieldDiscoveryCompleted = false;
+        guardianAftermathSeen = false;
+        fragmentRecoverySeen = false;
+        endingDialoguesCompleted = 0;
         rewardDialoguesCompleted.clear();
         this.learnedTopics.clear();
 

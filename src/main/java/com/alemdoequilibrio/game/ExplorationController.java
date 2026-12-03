@@ -562,11 +562,17 @@ public class ExplorationController {
         }
     }
 
+    private boolean interactionKeyHeld;
+
     private void configureInput() {
 
         scene.setOnKeyPressed(
                 event -> {
 
+            if (event.getCode() == KeyCode.E) {
+                if (interactionKeyHeld) { event.consume(); return; }
+                interactionKeyHeld = true;
+            }
             if (chargeBalanceController.handleKeyPressed(event.getCode())
                     || quizController.handleKeyPressed(event.getCode())) {
                 event.consume();
@@ -629,6 +635,7 @@ public class ExplorationController {
 
         scene.setOnKeyReleased(
                 event -> {
+            if (event.getCode() == KeyCode.E) interactionKeyHeld = false;
 
             if (event.getCode()
                     == KeyCode.W
@@ -1395,8 +1402,9 @@ public class ExplorationController {
     public void setOnChapterCompleted(Runnable callback) { onChapterCompleted = Objects.requireNonNull(callback); }
 
     public void showGuardianDefeated() {
+        if (chapterProgress.hasSeenGuardianAftermath() || dialogueController.isOpen()) return;
         startChamberDialogue("GUARDIAN_DEFEATED");
-        onDialogueStarted.run();
+        if (dialogueController.isOpen()) onDialogueStarted.run();
     }
 
     private double distanceTo(
@@ -1518,7 +1526,14 @@ public class ExplorationController {
                 default -> false;
             };
             if (changed) {
-                if (id.startsWith("ION_")) hud.playCompletionSound();
+                if (id.startsWith("ION_")) {
+                    hud.playCompletionSound();
+                    hud.showCeramicAction(switch (id) {
+                        case "ION_SUCCESS_I" -> "Habilidade desbloqueada: Pulso de Repulsão";
+                        case "ION_FIELD_DONE" -> "Habilidade desbloqueada: Impulso de Campo";
+                        default -> "Habilidade desbloqueada: Escudo Equipotencial";
+                    });
+                }
                 onProgressChanged.run();
                 return;
             }
@@ -1531,15 +1546,31 @@ public class ExplorationController {
         if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
                 case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
-                case "FRAGMENT_RECOVERED" -> { return; }
+                case "GUARDIAN_DEFEATED" -> {
+                    if (chapterProgress.markGuardianAftermathSeen()) onProgressChanged.run();
+                    return;
+                }
+                case "FRAGMENT_RECOVERED" -> {
+                    if (chapterProgress.markFragmentRecoverySeen()) onProgressChanged.run();
+                    return;
+                }
                 case "FRAGMENT_SANCTUARY_INTRO" -> {
                     chapterProgress.markSanctuaryIntroSeen();
                     onProgressChanged.run();
                     return;
                 }
-                case "FINAL_WHITE_EXIT" -> { advanceSanctuaryEnding("CHAPTER_EPILOGUE"); return; }
-                case "CHAPTER_EPILOGUE" -> { advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE"); return; }
-                case "NEXT_CHAPTER_MESSAGE" -> { finishSanctuaryEnding(); return; }
+                case "FINAL_WHITE_EXIT" -> {
+                    if (chapterProgress.completeEndingDialogue(0)) onProgressChanged.run();
+                    advanceSanctuaryEnding("CHAPTER_EPILOGUE"); return;
+                }
+                case "CHAPTER_EPILOGUE" -> {
+                    if (chapterProgress.completeEndingDialogue(1)) onProgressChanged.run();
+                    advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE"); return;
+                }
+                case "NEXT_CHAPTER_MESSAGE" -> {
+                    if (chapterProgress.completeEndingDialogue(2)) onProgressChanged.run();
+                    finishSanctuaryEnding(); return;
+                }
                 case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {
                     if (chapterProgress.activateChamberMonolith()) {
                         hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
@@ -2763,9 +2794,24 @@ public class ExplorationController {
             return;
         }
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER
+                && chapterProgress.isBossDefeated() && !chapterProgress.hasSeenGuardianAftermath()) {
+            showGuardianDefeated();
+            if (dialogueController.isOpen()) return;
+        }
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
+                && chapterProgress.hasFragmentObtained() && !chapterProgress.hasSeenFragmentRecovery()) {
+            startChamberDialogue("FRAGMENT_RECOVERED");
+            if (dialogueController.isOpen()) { onDialogueStarted.run(); return; }
+        }
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
                 && chapterProgress.hasCrossedFinalWhiteExit() && !chapterProgress.isChapterCompleted()) {
-            advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+            switch (chapterProgress.getEndingDialoguesCompleted()) {
+                case 0 -> advanceSanctuaryEnding("FINAL_WHITE_EXIT");
+                case 1 -> advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+                case 2 -> advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
+                default -> finishSanctuaryEnding();
+            }
             if (dialogueController.isOpen()) onDialogueStarted.run();
             else if (chapterProgress.isChapterCompleted()) {
                 endingJustCompleted = false;
@@ -2915,6 +2961,7 @@ public class ExplorationController {
     static void prepareFinalLevelPreviewProgress(ChapterProgress progress, Hero hero) {
         prepareBossPreviewProgress(progress, hero);
         progress.markBossDefeated();
+        progress.markGuardianAftermathSeen();
         progress.markEnemyDefeated(701);
         progress.reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
     }

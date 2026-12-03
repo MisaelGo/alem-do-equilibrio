@@ -173,6 +173,9 @@ public class SaveManager {
         lines.add("chapterCompleted=" + progress.isChapterCompleted());
         lines.add("finalWhiteExitCrossed=" + progress.hasCrossedFinalWhiteExit());
         lines.add("sanctuaryIntroSeen=" + progress.hasSeenSanctuaryIntro());
+        lines.add("guardianAftermathSeen=" + progress.hasSeenGuardianAftermath());
+        lines.add("fragmentRecoverySeen=" + progress.hasSeenFragmentRecovery());
+        lines.add("endingDialoguesCompleted=" + progress.getEndingDialoguesCompleted());
         lines.add("chamberMonolithActivated=" + progress.isChamberMonolithActivated());
         lines.add("ruinsSealsCompleted=" + progress.getRuinsSealsCompleted());
         lines.add("ruinsMonolithActivated=" + progress.isRuinsMonolithActivated());
@@ -518,6 +521,10 @@ public class SaveManager {
                 ? parseBoolean(required(values, "finalWhiteExitCrossed"), "finalWhiteExitCrossed") : chapterCompleted;
         boolean sanctuaryIntro = saveVersion >= 5
                 && parseBoolean(required(values, "sanctuaryIntroSeen"), "sanctuaryIntroSeen");
+        boolean guardianAftermath = parseBoolean(values.getOrDefault("guardianAftermathSeen", Boolean.toString(bossDefeated && (fragmentObtained || checkpoint == ExplorationZone.FRAGMENT_VAULT))), "guardianAftermathSeen");
+        boolean fragmentRecovery = parseBoolean(values.getOrDefault("fragmentRecoverySeen", Boolean.toString(finalExit)), "fragmentRecoverySeen");
+        int endingDialogues = parseInteger(values.getOrDefault("endingDialoguesCompleted", chapterCompleted ? "3" : "0"), "endingDialoguesCompleted");
+        if ((guardianAftermath && !bossDefeated) || (fragmentRecovery && !fragmentObtained) || endingDialogues < 0 || endingDialogues > 3 || (endingDialogues > 0 && !finalExit)) throw new SaveFormatException("Progresso narrativo final inválido.");
         if ((finalExit && !fragmentObtained) || (chapterCompleted && !finalExit))
             throw new SaveFormatException("Saída final incompatível com progresso do capítulo.");
         if (chapterCompleted && !fragmentObtained) {
@@ -545,6 +552,7 @@ public class SaveManager {
 
         progress.restoreChamber(chapterCompleted, chamberMonolith);
         progress.restoreSanctuary(finalExit, chapterCompleted, sanctuaryIntro);
+        progress.restoreEndingNarrative(guardianAftermath, fragmentRecovery, endingDialogues);
         progress.restoreRuins(seals, ruinsMonolith);
         progress.restoreCorridor(corridor);
         for (int i = 0; i < crossed; i++) progress.completeFieldSector(Id.values()[i]);

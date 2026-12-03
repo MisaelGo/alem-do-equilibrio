@@ -20,3 +20,6 @@ Campos opcionais coulombDiscoveryCompleted, fieldDiscoveryCompleted e rewardDial
 ## Auditoria e testes manuais após merge
 Prólogo: tecla E e início normal. Fronteira: Nilo, Íon e conceitos obrigatórios. Trilha: Élia obrigatória, monólito e ponte opcionais conforme regra aprovada. Encruzilhada: Mara, máquina, Élia, soldados opcionais, quiz e recompensa. Vale: Vetor, obeliscos, descoberta. Planalto: Vetor, setores, descoberta, Íon, teste e recompensa. Ruínas: Sera, selos, Íon, recompensa; monólito opcional. Câmara: introdução do Guardião e vitória, sem recriação após morte. Santuário: recuperação do Fragmento antes da saída branca, epílogo e encerramento.
 Validar visualmente cada diálogo integral, retrato de ambos os soldados, aviso de bloqueio, sensores, colisões e percurso de ida/retorno; testar desistência no meio de diálogo, recarregamento, morte e saves antigos. A compilação não substitui essa validação.
+
+## Continuidade do encerramento e entrada
+O pressionamento prolongado de E não avança repetidamente o diálogo. Após a conclusão da orientação de Íon, o HUD existente apresenta o nome da habilidade sem interromper a explicação. Os campos opcionais guardianAftermathSeen, fragmentRecoverySeen e endingDialoguesCompleted permitem recuperar a primeira conversa final ainda não concluída após carregar. Saves antigos já concluídos mantêm a conclusão.
