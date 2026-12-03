@@ -364,6 +364,7 @@ public class DialogueController {
                                 dialogueId
                         );
 
+        currentLines = identifySoldier(currentLines, currentInteractable);
         currentLineIndex = 0;
 
         if (currentLines.isEmpty()) {
@@ -378,6 +379,17 @@ public class DialogueController {
         dialogueBox.setVisible(
                 true
         );
+    }
+
+    // Contrato funcional: o renderizador recebe o nome real do interlocutor.
+    static List<DialogueLine> identifySoldier(List<DialogueLine> lines, Interactable source) {
+        if (source == null) return lines;
+        String name = source.getInteractionName();
+        if (source instanceof NPC npc) name = npc.getName();
+        if (!"Soldado Próton".equals(name) && !"Soldado Elétron".equals(name)) return lines;
+        final String speaker = name;
+        return lines.stream().map(line -> "Soldado".equalsIgnoreCase(line.getSpeaker())
+                ? new DialogueLine(speaker, line.getText()) : line).toList();
     }
 
     public boolean advanceDialogue() {

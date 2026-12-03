@@ -39,6 +39,47 @@ public class ChapterProgress {
     private boolean insulatorTrailIntroSeen;
     private boolean crossroadsEliaConsulted;
     private boolean factionConflictResolved;
+    private boolean coulombDiscoveryCompleted, fieldDiscoveryCompleted;
+    private boolean guardianAftermathSeen, fragmentRecoverySeen;
+    private int endingDialoguesCompleted;
+
+    public boolean hasSeenGuardianAftermath() { return guardianAftermathSeen; }
+    public boolean markGuardianAftermathSeen() {
+        if (!bossDefeated || guardianAftermathSeen) return false;
+        guardianAftermathSeen = true; return true;
+    }
+    public boolean hasSeenFragmentRecovery() { return fragmentRecoverySeen; }
+    public boolean markFragmentRecoverySeen() {
+        if (!fragmentObtained || fragmentRecoverySeen) return false;
+        fragmentRecoverySeen = true; return true;
+    }
+    public int getEndingDialoguesCompleted() { return endingDialoguesCompleted; }
+    public boolean completeEndingDialogue(int index) {
+        if (!finalWhiteExitCrossed || index != endingDialoguesCompleted || index >= 3) return false;
+        endingDialoguesCompleted++; return true;
+    }
+    public void restoreEndingNarrative(boolean guardian, boolean fragment, int ending) {
+        if ((guardian && !bossDefeated) || (fragment && !fragmentObtained) || ending < 0 || ending > 3
+                || (ending > 0 && !finalWhiteExitCrossed)) throw new IllegalArgumentException("Progresso narrativo final inválido");
+        guardianAftermathSeen = guardian; fragmentRecoverySeen = fragment; endingDialoguesCompleted = ending;
+    }
+    private final java.util.EnumSet<KnowledgeTopic> rewardDialoguesCompleted = java.util.EnumSet.noneOf(KnowledgeTopic.class);
+
+    public boolean hasCompletedCoulombDiscovery() { return coulombDiscoveryCompleted; }
+    public boolean completeCoulombDiscovery() {
+        if (!corridor.stabilized() || coulombDiscoveryCompleted) return false;
+        coulombDiscoveryCompleted = true; return true;
+    }
+    public boolean hasCompletedFieldDiscovery() { return fieldDiscoveryCompleted; }
+    public boolean completeFieldDiscovery() {
+        if (!crossedPlateau() || fieldDiscoveryCompleted) return false;
+        fieldDiscoveryCompleted = true; return true;
+    }
+    public boolean hasCompletedRewardDialogue(KnowledgeTopic topic) { return rewardDialoguesCompleted.contains(topic); }
+    public boolean completeRewardDialogue(KnowledgeTopic topic) {
+        return hasCompletedQuiz(topic) && rewardDialoguesCompleted.add(topic);
+    }
+
 
     public boolean isFactionConflictResolved() { return factionConflictResolved; }
     public boolean resolveFactionConflict() {
@@ -108,7 +149,8 @@ public class ChapterProgress {
     }
 
     void moveCoulombPylon(CoulombCorridorPuzzle.Rail rail, int step) {
-        corridor = corridor.move(rail, step);
+        // A interação do jogo é unidirecional; pares já seguros permanecem fixos.
+        if (step == 1 && !corridor.isSafe(rail)) corridor = corridor.move(rail, 1);
     }
 
     public ChapterProgress() {
@@ -552,6 +594,12 @@ public class ChapterProgress {
         corridor = CoulombCorridorPuzzle.initial();
         this.crossroadsEliaConsulted = false;
         this.factionConflictResolved = false;
+        coulombDiscoveryCompleted = false;
+        fieldDiscoveryCompleted = false;
+        guardianAftermathSeen = false;
+        fragmentRecoverySeen = false;
+        endingDialoguesCompleted = 0;
+        rewardDialoguesCompleted.clear();
         this.learnedTopics.clear();
 
         this.learnedTopics.addAll(

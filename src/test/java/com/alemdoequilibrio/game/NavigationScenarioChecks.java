@@ -39,6 +39,8 @@ final class NavigationScenarioChecks {
         hero.learnAbility(AbilityRegistry.get(AbilityRegistry.REPULSION_PULSE_ID));
         assertFalse(ExplorationController.canFaceBoss(progress, hero)); // Habilidade sem prova.
         progress.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        assertEquals("CROSSROADS_EXIT_NEED_REWARD_DIALOGUE", ExplorationController.progressionExitBlocker(ExplorationZone.FACTION_CROSSROADS, progress, hero));
+        assertTrue(progress.completeRewardDialogue(KnowledgeTopic.KNOW_CHARGE_SIGNS));
         assertNull(ExplorationController.progressionExitBlocker(
                 ExplorationZone.FACTION_CROSSROADS, progress, hero));
         assertEquals("COULOMB_EXIT_NEED_CONCEPT", ExplorationController.progressionExitBlocker(
@@ -53,6 +55,8 @@ final class NavigationScenarioChecks {
                 ExplorationZone.COULOMB_VALLEY, progress, hero));
         assertEquals(ExplorationZone.FACTION_CROSSROADS, ExplorationZone.COULOMB_VALLEY.previous());
         progress.moveCoulombPylon(CoulombCorridorPuzzle.Rail.NEGATIVE, 1);
+        assertEquals("COULOMB_EXIT_NEED_DISCOVERY", ExplorationController.progressionExitBlocker(ExplorationZone.COULOMB_VALLEY, progress, hero));
+        assertTrue(progress.completeCoulombDiscovery());
         assertNull(ExplorationController.progressionExitBlocker(
                 ExplorationZone.COULOMB_VALLEY, progress, hero));
         assertEquals("FIELD_EXIT_NEED_VETOR", ExplorationController.progressionExitBlocker(
@@ -61,6 +65,8 @@ final class NavigationScenarioChecks {
         assertEquals("FIELD_EXIT_NEED_SECTORS", ExplorationController.progressionExitBlocker(
                 ExplorationZone.FIELD_PLATEAU, progress, hero));
         for (var sector : PlanaltoSectors.ALL) assertTrue(progress.completeFieldSector(sector.id()));
+        assertEquals("FIELD_EXIT_NEED_DISCOVERY", ExplorationController.progressionExitBlocker(ExplorationZone.FIELD_PLATEAU, progress, hero));
+        assertTrue(progress.completeFieldDiscovery());
 
         assertEquals("FIELD_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
                 ExplorationZone.FIELD_PLATEAU, progress, hero));
@@ -68,6 +74,8 @@ final class NavigationScenarioChecks {
         assertEquals("FIELD_EXIT_NEED_ION", ExplorationController.progressionExitBlocker(
                 ExplorationZone.FIELD_PLATEAU, progress, hero)); // Prova sem habilidade.
         Merchant.restoreEarnedRewards(hero, progress);
+        assertEquals("FIELD_EXIT_NEED_REWARD_DIALOGUE", ExplorationController.progressionExitBlocker(ExplorationZone.FIELD_PLATEAU, progress, hero));
+        assertTrue(progress.completeRewardDialogue(KnowledgeTopic.KNOW_FIELD));
         assertNull(ExplorationController.progressionExitBlocker(
                 ExplorationZone.FIELD_PLATEAU, progress, hero));
         assertEquals("RUINS_EXIT_NEED_SERA", ExplorationController.progressionExitBlocker(
@@ -84,6 +92,7 @@ final class NavigationScenarioChecks {
         progress.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL);
         assertFalse(ExplorationController.canFaceBoss(progress, hero));
         Merchant.restoreEarnedRewards(hero, progress);
+        assertTrue(progress.completeRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL));
         assertTrue(ExplorationController.canFaceBoss(progress, hero));
         assertEquals(3, hero.getAbilityBook().getAbilities().size());
         Merchant.restoreEarnedRewards(hero, progress);

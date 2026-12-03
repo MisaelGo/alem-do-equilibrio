@@ -544,11 +544,17 @@ public class ExplorationController {
         }
     }
 
+    private boolean interactionKeyHeld;
+
     private void configureInput() {
 
         scene.setOnKeyPressed(
                 event -> {
 
+            if (event.getCode() == KeyCode.E) {
+                if (interactionKeyHeld) { event.consume(); return; }
+                interactionKeyHeld = true;
+            }
             if (chargeBalanceController.handleKeyPressed(event.getCode())
                     || quizController.handleKeyPressed(event.getCode())) {
                 event.consume();
@@ -612,6 +618,7 @@ public class ExplorationController {
 
         scene.setOnKeyReleased(
                 event -> {
+            if (event.getCode() == KeyCode.E) interactionKeyHeld = false;
 
             if (event.getCode()
                     == KeyCode.W
@@ -787,26 +794,10 @@ public class ExplorationController {
             hud.showCeramicAction("Os freios estão travados. A passagem leste está segura.");
             return true;
         }
-        chapterProgress.moveCoulombPylon(rail, approach ? -1 : 1);
-        var after = chapterProgress.getCorridor();
-        if (before.equals(after)) {
-            hud.showCeramicAction("Último encaixe.");
-            return true;
-        }
+        chapterProgress.moveCoulombPylon(rail, 1);
+        if (before.equals(chapterProgress.getCorridor())) return true;
         zoneManager.refreshCoulombCorridor();
-        int distance = after.distance(rail);
-        String force = switch (distance) {
-            case 2 -> "¼";
-            case 3 -> "⅑";
-            default -> "100%";
-        };
-        String status = after.isSafe(rail) ? "Sensor dentro do limite." : "Acima de 2,25 mN.";
-        if (after.stabilized()) {
-            status = "Freios travados. Barreira desligada.";
-        } else if (after.positiveDistance() == 2 && after.negativeDistance() == 2) {
-            status = "O obelisco azul tem o dobro da carga em módulo e da força.";
-        }
-        hud.showCeramicAction(distance + " m · " + force + " da força inicial deste par. " + status);
+        if (chapterProgress.getCorridor().stabilized()) hud.showCeramicAction("Procure Vetor para analisar os registros.");
         onProgressChanged.run();
         return true;
     }
@@ -968,7 +959,7 @@ public class ExplorationController {
                     return;
                 }
                 if (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_POTENTIAL)) {
-                    dialogueController.startDialogue("ION_RUINS_SUCCESS");
+                    startRewardOrRepeat((Merchant) interactable, "ION_RUINS_SUCCESS", "ION_RUINS_REPEAT");
                     return;
                 }
             }
@@ -991,15 +982,20 @@ public class ExplorationController {
                     dialogueController.startDialogue("ION_FIELD_WAIT");
                     return;
                 }
+                if (!chapterProgress.hasCompletedFieldDiscovery()) {
+                    optionalDialogue("ION_FIELD_NEED_DISCOVERY", "Converse novamente com Vetor.");
+                    return;
+                }
                 if (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)) {
-                    dialogueController.startDialogue("ION_FIELD_DONE");
+                    startRewardOrRepeat((Merchant) interactable, "ION_FIELD_DONE", "ION_FIELD_REPEAT");
                     return;
                 }
             }
             if ("VECTOR_FIELD".equals(interactable.getDialogueId())
                     && chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD)) {
-                dialogueController.startDialogue(chapterProgress.crossedPlateau() ? "VECTOR_FIELD_DONE"
-                        : "VECTOR_FIELD_HINT_" + (chapterProgress.getFieldSectorsCompleted() + 1));
+                if (chapterProgress.hasCompletedFieldDiscovery()) optionalDialogue("VECTOR_FIELD_REPEAT", "Procure Íon para continuar.");
+                else if (chapterProgress.crossedPlateau()) startTrackedDialogue("VECTOR_FIELD_DONE");
+                else dialogueController.startDialogue("VECTOR_FIELD_HINT_" + (chapterProgress.getFieldSectorsCompleted() + 1));
                 return;
             }
         }
@@ -1059,8 +1055,9 @@ public class ExplorationController {
         if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY
                 && "VECTOR_COULOMB".equals(interactable.getDialogueId())
                 && chapterProgress.getCorridor().briefed()) {
-            dialogueController.startDialogue(chapterProgress.getCorridor().stabilized()
-                    ? "VECTOR_CORRIDOR_COMPLETE" : "VECTOR_CORRIDOR_HINT");
+            if (chapterProgress.hasCompletedCoulombDiscovery()) optionalDialogue("VECTOR_CORRIDOR_REPEAT", "A investigação continua no Planalto do Campo.");
+            else if (chapterProgress.getCorridor().stabilized()) startTrackedDialogue("VECTOR_CORRIDOR_COMPLETE");
+            else dialogueController.startDialogue("VECTOR_CORRIDOR_HINT");
             return;
         }
 
@@ -1093,14 +1090,20 @@ public class ExplorationController {
                     factionCrossroadsAlternateDialogue(npc, chapterProgress);
             if (alternateDialogue != null) {
                 if (dialogueController.hasDialogue(alternateDialogue)) {
-                    if ("SOLDIER_CONFLICT_RESOLUTION".equals(alternateDialogue)
-                            || "SOLDIER_PEACEFUL".equals(alternateDialogue)) {
+                    if ("SOLDIER_CONFLICT_RESOLUTION".equals(alternateDialogue) || "SOLDIER_PEACEFUL".equals(alternateDialogue)) {
                         dialogueController.startDialogue(alternateDialogue, npc);
                     } else {
                         dialogueController.startDialogue(alternateDialogue);
                     }
                     return;
+                } else if ("ELIA_CROSSROADS_RESOLVED".equals(alternateDialogue) || "ELIA_CROSSROADS_REMINDER".equals(alternateDialogue)) {
+                    optionalDialogue(alternateDialogue, chapterProgress.isFactionConflictResolved() ? "Procure Vetor no Vale de Coulomb." : "Informe um soldado sobre os registros.");
+                    return;
                 }
+            }
+            if (npc instanceof Merchant merchant && merchant.isQuizCompleted(chapterProgress)) {
+                startRewardOrRepeat(merchant, "ION_SUCCESS_I", "ION_CROSSROADS_REPEAT");
+                return;
             }
         }
 
@@ -1164,6 +1167,10 @@ public class ExplorationController {
     static String factionCrossroadsAlternateDialogue(
             NPC npc, ChapterProgress progress) {
         boolean solved = progress.hasLearned(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
+        if ("Élia".equalsIgnoreCase(npc.getName())) {
+            if (progress.isFactionConflictResolved()) return "ELIA_CROSSROADS_RESOLVED";
+            if (progress.hasConsultedCrossroadsElia()) return "ELIA_CROSSROADS_REMINDER";
+        }
         if ("PROTON_SOLDIER".equals(npc.getDialogueId()) || "ELECTRON_SOLDIER".equals(npc.getDialogueId())) {
             if (progress.isFactionConflictResolved()) return "SOLDIER_PEACEFUL";
             if (progress.hasConsultedCrossroadsElia()) return "SOLDIER_CONFLICT_RESOLUTION";
@@ -1178,6 +1185,20 @@ public class ExplorationController {
             return "ELIA_CROSSROADS_PENDING";
         }
         return null;
+    }
+
+    private void startTrackedDialogue(String id) {
+        dialogueController.startDialogue(new SceneryInteractable("diálogo", id, 0, 0, 1, 1));
+    }
+
+    private void optionalDialogue(String id, String fallback) {
+        if (dialogueController.hasDialogue(id)) dialogueController.startDialogue(id);
+        else hud.showCeramicAction(fallback);
+    }
+
+    private void startRewardOrRepeat(Merchant merchant, String success, String repeat) {
+        if (!chapterProgress.hasCompletedRewardDialogue(merchant.getQuizTopic())) startTrackedDialogue(success);
+        else optionalDialogue(repeat, "Boa sorte na sua jornada.");
     }
 
     private void startMerchantQuiz(
@@ -1218,8 +1239,7 @@ public class ExplorationController {
                 );
 
         if (success) {
-            // Recompensa de habilidade nova: check apenas na aprovação.
-            hud.playCompletionSound();
+            // A recompensa é persistida agora; o aviso ocorre ao concluir a orientação.
 
             onProgressChanged
                     .run();
@@ -1241,10 +1261,8 @@ public class ExplorationController {
         if (resultDialogueId != null
                 && !resultDialogueId.isBlank()) {
 
-            dialogueController
-                    .startDialogue(
-                            resultDialogueId
-                    );
+            if (success) startTrackedDialogue(resultDialogueId);
+            else dialogueController.startDialogue(resultDialogueId);
 
             if (dialogueController
                     .isOpen()) {
@@ -1296,6 +1314,8 @@ public class ExplorationController {
 
     private List<Interactable> chamberInteractables() {
         var objects = new java.util.ArrayList<Interactable>(zoneManager.getInteractables());
+        if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU)
+            objects.removeIf(i -> "PLATEAU_MONOLITH_INTERACTION".equals(i.getDialogueId()));
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER) {
             // Fallback for the original map; the integrated scenario supplies these IDs.
             if (objects.stream().noneMatch(i -> "CHAMBER_MONOLITH_INTERACTION".equals(i.getDialogueId())))
@@ -1364,8 +1384,9 @@ public class ExplorationController {
     public void setOnChapterCompleted(Runnable callback) { onChapterCompleted = Objects.requireNonNull(callback); }
 
     public void showGuardianDefeated() {
+        if (chapterProgress.hasSeenGuardianAftermath() || dialogueController.isOpen()) return;
         startChamberDialogue("GUARDIAN_DEFEATED");
-        onDialogueStarted.run();
+        if (dialogueController.isOpen()) onDialogueStarted.run();
     }
 
     private double distanceTo(
@@ -1476,6 +1497,29 @@ public class ExplorationController {
 
     private void completeInteraction(
             Interactable interactable) {
+        if (interactable != null) {
+            String id = interactable.getDialogueId();
+            boolean changed = switch (id) {
+                case "VECTOR_CORRIDOR_COMPLETE" -> chapterProgress.completeCoulombDiscovery();
+                case "VECTOR_FIELD_DONE" -> chapterProgress.completeFieldDiscovery();
+                case "ION_SUCCESS_I" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+                case "ION_FIELD_DONE" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_FIELD);
+                case "ION_RUINS_SUCCESS" -> chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL);
+                default -> false;
+            };
+            if (changed) {
+                if (id.startsWith("ION_")) {
+                    hud.playCompletionSound();
+                    hud.showCeramicAction(switch (id) {
+                        case "ION_SUCCESS_I" -> "Habilidade desbloqueada: Pulso de Repulsão";
+                        case "ION_FIELD_DONE" -> "Habilidade desbloqueada: Impulso de Campo";
+                        default -> "Habilidade desbloqueada: Escudo Equipotencial";
+                    });
+                }
+                onProgressChanged.run();
+                return;
+            }
+        }
         if (zoneManager.getCurrentZone() == ExplorationZone.FACTION_CROSSROADS && interactable != null
                 && "SOLDIER_CONFLICT_RESOLUTION".equals(interactable.getDialogueId())) {
             if (chapterProgress.resolveFactionConflict()) onProgressChanged.run();
@@ -1484,15 +1528,31 @@ public class ExplorationController {
         if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
                 case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
-                case "FRAGMENT_RECOVERED" -> { return; }
+                case "GUARDIAN_DEFEATED" -> {
+                    if (chapterProgress.markGuardianAftermathSeen()) onProgressChanged.run();
+                    return;
+                }
+                case "FRAGMENT_RECOVERED" -> {
+                    if (chapterProgress.markFragmentRecoverySeen()) onProgressChanged.run();
+                    return;
+                }
                 case "FRAGMENT_SANCTUARY_INTRO" -> {
                     chapterProgress.markSanctuaryIntroSeen();
                     onProgressChanged.run();
                     return;
                 }
-                case "FINAL_WHITE_EXIT" -> { advanceSanctuaryEnding("CHAPTER_EPILOGUE"); return; }
-                case "CHAPTER_EPILOGUE" -> { advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE"); return; }
-                case "NEXT_CHAPTER_MESSAGE" -> { finishSanctuaryEnding(); return; }
+                case "FINAL_WHITE_EXIT" -> {
+                    if (chapterProgress.completeEndingDialogue(0)) onProgressChanged.run();
+                    advanceSanctuaryEnding("CHAPTER_EPILOGUE"); return;
+                }
+                case "CHAPTER_EPILOGUE" -> {
+                    if (chapterProgress.completeEndingDialogue(1)) onProgressChanged.run();
+                    advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE"); return;
+                }
+                case "NEXT_CHAPTER_MESSAGE" -> {
+                    if (chapterProgress.completeEndingDialogue(2)) onProgressChanged.run();
+                    finishSanctuaryEnding(); return;
+                }
                 case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {
                     if (chapterProgress.activateChamberMonolith()) {
                         hero.setHealth(Math.min(hero.getMaxHealth(), hero.getHealth() + 20.0f));
@@ -1793,6 +1853,7 @@ public class ExplorationController {
                 hero.getX() + TILE_SIZE / 2, hero.getY() + TILE_SIZE / 2)
                 && chapterProgress.completeFieldSector(sector.id())) {
             fieldAttempt.reset();
+            if (chapterProgress.crossedPlateau()) hud.showCeramicAction("Converse novamente com Vetor sobre as medições.");
             if (chapterProgress.crossedPlateau() && !alreadyKnewSuperposition) {
                 hud.showConceptLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
             } else {
@@ -1816,7 +1877,7 @@ public class ExplorationController {
             fieldStatus.setGoal("Procure Vetor para liberar a seleção de carga");
         } else if (chapterProgress.crossedPlateau()) {
             fieldStatus.setGoal(chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)
-                    ? "Travessia concluída · siga para as Ruínas" : "Travessia concluída · procure Íon");
+                    ? (chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_FIELD) ? "Travessia concluída · siga para as Ruínas" : "Conclua a orientação de Íon") : (chapterProgress.hasCompletedFieldDiscovery() ? "Travessia concluída · procure Íon" : "Travessia concluída · procure Vetor"));
         } else {
             var targetSector = PlanaltoSectors.ALL.get(index);
             boolean entered = fieldAttempt.entered();
@@ -2310,23 +2371,23 @@ public class ExplorationController {
                 String blocker = crossroadsExitBlocker(progress);
                 yield blocker != null ? blocker : hasQuizAndReward(progress, hero,
                         KnowledgeTopic.KNOW_CHARGE_SIGNS, AbilityRegistry.REPULSION_PULSE_ID)
-                        ? null : "CROSSROADS_EXIT_NEED_ION";
+                        ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_CHARGE_SIGNS) ? null : "CROSSROADS_EXIT_NEED_REWARD_DIALOGUE") : "CROSSROADS_EXIT_NEED_ION";
             }
             case COULOMB_VALLEY -> {
                 var corridor = progress.getCorridor();
                 if (!corridor.briefed()) yield "COULOMB_EXIT_NEED_CONCEPT";
-                yield corridor.stabilized() ? null : "COULOMB_EXIT_NEED_CORRIDOR";
+                yield !corridor.stabilized() ? "COULOMB_EXIT_NEED_CORRIDOR" : progress.hasCompletedCoulombDiscovery() ? null : "COULOMB_EXIT_NEED_DISCOVERY";
             }
             case FIELD_PLATEAU -> !progress.hasLearned(KnowledgeTopic.KNOW_FIELD)
                     ? "FIELD_EXIT_NEED_VETOR" : !progress.crossedPlateau()
-                    ? "FIELD_EXIT_NEED_SECTORS" : hasQuizAndReward(progress, hero,
+                    ? "FIELD_EXIT_NEED_SECTORS" : !progress.hasCompletedFieldDiscovery() ? "FIELD_EXIT_NEED_DISCOVERY" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_FIELD, AbilityRegistry.FIELD_IMPULSE_ID)
-                    ? null : "FIELD_EXIT_NEED_ION";
+                    ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_FIELD) ? null : "FIELD_EXIT_NEED_REWARD_DIALOGUE") : "FIELD_EXIT_NEED_ION";
             case EQUIPOTENTIAL_RUINS -> !progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)
                     ? "RUINS_EXIT_NEED_SERA" : !progress.ruinsStabilized()
                     ? "RUINS_EXIT_NEED_SEALS" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_POTENTIAL, AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID)
-                    ? null : "RUINS_EXIT_NEED_ION";
+                    ? (progress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL) ? null : "RUINS_EXIT_NEED_REWARD_DIALOGUE") : "RUINS_EXIT_NEED_ION";
             case FRAGMENT_CHAMBER -> progress.isBossDefeated() ? null : "FRAGMENT_LOCKED";
             case FRAGMENT_VAULT -> null;
         };
@@ -2388,7 +2449,8 @@ public class ExplorationController {
     private boolean showProgressionBlocker(String dialogueId) {
         resetKeys();
         hud.hideInteractionPrompt();
-        dialogueController.startDialogue(dialogueId);
+        if (dialogueController.hasDialogue(dialogueId)) dialogueController.startDialogue(dialogueId);
+        else hud.showCeramicAction(dialogueId.contains("DISCOVERY") ? "Converse novamente com Vetor." : "Conclua a orientação de Íon.");
         if (dialogueController.isOpen()) {
             onDialogueStarted.run();
         }
@@ -2707,9 +2769,24 @@ public class ExplorationController {
             return;
         }
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER
+                && chapterProgress.isBossDefeated() && !chapterProgress.hasSeenGuardianAftermath()) {
+            showGuardianDefeated();
+            if (dialogueController.isOpen()) return;
+        }
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
+                && chapterProgress.hasFragmentObtained() && !chapterProgress.hasSeenFragmentRecovery()) {
+            startChamberDialogue("FRAGMENT_RECOVERED");
+            if (dialogueController.isOpen()) { onDialogueStarted.run(); return; }
+        }
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
                 && chapterProgress.hasCrossedFinalWhiteExit() && !chapterProgress.isChapterCompleted()) {
-            advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+            switch (chapterProgress.getEndingDialoguesCompleted()) {
+                case 0 -> advanceSanctuaryEnding("FINAL_WHITE_EXIT");
+                case 1 -> advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+                case 2 -> advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
+                default -> finishSanctuaryEnding();
+            }
             if (dialogueController.isOpen()) onDialogueStarted.run();
             else if (chapterProgress.isChapterCompleted()) {
                 endingJustCompleted = false;
@@ -2836,6 +2913,7 @@ public class ExplorationController {
         chapterProgress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
         chapterProgress.markCrossroadsEliaConsulted();
         chapterProgress.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_CHARGE_SIGNS);
         Merchant.restoreEarnedRewards(hero, chapterProgress);
         chapterProgress.reachCheckpoint(ExplorationZone.FACTION_CROSSROADS);
         loadZone(ExplorationZone.COULOMB_VALLEY);
@@ -2858,6 +2936,7 @@ public class ExplorationController {
     static void prepareFinalLevelPreviewProgress(ChapterProgress progress, Hero hero) {
         prepareBossPreviewProgress(progress, hero);
         progress.markBossDefeated();
+        progress.markGuardianAftermathSeen();
         progress.markEnemyDefeated(701);
         progress.reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
     }
@@ -2873,6 +2952,9 @@ public class ExplorationController {
         progress.restoreCorridor(new CoulombCorridorPuzzle(true, 2, 3));
         for (var sector : PlanaltoSectors.ALL) progress.completeFieldSector(sector.id());
         progress.restoreRuins(2, true);
+        progress.completeCoulombDiscovery();
+        progress.completeFieldDiscovery();
+        for (KnowledgeTopic topic : progress.getCompletedQuizzes()) progress.completeRewardDialogue(topic);
         progress.reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
         Merchant.restoreEarnedRewards(hero, progress);
         hero.restoreHealth();
