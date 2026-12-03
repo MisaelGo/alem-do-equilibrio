@@ -107,7 +107,9 @@ public final class TileMapRenderer {
 
                 // 1. Limites e obstáculos do cenário
                 boolean isWall;
-                if (zone == ExplorationZone.INSULATOR_TRAIL) {
+                if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+                    isWall = EquipotentialRuinsLayout.wall(col, row);
+                } else if (zone == ExplorationZone.INSULATOR_TRAIL) {
                     isWall = InsulatorTrailLayout.isWallTile(col, row, columns, rows);
                 } else if (zone == ExplorationZone.COULOMB_VALLEY) {
                     isWall = CoulombValleyLayout.isWallTile(col, row, columns, rows);
@@ -146,6 +148,11 @@ public final class TileMapRenderer {
             }
         }
 
+        if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+            for (var jamb : EquipotentialRuinsLayout.WEST_JAMBS) {
+                gc.drawImage(theme.wall, jamb.getMinX(), jamb.getMinY(), jamb.getWidth(), jamb.getHeight());
+            }
+        }
         root.getChildren().add(0, canvas);
     }
 
@@ -249,22 +256,13 @@ public final class TileMapRenderer {
             case FIELD_PLATEAU ->
                 FieldPlateauLayout.isPathTile(col, row);
 
-            case EQUIPOTENTIAL_RUINS ->
-                // Ruínas: calçada rúnica de ouro e círculos equipotenciais concêntricos em torno de (col 42, row 26)
-                (row >= 38 && row <= 41 && col >= 2 && col <= 77)
-                || isEquipotentialCircle(col, row, 42, 26, 6)
-                || isEquipotentialCircle(col, row, 42, 26, 10);
+            case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.rune(col, row);
 
             case FRAGMENT_CHAMBER ->
                 // Câmara do Fragmento: corredor de acesso e grande arena circular central
                 (row >= 38 && row <= 41 && col >= 2 && col <= 28)
                 || (Math.hypot(col - 42, row - 22) <= 12);
         };
-    }
-
-    private static boolean isEquipotentialCircle(int col, int row, int centerCol, int centerRow, int radius) {
-        double dist = Math.hypot(col - centerCol, row - centerRow);
-        return Math.abs(dist - radius) < 0.9;
     }
 
     /**

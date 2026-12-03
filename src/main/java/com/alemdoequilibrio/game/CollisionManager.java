@@ -68,6 +68,9 @@ public class CollisionManager {
         for (Interactable interactable
                 : interactables) {
 
+            if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS && EquipotentialRuinsLayout.SEALS.stream()
+                    .anyMatch(seal -> seal.id().equals(interactable.getDialogueId()))) continue;
+
             // Áreas de pegar/instalar são marcadores, não objetos sólidos.
             if (zone == ExplorationZone.INSULATOR_TRAIL
                     && (InsulatorTrailLayout.CERAMIC_PILE_INTERACTION
@@ -149,8 +152,19 @@ public class CollisionManager {
                 }
             }
 
+            case EQUIPOTENTIAL_RUINS -> {
+                int count = EquipotentialRuinsLayout.SIZE / EquipotentialRuinsLayout.TILE;
+                for (int r = 0; r < count; r++) {
+                    for (int c = 0; c < count; c++) {
+                        if (EquipotentialRuinsLayout.wall(c, r)) addObstacle(c * 40, r * 40, 40, 40);
+                    }
+                }
+                obstacles.addAll(EquipotentialRuinsLayout.WEST_JAMBS);
+                for (var relic : EquipotentialRuinsLayout.RELICS) {
+                    if (relic != EquipotentialRuinsLayout.MONOLITH) obstacles.add(relic.base());
+                }
+            }
             case FACTION_CROSSROADS,
-                 EQUIPOTENTIAL_RUINS,
                  FRAGMENT_CHAMBER -> {
                 addStandardZoneWallCollisions(zone);
             }
