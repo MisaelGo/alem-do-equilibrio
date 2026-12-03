@@ -446,7 +446,7 @@ public class ExplorationController {
                     );
             if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS
                     && chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL)) {
-                mapEnemySpawner.spawnRuinsPracticeEnemy();
+                mapEnemySpawner.spawnRuinsPracticeEnemy(chapterProgress);
             }
         }
 
@@ -1613,7 +1613,7 @@ public class ExplorationController {
                 }
                 onProgressChanged.run();
                 if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
-                    if ("ION_RUINS_SUCCESS".equals(id)) mapEnemySpawner.spawnRuinsPracticeEnemy();
+                    if ("ION_RUINS_SUCCESS".equals(id)) mapEnemySpawner.spawnRuinsPracticeEnemy(chapterProgress);
                     updateRuinsPanel();
                 }
                 return;

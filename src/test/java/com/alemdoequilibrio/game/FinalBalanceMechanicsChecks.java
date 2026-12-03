@@ -92,4 +92,34 @@ class FinalBalanceMechanicsChecks {
         assertEquals("1,4",BattleView.formatBattleNumber(1.4f));
         assertEquals("5",BattleView.formatBattleNumber(5f));
     }
+    @Test void newConductorAppearsOnlyAfterShieldDialogueAndRespectsDefeatRules() {
+        var p=new ChapterProgress();
+        var zone=ExplorationZone.EQUIPOTENTIAL_RUINS;
+        int id=EquipotentialRuinsLayout.PRACTICE_CONDUCTOR_ID;
+        assertEquals(603,id);
+        assertFalse(MapEnemySpawner.canSpawnRuinsPracticeEnemy(zone,p));
+        p.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL);
+        assertFalse(MapEnemySpawner.canSpawnRuinsPracticeEnemy(zone,p));
+        assertTrue(p.completeRewardDialogue(KnowledgeTopic.KNOW_POTENTIAL));
+        assertTrue(MapEnemySpawner.canSpawnRuinsPracticeEnemy(zone,p));
+        assertFalse(MapEnemySpawner.canSpawnRuinsPracticeEnemy(ExplorationZone.FRAGMENT_CHAMBER,p));
+        p.markEnemyDefeated(id);
+        assertFalse(MapEnemySpawner.canSpawnRuinsPracticeEnemy(zone,p));
+        p.resetDefeatedEnemiesAfterDeath();
+        assertTrue(MapEnemySpawner.canSpawnRuinsPracticeEnemy(zone,p));
+    }
+    @Test void explicitHintsRequireRepeatedMistakesAndResetOnPhaseChange() {
+        var boss=new BossEnemy(701,"Guardião",5,100);
+        boss.receivePulse(ChargeType.NEUTRAL);
+        assertFalse(boss.needsExplicitHint());
+        boss.receivePulse(ChargeType.NEUTRAL);
+        assertTrue(boss.needsExplicitHint());
+        boss.receivePulse(ChargeType.POSITIVE);
+        assertEquals(BossEnemy.Phase.FIELD,boss.getPhase());
+        assertFalse(boss.needsExplicitHint());
+        boss.receiveImpulse(ChargeType.NEUTRAL);
+        assertFalse(boss.needsExplicitHint());
+        boss.receiveImpulse(ChargeType.NEUTRAL);
+        assertTrue(boss.needsExplicitHint());
+    }
 }

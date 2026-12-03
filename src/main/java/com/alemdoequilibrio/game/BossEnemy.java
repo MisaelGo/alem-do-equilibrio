@@ -38,22 +38,24 @@ public class BossEnemy extends Enemy {
             feedback = "Repulsão correta! Proteção rompida; ataque interrompido.";
             takeDamage(18);
         } else {
-            if (phase == Phase.POLARITY && !demonstrated) mistakes++;
+            int before = mistakes;
             feedback = phase == Phase.POLARITY ? "Pulso sem repulsão efetiva." : "Pulso sem bônus nesta fase.";
             takeDamage(8);
+            if (phase == Phase.POLARITY && !demonstrated && mistakes == before) mistakes++;
         }
     }
 
     void receiveImpulse(ChargeType charge) {
         boolean correct = favorableField(charge);
+        int before = mistakes;
         if (correct) {
             demonstrated = true;
             feedback = "Força na direção do Guardião! Impulso amplificado.";
         } else {
-            if (phase == Phase.FIELD && !demonstrated) mistakes++;
             feedback = phase == Phase.FIELD ? "Impulso sem força favorável." : "Impulso sem bônus nesta fase.";
         }
         takeDamage(correct ? 24 : 10);
+        if (!correct && phase == Phase.FIELD && !demonstrated && mistakes == before) mistakes++;
     }
 
     @Override public void takeDamage(float damage) {
