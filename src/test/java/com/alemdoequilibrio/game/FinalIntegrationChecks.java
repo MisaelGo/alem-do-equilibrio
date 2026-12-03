@@ -35,6 +35,23 @@ final class FinalIntegrationChecks {
         assertEquals(loaded.getMaxHealth(), loaded.getHealth(), .001);
     }
 
+    @Test void niloIntroducesTheWorldAndEnemiesBeforeTheFirstJourney() {
+        var lines = new DialogueRepository().getDialogue("NILO_CHARGE_SIGNS");
+        var texts = lines.stream().map(DialogueLine::getText).toList();
+        String conversation = String.join(" ", texts);
+        for (String region : java.util.List.of("Terra das Cargas", "Cidade da Corrente", "Campos Magnéticos"))
+            assertTrue(conversation.contains(region), region);
+        int question = texts.indexOf("Combates? Como assim?");
+        assertTrue(question > 0);
+        assertEquals("Herói", lines.get(question).getSpeaker());
+        assertTrue(texts.get(question + 1).contains("criaturas hostis"));
+        assertTrue(texts.get(question - 1).contains("Nos combates"));
+        assertTrue(conversation.contains("mesma intensidade, mas sinais opostos"));
+        assertTrue(conversation.contains("aterramento para neutralizar sua carga"));
+        assertTrue(conversation.contains("Trilha dos Isolantes"));
+        assertEquals("Nilo. Boa sorte, viajante!", texts.getLast());
+    }
+
     @Test void teachingMatchesIntegratedCombatAndRecovery() {
         var repo = new DialogueRepository();
         String nilo = repo.getDialogue("NILO_CHARGE_SIGNS").stream().map(DialogueLine::getText).collect(java.util.stream.Collectors.joining(" "));

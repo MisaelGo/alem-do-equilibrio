@@ -13,21 +13,39 @@ TREE_NEUTRAL_INTERACTION;Herói;Que árvore estranha... parece haver uma descarg
 NEUTRAL_EXIT_NEED_NILO;Herói;Antes de seguir, eu deveria conversar com aquela pessoa que vi quando cheguei. Talvez ela saiba mais sobre este lugar.
 NEUTRAL_EXIT_NEED_ION;Herói;Aquele sujeito mais adiante parece saber bastante sobre este mundo. Melhor falar com ele antes de seguir.
 NILO_CHARGE_SIGNS;Herói;Com licença... Você sabe onde estamos?
-NILO_CHARGE_SIGNS;Nilo;Na Fronteira Neutra, viajante. Este mundo se chama Eletéria.
-NILO_CHARGE_SIGNS;Herói;Mundo? Eu estava em casa. Abri a porta durante uma tempestade, vi uma luz e acordei aqui.
-NILO_CHARGE_SIGNS;Nilo;Uma luz? Estranho. Eletéria tem sofrido com descargas e outras anomalias.
-NILO_CHARGE_SIGNS;Herói;Você acha que isso tem relação com a minha chegada?
-NILO_CHARGE_SIGNS;Nilo;Não sabemos. Eletéria possui três grandes regiões, antes mantidas em equilíbrio pelo Núcleo do Equilíbrio.
-NILO_CHARGE_SIGNS;Herói;O que aconteceu com ele?
-NILO_CHARGE_SIGNS;Nilo;Foi destruído por uma causa que ainda desconhecemos. Dividiu-se em três fragmentos, um perdido em cada região. Desde então surgiram as anomalias.
-NILO_CHARGE_SIGNS;Herói;Então recuperar esses fragmentos talvez me ajude a voltar para casa.
-NILO_CHARGE_SIGNS;Nilo;É uma pista, não uma certeza. O primeiro está perdido nesta região. Antes de procurá-lo, aprenda a reconhecer as cargas.
+NILO_CHARGE_SIGNS;Nilo;Na Fronteira Neutra. E quem é você, viajante?
+NILO_CHARGE_SIGNS;Herói;Não sei como vim parar aqui. Eu estava em casa, abri a porta durante uma tempestade, vi uma luz e acordei neste lugar.
+NILO_CHARGE_SIGNS;Nilo;Estranho... De que região de Eletéria você veio?
+NILO_CHARGE_SIGNS;Herói;Eletéria? O que é Eletéria?
+NILO_CHARGE_SIGNS;Nilo;Você não conhece Eletéria? É o mundo em que vivemos!
+NILO_CHARGE_SIGNS;Herói;Então... Estou em outro mundo?
+NILO_CHARGE_SIGNS;Nilo;Pelo que está me contando, parece que sim. Mas sua chegada pode ter alguma relação com as anomalias que estamos enfrentando.
+NILO_CHARGE_SIGNS;Herói;Que anomalias?
+NILO_CHARGE_SIGNS;Nilo;Eletéria é dividida em três grandes regiões: Terra das Cargas, Cidade da Corrente e Campos Magnéticos.
+NILO_CHARGE_SIGNS;Nilo;Durante muito tempo, essas regiões foram mantidas em equilíbrio pelo Núcleo do Equilíbrio.
+NILO_CHARGE_SIGNS;Herói;E o que aconteceu?
+NILO_CHARGE_SIGNS;Nilo;O Núcleo foi destruído por uma causa que ainda desconhecemos. Seus três fragmentos se perderam, um em cada região.
+NILO_CHARGE_SIGNS;Nilo;Desde então, descargas elétricas e outras perturbações começaram a surgir.
+NILO_CHARGE_SIGNS;Herói;Será que recuperar esses fragmentos poderia me ajudar a voltar para casa?
+NILO_CHARGE_SIGNS;Nilo;É uma possibilidade. Estamos na Terra das Cargas, onde se encontra o primeiro fragmento.
+NILO_CHARGE_SIGNS;Herói;Então preciso encontrá-lo.
+NILO_CHARGE_SIGNS;Nilo;Tenha cuidado, viajante. Antes de seguir, é importante compreender como as cargas elétricas se comportam.
 NILO_CHARGE_SIGNS;Herói;Como assim?
-NILO_CHARGE_SIGNS;Nilo;Prótons têm carga positiva e elétrons, negativa, de mesmo módulo. Quando as cargas se compensam, o corpo é neutro. Cargas de mesmo sinal se repelem; de sinais opostos, se atraem.
-NILO_CHARGE_SIGNS;Herói;Mesmo sinal repele, sinais opostos atraem. Entendi.
-NILO_CHARGE_SIGNS;Nilo;Em combate, o golpe de aproximação é favorecido por cargas opostas. Neutro é uma postura mais defensiva, mas não impede todo dano.
-NILO_CHARGE_SIGNS;Nilo;A técnica de aterramento deixa sua carga neutra e reduz o dano recebido naquela rodada. São regras de combate de Eletéria.
-NILO_CHARGE_SIGNS;Nilo;Siga pela Fronteira até a Trilha dos Isolantes. Lá trabalham pessoas que estudam as descargas. Boa sorte.
+NILO_CHARGE_SIGNS;Nilo;Os prótons possuem carga positiva, e os elétrons, carga negativa. Suas cargas têm a mesma intensidade, mas sinais opostos.
+NILO_CHARGE_SIGNS;Nilo;Quando as cargas positivas e negativas de um corpo se compensam, ele é eletricamente neutro.
+NILO_CHARGE_SIGNS;Herói;Entendi. Mas como isso pode me ajudar?
+NILO_CHARGE_SIGNS;Nilo;Cargas de mesmo sinal se repelem, enquanto cargas de sinais opostos se atraem.
+NILO_CHARGE_SIGNS;Nilo;Em Eletéria, você pode alterar seu estado de carga. Nos combates, utilize a atração entre cargas opostas para favorecer seus ataques. A neutralidade ajuda na defesa, mas não impede todo dano.
+NILO_CHARGE_SIGNS;Herói;Combates? Como assim?
+NILO_CHARGE_SIGNS;Nilo;Desde a destruição do Núcleo, criaturas hostis começaram a aparecer pela região. Algumas possuem cargas elétricas e utilizam essa energia para atacar.
+NILO_CHARGE_SIGNS;Herói;Então vou ter que enfrentá-las?
+NILO_CHARGE_SIGNS;Nilo;Se quiser recuperar o fragmento, provavelmente não poderá evitar todos os confrontos. Observe bem seus adversários e utilize o que aprender pelo caminho.
+NILO_CHARGE_SIGNS;Herói;Parece que não será tão simples voltar para casa...
+NILO_CHARGE_SIGNS;Nilo;Você também pode utilizar o aterramento para neutralizar sua carga e reduzir o dano recebido naquele turno.
+NILO_CHARGE_SIGNS;Herói;Certo. Por onde devo começar?
+NILO_CHARGE_SIGNS;Nilo;Siga pela Fronteira até a Trilha dos Isolantes. Lá encontrará pessoas que estão investigando as descargas. Talvez possam ajudá-lo.
+NILO_CHARGE_SIGNS;Herói;Obrigado! Qual é o seu nome?
+NILO_CHARGE_SIGNS;Nilo;Nilo. Boa sorte, viajante!
 NILO_REPEAT;Nilo;Boa sorte na sua viagem. E lembre-se: observe bem como as cargas ao seu redor se comportam.
 INTRO_INSULATOR_TRAIL;Élia;Ei! Você aí! Não saia da trilha de cerâmica!
 INTRO_INSULATOR_TRAIL;Herói;O quê? Quem está falando?
