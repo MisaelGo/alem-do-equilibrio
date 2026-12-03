@@ -47,6 +47,8 @@ public class BattleController {
     private boolean lastEnemyTurnInterrupted;
     private int nextInterruptAvailableRound;
     private String actionFeedback = "";
+    // Estado local da batalha, nunca armazenado nas instâncias compartilhadas do registry.
+    private final java.util.Map<Class<? extends Ability>, Integer> abilityReadyRound = new java.util.HashMap<>();
 
     /**
      * Cria uma batalha sem uma acao automatica de encerramento.
@@ -157,7 +159,7 @@ public class BattleController {
     /**
      * Usa a habilidade equipada do Hero como sua acao neste turno.
      */
-    public void performPlayerAbility() {
+    public boolean performPlayerAbility() {
         ensureBattleInProgress();
         ensureTurn(BattleTurn.PLAYER_TURN);
 
@@ -169,15 +171,35 @@ public class BattleController {
             );
         }
 
+        int remaining = getAbilityCooldown(ability);
+        if (remaining > 0) {
+            actionFeedback = ability.getName() + ": recarga de " + remaining
+                    + (remaining == 1 ? " rodada." : " rodadas.");
+            return false;
+        }
         actionFeedback = ability.getName();
         ability.execute(this);
+        abilityReadyRound.put(ability.getClass(), completedRounds + 1 + ability.getCooldownRounds());
 
         if (!enemy.isAlive()) {
             finishBattle(BattleResult.VICTORY);
-            return;
+            return true;
         }
 
         currentTurn = BattleTurn.ENEMY_TURN;
+        return true;
+    }
+
+    /** Rodadas futuras do jogador em que a técnica ainda estará bloqueada. */
+    public int getAbilityCooldown(Ability ability) {
+        java.util.Objects.requireNonNull(ability);
+        int nextPlayerRound = completedRounds + (currentTurn == BattleTurn.ENEMY_TURN ? 1 : 0);
+        return Math.max(0, abilityReadyRound.getOrDefault(ability.getClass(), 0) - nextPlayerRound);
+    }
+
+    public boolean isAbilityAvailable(Ability ability) {
+        return !isBattleFinished() && currentTurn == BattleTurn.PLAYER_TURN
+                && hero.getAbilityBook().getAbilities().contains(ability) && getAbilityCooldown(ability) == 0;
     }
 
     /**
@@ -262,6 +284,7 @@ public class BattleController {
     private void finishBattle(BattleResult finalResult) {
         updateTemporaryEffects();
         hero.clearInstability();
+        abilityReadyRound.clear();
         result = finalResult;
         currentTurn = BattleTurn.FINISHED;
         onBattleFinished.run();
