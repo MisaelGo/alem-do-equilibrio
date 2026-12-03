@@ -56,7 +56,7 @@ ELIA_ELECTRIZATION;Élia;Exatamente. E, com as tensões anormais desta região, 
 ELIA_ELECTRIZATION;Herói;Ótimo. Uma ponte perigosa, um chão perigoso... Existe alguma coisa que não queira me matar?
 ELIA_ELECTRIZATION;Élia;Talvez. Há placas de cerâmica acumuladas perto da entrada. Elas podem ser usadas para preparar uma passagem isolada sobre o metal.
 ELIA_ELECTRIZATION;Herói;Então preciso levar essas placas até a passarela.
-ELIA_ELECTRIZATION;Élia;Essa é a ideia. Mas cuidado com as criaturas corrompidas que apareceram pelo caminho.
+ELIA_ELECTRIZATION;Élia;Essa é a ideia. Mas cuidado com as criaturas que apareceram pelo caminho. Desde as descargas, elas têm dificultado a passagem dos moradores.
 ELIA_ELECTRIZATION;Élia;Há também um monumento antigo no fim da trilha. Se precisar de um lugar seguro, vale examiná-lo.
 ELIA_ELECTRIZATION;Herói;Um monumento?
 ELIA_ELECTRIZATION;Élia;O Monólito Isolante. Ninguém sabe ao certo por que foi construído ali. Mesmo após as descargas, seu brilho nunca se apagou.
@@ -75,7 +75,7 @@ INSULATOR_MONOLITH_INTERACTION;Herói;Que estrutura impressionante...
 INSULATOR_MONOLITH_INTERACTION;Herói;Parece feita de materiais isolantes, mas há um símbolo brilhando no centro.
 INSULATOR_MONOLITH_INTERACTION;Herói;Estranho... Mesmo com toda a instabilidade elétrica desta região, o monólito parece intacto.
 INSULATOR_MONOLITH_INTERACTION;Herói;Será que ele foi construído para resistir às descargas?
-INSULATOR_MONOLITH_INTERACTION;Herói;Élia disse que ninguém sabe sua verdadeira função. Talvez exista algo mais por trás deste monumento.
+INSULATOR_MONOLITH_INTERACTION;Herói;Talvez exista algo mais por trás deste monumento.
 INSULATOR_MONOLITH_INTERACTION;Herói;Ao aproximar a mão do símbolo, sinto uma energia suave, diferente das descargas da trilha.
 INSULATOR_MONOLITH_INTERACTION;Herói;A luz parece capaz de recuperar parte das minhas forças... Mas tenho a impressão de que isso só acontecerá uma vez.
 INSULATOR_MONOLITH_INTERACTION;Herói;As inscrições também parecem guardar o caminho que percorri. Se eu cair, talvez consiga retornar a este lugar.
@@ -261,7 +261,7 @@ ION_INTRO_III;Íon;Quatro perguntas. Acerte pelo menos três e ensinarei o Escud
 POST_BOSS_ENDING;Narração;O primeiro fragmento foi encontrado. A jornada continua.
 COULOMB_MONOLITH_INTERACTION;Herói;Olha, outro monólito! Mas a inscrição é diferente daquela que encontrei anteriormente.
 COULOMB_MONOLITH_INTERACTION;Herói;Vamos ver o que está escrito aqui...
-COULOMB_MONOLITH_INTERACTION;Herói;Quanto maiores as cargas, maior a força elétrica entre elas. Quanto maior a distância, menor essa força.
+COULOMB_MONOLITH_INTERACTION;Herói;Quanto maiores os módulos das cargas, maior a força elétrica entre elas. Quanto maior a distância, menor essa força.
 COULOMB_MONOLITH_INTERACTION;Herói;Interessante! Acho que esse conhecimento poderá ser útil mais adiante.
 COULOMB_MONOLITH_REPEAT;Herói;A inscrição continua aqui. Vou registrar meu progresso.
 COULOMB_RESEARCH_BENCH;Herói;Parece que alguém estava estudando a força elétrica entre duas cargas.
@@ -328,6 +328,7 @@ GUARDIAN_INTRO;Herói;Sera descobriu que a energia das anomalias está sendo dir
 GUARDIAN_INTRO;Guardião;Sou o Guardião da Ruptura. Toda essa energia está sob meu controle.
 GUARDIAN_INTRO;Herói;Foi você quem sabotou as máquinas e colocou Prótons e Elétrons uns contra os outros?
 GUARDIAN_INTRO;Guardião;Enquanto eles se acusavam, ninguém percebia o que eu fazia. Cada perturbação tornava meu poder maior.
+GUARDIAN_INTRO;Guardião;Fortaleci criaturas com a energia das anomalias para vigiar os caminhos e impedir as investigações. Não permitiria que alguém chegasse até aqui.
 GUARDIAN_INTRO;Herói;Então foi você quem destruiu o Núcleo do Equilíbrio?
 GUARDIAN_INTRO;Guardião;Não fui eu. Mas a ruptura me ofereceu uma oportunidade que eu não deixaria escapar.
 GUARDIAN_INTRO;Guardião;Vocês chamam isso de desequilíbrio. Eu chamo de liberdade. Enquanto aquele Núcleo existia, meu poder era limitado. Por que eu permitiria que vocês o restaurassem?
@@ -335,7 +336,7 @@ GUARDIAN_INTRO;Herói;Você está colocando toda uma região em perigo só para 
 GUARDIAN_INTRO;Guardião;E você acredita que pode tirar isso de mim?
 GUARDIAN_INTRO;Herói;Vou recuperar o Fragmento. Não vou deixar que continue usando as anomalias contra os habitantes.
 GUARDIAN_INTRO;Guardião;Então venha, viajante. Vamos descobrir se tudo o que aprendeu será suficiente para me deter.
-GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia.
+GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia. O fluxo de energia que alimentava seu poder começa a enfraquecer.
 GUARDIAN_DEFEATED;Herói;Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso encontrar o primeiro fragmento.
 FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.
 FRAGMENT_RECOVERED;Narração;O primeiro fragmento do Núcleo repousa nas mãos do viajante. Seu brilho lembra a luz daquela noite.
@@ -359,12 +360,12 @@ SOLDIER_CONFLICT_RESOLUTION;Soldado;Entendido. Boa sorte na sua investigação, 
 SOLDIER_PEACEFUL;Soldado;Boa sorte na sua investigação, viajante!
 CROSSROADS_EXIT_NEED_SOLDIERS;Herói;Élia pediu que eu contasse aos soldados o que descobrimos. Preciso avisá-los antes de partir.
 
-ELIA_CROSSROADS_RESOLVED;Élia;Obrigada por esclarecer as coisas entre as facções, viajante. Agora podemos retomar nossas pesquisas. Procure Vetor no Vale de Coulomb. Espero que ele consiga ajudá-lo na investigação.
+ELIA_CROSSROADS_RESOLVED;Élia;Obrigada por esclarecer as coisas entre as facções, viajante. Agora podemos retomar nossas pesquisas. Espero que a investigação com Vetor avance.
 COULOMB_MONOLITH_FIRST;Herói;Olha, um monólito! Há uma inscrição na pedra.
 COULOMB_MONOLITH_FIRST;Herói;Vamos ver o que está escrito aqui...
-COULOMB_MONOLITH_FIRST;Herói;Quanto maiores as cargas, maior a força elétrica entre elas. Quanto maior a distância, menor essa força.
+COULOMB_MONOLITH_FIRST;Herói;Quanto maiores os módulos das cargas, maior a força elétrica entre elas. Quanto maior a distância, menor essa força.
 COULOMB_MONOLITH_FIRST;Herói;Interessante! Acho que esse conhecimento poderá ser útil mais adiante.
-ION_FIELD_REPEAT;Íon;Procure Sera nas Ruínas Equipotenciais, viajante. Ela poderá ajudá-lo a descobrir para onde vai essa energia.
+ION_FIELD_REPEAT;Íon;Sera conhece as Ruínas Equipotenciais melhor do que ninguém. Espero que a investigação esteja avançando, viajante.
 SOLDIER_CONFLICT_RESOLUTION_PROTON;Herói;A máquina voltou a funcionar. Os registros apontam para uma perturbação externa. Não temos provas suficientes contra nenhuma das facções.
 SOLDIER_CONFLICT_RESOLUTION_PROTON;Soldado Próton;Então estávamos brigando enquanto a investigação parava?
 SOLDIER_CONFLICT_RESOLUTION_PROTON;Herói;É possível. Vou continuar investigando a origem das perturbações. Avise os outros e deixem as acusações de lado.
@@ -385,8 +386,21 @@ RUINS_CENTRAL_OBELISK_BEFORE;Herói;Estranho. Sua energia parece instável. Talv
 RUINS_CENTRAL_OBELISK_AFTER;Herói;O obelisco voltou a funcionar, mas sua energia parece estar sendo direcionada para outro lugar.
 RUINS_CENTRAL_OBELISK_AFTER;Herói;Preciso conversar com Sera.
 RUINS_CENTRAL_OBELISK_RESOLVED;Herói;Então era por aqui que a energia estava sendo direcionada para aquela câmara.
-SERA_RUINS_REPEAT;Sera;A energia está sendo direcionada para a antiga câmara. Converse com Íon e tenha cuidado, viajante.
+SERA_RUINS_REPEAT;Sera;Os registros da transferência para a antiga câmara foram uma descoberta importante. Cuide-se, viajante.
 ION_RUINS_NEED_DISCOVERY;Íon;Vejo que restaurou os selos. Converse novamente com Sera. Talvez ela tenha descoberto algo importante.
 ION_RUINS_REPEAT;Íon;Boa sorte, viajante. Que o equilíbrio esteja com você.
 RUINS_EXIT_NEED_DISCOVERY;Herói;Os selos estão restaurados. Preciso ouvir o que Sera descobriu antes de seguir.
 RUINS_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon antes de partir.
+
+ENEMY_SPARK_INTRO;Faísca Errante;Pare aí. Ninguém atravessa por este caminho.
+ENEMY_SPARK_INTRO;Herói;Desde quando uma faísca guarda uma passagem?
+ENEMY_SPARK_INTRO;Faísca Errante;Desde que aprendi a fazer os curiosos voltarem pelo mesmo caminho.
+ENEMY_CHARGE_INTRO;Carga Descontrolada;Não gosto de gente fazendo perguntas.
+ENEMY_CHARGE_INTRO;Herói;Só estou tentando passar.
+ENEMY_CHARGE_INTRO;Carga Descontrolada;Então mostre que sabe lidar com minha carga.
+ENEMY_CONDUCTOR_INTRO;Condutor Instável;Afaste-se. Estou acumulando energia.
+ENEMY_CONDUCTOR_INTRO;Herói;Para que você precisa de tanta energia?
+ENEMY_CONDUCTOR_INTRO;Condutor Instável;Não é da sua conta. Mais um passo e você sentirá a descarga.
+ENEMY_DIPOLE_INTRO;Dipolo Corrompido;Curioso demais para o seu próprio bem, viajante.
+ENEMY_DIPOLE_INTRO;Herói;Por que está tentando me impedir?
+ENEMY_DIPOLE_INTRO;Dipolo Corrompido;Há lugares que não devem ser investigados. Observe bem minha polaridade... ela não fica igual por muito tempo.
