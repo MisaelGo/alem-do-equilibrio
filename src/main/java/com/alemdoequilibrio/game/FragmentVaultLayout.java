@@ -5,6 +5,7 @@ final class FragmentVaultLayout {
     static final int WIDTH = 1280, HEIGHT = 960, TILE = 40;
     static final int GATE_TOP = 400, GATE_HEIGHT = 160;
     static final int SPAWN_X = 60, SPAWN_Y = 460;
+    static final int EXIT_X = 1120, EXIT_Y = 400, EXIT_WIDTH = 80, EXIT_HEIGHT = 160;
     static final int ALTAR_X = 960, ALTAR_FOOT = 520;
     static final FragmentChamberLayout.Fixture ALTAR = new FragmentChamberLayout.Fixture(
             FragmentChamberLayout.Kind.ALTAR, ALTAR_X, ALTAR_FOOT, 160, 72);
