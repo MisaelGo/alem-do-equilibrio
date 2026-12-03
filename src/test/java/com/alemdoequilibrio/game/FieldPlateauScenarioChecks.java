@@ -12,8 +12,10 @@ class FieldPlateauScenarioChecks {
         int tile = FieldPlateauLayout.TILE_SIZE;
         int columns = (int) ZoneManager.WORLD_WIDTH / tile;
         int rows = (int) ZoneManager.WORLD_HEIGHT / tile;
-        var bases = PlanaltoSectors.ALL.stream().flatMap(s -> FieldPlateauLayout.pylons(s).stream())
-                .map(FieldPlateauLayout.Pylon::base).toList();
+        var bases = java.util.stream.Stream.concat(
+                PlanaltoSectors.ALL.stream().flatMap(s -> FieldPlateauLayout.pylons(s).stream())
+                        .map(FieldPlateauLayout.Pylon::base),
+                FieldPlateauLayout.DECORATIONS.stream().map(FieldPlateauLayout.Decoration::base)).toList();
         int previousMiddle = 39;
         for (int col = 0; col < columns; col++) {
             int first = rows, last = -1;
