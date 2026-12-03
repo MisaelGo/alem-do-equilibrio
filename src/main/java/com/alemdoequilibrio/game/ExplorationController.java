@@ -2123,6 +2123,15 @@ public class ExplorationController {
         return false;
     }
 
+    enum InsulatorSurface { SAFE, WET_WOOD, EXPOSED_METAL }
+
+    /** Modelo do cenário energizado: a cerâmica cobre o metal; não calcula corrente real. */
+    static InsulatorSurface insulatorSurface(int col, int row, int installedPlates) {
+        int section = InsulatorTrailLayout.getBridgeSectionForTile(col, row);
+        if (section >= 0) return section >= installedPlates ? InsulatorSurface.EXPOSED_METAL : InsulatorSurface.SAFE;
+        return InsulatorTrailLayout.isCeramicTile(col, row) ? InsulatorSurface.SAFE : InsulatorSurface.WET_WOOD;
+    }
+
     private boolean handleEnvironmentalDamage(long now) {
         if (zoneManager.getCurrentZone() == ExplorationZone.COULOMB_VALLEY) return handleCoulombBarrierDamage(now);
         if (zoneManager.getCurrentZone() != ExplorationZone.INSULATOR_TRAIL) {
@@ -2142,13 +2151,10 @@ public class ExplorationController {
             return false;
         }
 
-        int section = InsulatorTrailLayout.getBridgeSectionForTile(col, row);
-        boolean exposedMetal = section >= 0
-                && section >= chapterProgress.getBridgePlatesPlaced();
-        boolean wetWood = section < 0
-                && !InsulatorTrailLayout.isCeramicTile(col, row);
+        InsulatorSurface surface = insulatorSurface(col, row, chapterProgress.getBridgePlatesPlaced());
+        boolean exposedMetal = surface == InsulatorSurface.EXPOSED_METAL;
 
-        if (!exposedMetal && !wetWood) {
+        if (surface == InsulatorSurface.SAFE) {
             return false;
         }
 
