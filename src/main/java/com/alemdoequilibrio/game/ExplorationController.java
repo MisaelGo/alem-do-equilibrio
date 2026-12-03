@@ -804,7 +804,6 @@ public class ExplorationController {
             hud.showCeramicAction("Os freios estão travados. A passagem leste está segura.");
             return true;
         }
-        if (before.isSafe(rail)) return true;
         chapterProgress.moveCoulombPylon(rail, 1);
         if (before.equals(chapterProgress.getCorridor())) return true;
         zoneManager.refreshCoulombCorridor();
@@ -1841,6 +1840,7 @@ public class ExplorationController {
                 hero.getX() + TILE_SIZE / 2, hero.getY() + TILE_SIZE / 2)
                 && chapterProgress.completeFieldSector(sector.id())) {
             fieldAttempt.reset();
+            if (chapterProgress.crossedPlateau()) hud.showCeramicAction("Converse novamente com Vetor sobre as medições.");
             if (chapterProgress.crossedPlateau() && !alreadyKnewSuperposition) {
                 hud.showConceptLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
             } else {
@@ -1871,7 +1871,7 @@ public class ExplorationController {
             fieldGoal.setText("Procure Vetor para liberar a seleção de carga");
         } else if (chapterProgress.crossedPlateau()) {
             fieldGoal.setText(chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)
-                    ? "Travessia concluída · siga para as Ruínas" : "Travessia concluída · procure Íon");
+                    ? (chapterProgress.hasCompletedRewardDialogue(KnowledgeTopic.KNOW_FIELD) ? "Travessia concluída · siga para as Ruínas" : "Conclua a orientação de Íon") : (chapterProgress.hasCompletedFieldDiscovery() ? "Travessia concluída · procure Íon" : "Travessia concluída · procure Vetor"));
         } else {
             var targetSector = PlanaltoSectors.ALL.get(index);
             boolean entered = fieldAttempt.entered();
@@ -2892,6 +2892,7 @@ public class ExplorationController {
         chapterProgress.learn(KnowledgeTopic.KNOW_CHARGE_CONSERVATION);
         chapterProgress.markCrossroadsEliaConsulted();
         chapterProgress.completeQuiz(KnowledgeTopic.KNOW_CHARGE_SIGNS);
+        chapterProgress.completeRewardDialogue(KnowledgeTopic.KNOW_CHARGE_SIGNS);
         Merchant.restoreEarnedRewards(hero, chapterProgress);
         chapterProgress.reachCheckpoint(ExplorationZone.FACTION_CROSSROADS);
         loadZone(ExplorationZone.COULOMB_VALLEY);
@@ -2929,6 +2930,9 @@ public class ExplorationController {
         progress.restoreCorridor(new CoulombCorridorPuzzle(true, 2, 3));
         for (var sector : PlanaltoSectors.ALL) progress.completeFieldSector(sector.id());
         progress.restoreRuins(2, true);
+        progress.completeCoulombDiscovery();
+        progress.completeFieldDiscovery();
+        for (KnowledgeTopic topic : progress.getCompletedQuizzes()) progress.completeRewardDialogue(topic);
         progress.reachCheckpoint(ExplorationZone.FRAGMENT_CHAMBER);
         Merchant.restoreEarnedRewards(hero, progress);
         hero.restoreHealth();

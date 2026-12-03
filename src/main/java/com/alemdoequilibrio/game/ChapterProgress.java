@@ -126,7 +126,8 @@ public class ChapterProgress {
     }
 
     void moveCoulombPylon(CoulombCorridorPuzzle.Rail rail, int step) {
-        corridor = corridor.move(rail, step);
+        // A interação do jogo é unidirecional; pares já seguros permanecem fixos.
+        if (step == 1 && !corridor.isSafe(rail)) corridor = corridor.move(rail, 1);
     }
 
     public ChapterProgress() {
