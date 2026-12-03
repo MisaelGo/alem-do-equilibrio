@@ -13,7 +13,7 @@ class CombatBalanceChecks {
     }
     private static void ability(BattleController b, String id) {
         b.getHero().getAbilityBook().equipAbility(AbilityRegistry.get(id));
-        b.performPlayerAbility();
+        assertTrue(b.performPlayerAbility(), "Técnica precisa estar disponível: " + id);
     }
     private static Hero hero() { return new Hero(0,0,200); }
     private static void learn(Hero h,String id) { h.learnAbility(AbilityRegistry.get(id)); }
@@ -44,7 +44,8 @@ class CombatBalanceChecks {
             assertEquals(charge==ChargeType.POSITIVE?12:6,30-e.getHealth(),.001);
             round(b); assertEquals(charge==ChargeType.POSITIVE,b.wasLastEnemyTurnInterrupted());
             if(charge==ChargeType.POSITIVE) {
-                ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
+                assertFalse(b.performPlayerAbility());
+                b.performPlayerAttack(); round(b);
                 assertFalse(b.wasLastEnemyTurnInterrupted());
                 assertEquals(93,h.getHealth(),.001);
             }
@@ -103,7 +104,7 @@ class CombatBalanceChecks {
             b.setHeroChargeType(control?c:aware && c!=ChargeType.NEUTRAL?opposite(c):ChargeType.NEUTRAL);
             boolean hasImpulse=h.getAbilityBook().getAbilities().stream().anyMatch(a->a instanceof FieldImpulse);
             if(control) ability(b,AbilityRegistry.REPULSION_PULSE_ID);
-            else if(aware && hasImpulse && CombatBalance.impulseFavorable(h,e))
+            else if(aware && hasImpulse && b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.FIELD_IMPULSE_ID)) && CombatBalance.impulseFavorable(h,e))
                 ability(b,AbilityRegistry.FIELD_IMPULSE_ID);
             else b.performPlayerAttack();
             round(b);
@@ -122,8 +123,16 @@ class CombatBalanceChecks {
             boolean error=(profile==Profile.BEGINNER && (turns==1 || turns==3)) || (profile==Profile.INTERMEDIATE && turns==1);
             if(error) { b.setHeroChargeType(ChargeType.NEUTRAL); b.performPlayerAttack(); action="golpe neutro"; }
             else switch(phase) {
-                case POLARITY -> { b.setHeroChargeType(e.getChargeType()); ability(b,AbilityRegistry.REPULSION_PULSE_ID); action="pulso"; }
-                case FIELD -> { b.setHeroChargeType(e.getFieldDirection()==BossEnemy.FieldDirection.LEFT?ChargeType.NEGATIVE:ChargeType.POSITIVE); ability(b,AbilityRegistry.FIELD_IMPULSE_ID); action="impulso"; }
+                case POLARITY -> {
+                    if(b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.REPULSION_PULSE_ID))) {
+                        b.setHeroChargeType(e.getChargeType()); ability(b,AbilityRegistry.REPULSION_PULSE_ID); action="pulso";
+                    } else { b.setHeroChargeType(opposite(e.getChargeType())); b.performPlayerAttack(); action="golpe na recarga"; }
+                }
+                case FIELD -> {
+                    b.setHeroChargeType(e.getFieldDirection()==BossEnemy.FieldDirection.LEFT?ChargeType.NEGATIVE:ChargeType.POSITIVE);
+                    if(b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.FIELD_IMPULSE_ID))) { ability(b,AbilityRegistry.FIELD_IMPULSE_ID); action="impulso"; }
+                    else { b.performPlayerAttack(); action="golpe na recarga"; }
+                }
                 default -> {
                     b.setHeroChargeType(ChargeType.NEUTRAL);
                     if(cycle==BossEnemy.PotentialCycle.DISCHARGE) { ability(b,AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID); action="escudo"; }
@@ -224,6 +233,7 @@ class CombatBalanceChecks {
         b.setHeroChargeType(ChargeType.NEUTRAL);
         ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
         assertFalse(e.isMechanicDemonstrated());
+        b.performGrounding(); round(b);
         b.setHeroChargeType(e.getChargeType());
         ability(b,AbilityRegistry.REPULSION_PULSE_ID); round(b);
         assertEquals(BossEnemy.Phase.FIELD,e.getPhase());
@@ -232,7 +242,9 @@ class CombatBalanceChecks {
         assertFalse(e.isMechanicDemonstrated());
         for(int i=0;i<3 && e.getPhase()==BossEnemy.Phase.FIELD;i++){
             b.setHeroChargeType(e.getFieldDirection()==BossEnemy.FieldDirection.LEFT?ChargeType.NEGATIVE:ChargeType.POSITIVE);
-            ability(b,AbilityRegistry.FIELD_IMPULSE_ID); round(b);
+            if(b.isAbilityAvailable(AbilityRegistry.get(AbilityRegistry.FIELD_IMPULSE_ID))) ability(b,AbilityRegistry.FIELD_IMPULSE_ID);
+            else b.performPlayerAttack();
+            round(b);
         }
         assertEquals(BossEnemy.Phase.POTENTIAL,e.getPhase());
         assertEquals(BossEnemy.PotentialCycle.PREPARATION,e.getPotentialCycle());
