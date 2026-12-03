@@ -807,7 +807,7 @@ public class ExplorationController {
         chapterProgress.moveCoulombPylon(rail, approach ? -1 : 1);
         var after = chapterProgress.getCorridor();
         if (before.equals(after)) {
-            hud.showCeramicAction("Último encaixe. E afasta · Shift+E aproxima.");
+            hud.showCeramicAction("Último encaixe.");
             return true;
         }
         zoneManager.refreshCoulombCorridor();
