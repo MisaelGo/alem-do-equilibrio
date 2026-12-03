@@ -332,6 +332,7 @@ class CombatBalanceChecks {
         turns+=common(h,new UnstableConductor(601),profile,true);
         turns+=common(h,new CorruptedDipole(602,ChargeType.POSITIVE),profile,true);
         float before=h.getHealth();
+        p.learn(KnowledgeTopic.KNOW_POTENTIAL); p.completeRuinsSeal(0); p.completeRuinsSeal(1);
         assertTrue(p.activateRuinsMonolith()); CombatBalance.healRegular(h);
         p.completeQuiz(KnowledgeTopic.KNOW_POTENTIAL); Merchant.restoreEarnedRewards(h,p);
         turns+=common(h,new UnstableConductor(603),profile,true);
