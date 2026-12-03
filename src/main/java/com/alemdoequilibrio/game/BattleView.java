@@ -1744,14 +1744,14 @@ public class BattleView {
         if (enemy instanceof BossEnemy) {
             return "Guardiao da Ruptura bloqueia a Camara! Observe a fase antes de agir.";
         } else if (enemy instanceof WanderingSpark) {
-            return "Faisca Errante surgiu no caminho! Escolha uma acao.";
+            return "Faísca Errante surgiu no caminho! Escolha uma acao.";
         } else if (enemy instanceof UncontrolledCharge uncharged) {
             String sign = (uncharged.getChargeType() == ChargeType.POSITIVE) ? "POSITIVA (+)" : "NEGATIVA (-)";
             return "Carga Descontrolada " + sign + " detectada! Ajuste sua polaridade.";
         } else if (enemy instanceof CorruptedDipole) {
             return "Dipolo Corrompido bloqueia a trilha! Ele alterna o sinal a cada turno.";
         } else if (enemy instanceof UnstableConductor) {
-            return "Condutor Instavel no caminho! Ele acumula energia para descarregar.";
+            return "Condutor Instável no caminho! Ele acumula energia para descarregar.";
         }
         return enemy.getName() + " bloqueia o caminho!";
     }
@@ -1973,7 +1973,7 @@ public class BattleView {
         } else if (enemy instanceof UnstableConductor conductor) {
             analysis = "ANALISE: Condutor " + (conductor.hasStoredEnergy() ? "SOBRECARREGADO (use Escudo!)." : "carregando energia.");
         } else {
-            analysis = "ANALISE: Faisca sem polaridade fixa (HP " + Math.round(enemy.getHealth()) + ").";
+            analysis = "ANALISE: Faísca sem polaridade fixa (HP " + Math.round(enemy.getHealth()) + ").";
         }
 
         telegraphTextLabel.setText(analysis);
