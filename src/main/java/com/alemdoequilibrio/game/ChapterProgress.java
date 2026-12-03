@@ -37,6 +37,31 @@ public class ChapterProgress {
 
     private CoulombCorridorPuzzle corridor = CoulombCorridorPuzzle.initial();
 
+    private int ruinsSealsCompleted;
+    private boolean ruinsMonolithActivated;
+    public int getRuinsSealsCompleted() { return ruinsSealsCompleted; }
+    public boolean ruinsStabilized() { return ruinsSealsCompleted == 2; }
+    public boolean completeRuinsSeal(int pair) {
+        if (!hasLearned(KnowledgeTopic.KNOW_POTENTIAL) || pair != ruinsSealsCompleted || pair >= 2) return false;
+        ruinsSealsCompleted++;
+        reachCheckpoint(ExplorationZone.EQUIPOTENTIAL_RUINS);
+        return true;
+    }
+    public boolean isRuinsMonolithActivated() { return ruinsMonolithActivated; }
+    public boolean activateRuinsMonolith() {
+        if (!ruinsStabilized()) return false;
+        reachCheckpoint(ExplorationZone.EQUIPOTENTIAL_RUINS);
+        if (ruinsMonolithActivated) return false;
+        ruinsMonolithActivated = true;
+        return true;
+    }
+    public void restoreRuins(int completed, boolean monolith) {
+        if (completed < 0 || completed > 2 || (completed > 0 && !hasLearned(KnowledgeTopic.KNOW_POTENTIAL))
+                || (monolith && completed != 2)) throw new IllegalArgumentException("Progresso inválido das Ruínas");
+        ruinsSealsCompleted = completed;
+        ruinsMonolithActivated = monolith;
+    }
+
     private int fieldSectorsCompleted;
 
     public int getFieldSectorsCompleted() { return fieldSectorsCompleted; }
@@ -459,6 +484,8 @@ public class ChapterProgress {
             );
         }
 
+        ruinsSealsCompleted = 0;
+        ruinsMonolithActivated = false;
         fieldSectorsCompleted = 0;
         corridor = CoulombCorridorPuzzle.initial();
         this.crossroadsEliaConsulted = false;
