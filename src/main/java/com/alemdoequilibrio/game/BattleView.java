@@ -1771,7 +1771,7 @@ public class BattleView {
             return switch (boss.getPhase()) {
                 case POLARITY -> "Cargas iguais se repelem. Selecione " + boss.getChargeType().getSymbol()
                         + " e use Pulso de Repulsão. " + (boss.isMechanicDemonstrated() ? "Proteção rompida." : "Proteção obrigatória.");
-                case FIELD -> "F = qE. Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
+                case FIELD -> "Campo " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "→" : "←")
                         + ". Use carga " + (boss.getFieldDirection() == BossEnemy.FieldDirection.RIGHT ? "+" : "−")
                         + " para impulsionar o herói →. " + (boss.isMechanicDemonstrated() ? "Mecânica cumprida." : "Proteção obrigatória.");
                 case POTENTIAL -> switch (boss.getPotentialCycle()) {
@@ -1787,7 +1787,7 @@ public class BattleView {
             if (charged.getChargeType() == ChargeType.POSITIVE) {
                 return "LEITURA: Carga Positiva (+). Carga oposta favorece golpe; igual favorece Pulso.";
             } else if (charged.getChargeType() == ChargeType.NEGATIVE) {
-                return "LEITURA: Carga Negativa (-). Golpe com carga oposta é favorecido.";
+                return "LEITURA: Carga Negativa (-). Carga oposta favorece golpe; igual favorece Pulso.";
             }
         } else if (enemy instanceof UnstableConductor conductor) {
             if (conductor.hasStoredEnergy()) {
@@ -1996,7 +1996,7 @@ public class BattleView {
 
         groundingActiveThisRound = true;
         stanceStatusLabel.setText("POSTURA: ATERRADO");
-        telegraphTextLabel.setText("Heroi conectou aterramento ao solo e aguardou a acao inimiga.");
+        telegraphTextLabel.setText("Aterramento: carga neutra e proteção nesta rodada.");
         playGroundingAnimation();
         playSfxModulated(SFX_DISCHARGE, 0.20, -0.35, 0.72);
 

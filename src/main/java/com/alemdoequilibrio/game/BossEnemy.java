@@ -46,7 +46,7 @@ public class BossEnemy extends Enemy {
         boolean correct = favorableField(charge);
         if (correct) {
             demonstrated = true;
-            feedback = "F = qE: força favorável! Impulso amplificado.";
+            feedback = "Força na direção do Guardião! Impulso amplificado.";
         } else {
             feedback = phase == Phase.FIELD ? "Impulso comum. A força deve apontar para o Guardião." : "Impulso sem bônus nesta fase.";
         }

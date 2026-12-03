@@ -43,7 +43,7 @@ Os subordinados são criaturas fortalecidas pela energia das anomalias, empregad
 | Dipolo Corrompido | DIPOLE | Vale, Planalto, Ruínas | Impede investigação; alterna polaridade a cada ataque no modelo fictício | ENEMY_DIPOLE_INTRO |
 | Guardião da Ruptura | Estado próprio | Câmara | Antagonista; três estágios e controle de energia | GUARDIAN_INTRO |
 
-Os nomes permanecem os mesmos; somente a grafia de Faísca e Instável recebeu acentos. Introdução de espécie é independente de ID individual, sinal e região. Falas não pressupõem encontros anteriores nem revelam o nome do líder. Continuam coerentes após a vitória: subordinados podem continuar existindo, mas a operação central foi interrompida.
+As regras atuais de combate e recuperação estão detalhadas em BALANCEAMENTO_CAPITULO_1.md e INTEGRACAO_FINAL_CAPITULO_1.md. Os nomes permanecem os mesmos; somente a grafia de Faísca e Instável recebeu acentos. Introdução de espécie é independente de ID individual, sinal e região. Falas não pressupõem encontros anteriores nem revelam o nome do líder. Continuam coerentes após a vitória: subordinados podem continuar existindo, mas a operação central foi interrompida.
 
 ## Mistérios intencionais
 

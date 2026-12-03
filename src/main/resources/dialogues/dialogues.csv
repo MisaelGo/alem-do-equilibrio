@@ -134,7 +134,7 @@ ION_QUIZ_I;Íon;Reveja o que aprendeu e tente novamente. Vamos começar?
 ION_SUCCESS_I;Íon;Muito bem! Você conquistou o Pulso de Repulsão.
 ION_SUCCESS_I;Herói;Como posso usá-lo?
 ION_SUCCESS_I;Íon;No seu turno, escolha uma carga positiva ou negativa igual à do inimigo. Abra Técnicas e selecione Pulso de Repulsão.
-ION_SUCCESS_I;Íon;A repulsão fortalece a técnica e pode interromper um ataque. O inimigo precisa de um turno para recuperar o ritmo antes de ser interrompido novamente.
+ION_SUCCESS_I;Íon;A repulsão fortalece a técnica e pode interromper um ataque. Inimigos comuns precisam de um turno para recuperar o ritmo antes de serem interrompidos novamente.
 ION_SUCCESS_I;Herói;Vou me lembrar disso.
 ION_SUCCESS_I;Íon;Continue aprendendo. Nos veremos adiante.
 ION_FAILURE_I;Íon;Hm... ainda não.
