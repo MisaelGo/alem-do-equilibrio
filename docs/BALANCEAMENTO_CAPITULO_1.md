@@ -41,11 +41,11 @@ Fronteira: 0; Trilha: 4; Encruzilhada: 3; Vale: 2; Planalto: 4; Ruínas: 2; Câm
 
 Vida 100. Limites 66,6667 e 33,3333 exigem demonstração antes de transitar. Proteções não são erros nem imunidade eterna. O dano aplicado é limitado ao HP disponível da fase. O HUD usa diferença de HP e informa proteção; não anuncia dano não aplicado. Transição suprime reação extra.
 
-1. Escolher carga igual ao sinal atual e Pulso: 18, interrompe a reação. Repetir observando sinal; duas ações chegam a 66,67 e iniciam FIELD.
-2. Herói à esquerda, Guardião à direita. Campo esquerdo exige carga negativa, campo direito positiva, pois F=qE. Impulso favorável 24; duas ações chegam a 33,33. Reação de campo 8 (6 se neutro); direção alterna após a reação.
+1. Escolher carga igual ao sinal atual e Pulso: 18, interrompe a reação. Durante a recarga, usar golpe básico com carga oposta; duas ações chegam a 66,67 e iniciam FIELD.
+2. Herói à esquerda, Guardião à direita. Campo esquerdo exige carga negativa, campo direito positiva, pois F=qE. Impulso favorável 24, seguido de golpe básico na recarga; duas ações chegam a 33,33. Reação de campo 8 (6 se neutro); direção alterna após a reação.
 3. Preparação: golpe normal sofre redução a 25%. Descarga anunciada: Escudo, 18/2=9 de dano recebido, abre vulnerabilidade. Um contra-ataque integral; se necessário repete ciclo. Sem Escudo, a descarga não abre vulnerabilidade. A proteção não permite reduzir HP abaixo de 1 antes de uma vulnerabilidade legítima.
 
-Sequência estratégica observada no CI: pulso/pulso/impulso/impulso/golpe/escudo/golpe/golpe/escudo/golpe. HP do chefe por ação: 82, 66,67, 42,67, 33,33, 29,83, 29,83, 15,83, 12,33, 12,33, 0. HP final 74. 10 ações; 8 + 9 + 9 de dano recebido. Erros deliberados de golpe neutro em lugar da técnica levaram a 11 ações e HP 67. Ataque básico sem demonstrar polaridade acaba em derrota; teste de nova tentativa preserva habilidades e progresso.
+Sequência estratégica observada no CI: pulso/golpe/impulso/golpe/golpe/escudo/golpe/golpe/escudo/golpe. HP do chefe por ação: 82, 66,67, 42,67, 33,33, 29,83, 29,83, 15,83, 12,33, 12,33, 0. HP final 74. 10 ações; 8 + 9 + 9 de dano recebido. Erros deliberados de golpe neutro em lugar da técnica levaram a 11 ações e HP 67. Ataque básico sem demonstrar polaridade acaba em derrota; teste de nova tentativa preserva habilidades e progresso.
 
 ## Simulações executadas
 
@@ -73,3 +73,7 @@ Atualizar as explicações de golpe de aproximação, Pulso com mesma carga não
 
 ## Validação e limites
 Testes anteriores mantidos; expectativas numéricas de CombatScenarioChecks atualizadas apenas para regras deliberadamente modificadas. Novos testes cobrem matriz, técnicas, aterramento, Condutor/Dipolo, cura, flag persistente, perfis, jornada e morte. Nenhuma fusão de branches. A execução JavaFX interativa, percepção de dificuldade, medição de distâncias e teste manual de cada rota permanecem necessários; não foram realizados nesta sessão.
+
+## Recarga individual de técnicas
+
+A partir de feature/recarga-habilidades: Pulso e Impulso bloqueiam a próxima rodada do jogador; Escudo bloqueia as duas seguintes. Todas começam disponíveis, são independentes e a contagem avança somente após o turno inimigo (inclusive quando interrompido). Ataque, aterramento, análise e polaridade mantêm seus custos anteriores. Tentativa durante recarga não consome turno nem aplica efeito. O estado pertence ao BattleController e não ao registro compartilhado ou save. A interface desabilita as técnicas em recarga, mostra a quantidade restante e o menu principal informa quantas estão prontas. Íon explica os intervalos ao entregar as técnicas. O ciclo de descarga do Guardião permite o Escudo nas rodadas 6 e 9, com duas ações entre elas. Simulação de 10 ações, HP final 74, observada no CI 47200203510 após a adaptação dos testes. As três provas e os valores de dano permanecem inalterados.
