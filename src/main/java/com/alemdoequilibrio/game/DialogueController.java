@@ -327,6 +327,26 @@ public class DialogueController {
         );
     }
 
+    /** Diálogo alternativo que preserva a identidade e a área do interlocutor. */
+    public void startDialogue(String dialogueId, Interactable source) {
+        Objects.requireNonNull(source);
+        startDialogue(new SceneryInteractable(source.getInteractionName(), dialogueId,
+                source.getX(), source.getY(), source.getWidth(), source.getHeight()));
+    }
+
+    static String resolveSpeaker(String speaker, Interactable source) {
+        if (speaker == null || !"Soldado".equalsIgnoreCase(speaker.trim()) || source == null) return speaker;
+        return switch (source.getDialogueId()) {
+            case "PROTON_SOLDIER" -> "Soldado Próton";
+            case "ELECTRON_SOLDIER" -> "Soldado Elétron";
+            default -> switch (source.getInteractionName().trim().toLowerCase(java.util.Locale.ROOT)) {
+                case "soldado próton" -> "Soldado Próton";
+                case "soldado elétron" -> "Soldado Elétron";
+                default -> speaker;
+            };
+        };
+    }
+
     private void startDialogueById(
             String dialogueId) {
 
@@ -397,7 +417,7 @@ public class DialogueController {
                 );
 
         String speaker =
-                line.getSpeaker();
+                resolveSpeaker(line.getSpeaker(), currentInteractable);
 
         /*
          * Narração continua sem nome e sem retrato.
@@ -439,7 +459,7 @@ public class DialogueController {
         );
 
         dialogueLabel.setText(line.getText());
-            fitDialogueBox();
+        fitDialogueBox();
     }
 
     private void fitDialogueBox() {
@@ -510,7 +530,7 @@ public class DialogueController {
         String normalized =
                 speaker
                         .trim()
-                        .toLowerCase();
+                        .toLowerCase(java.util.Locale.ROOT);
 
         return switch (normalized) {
 

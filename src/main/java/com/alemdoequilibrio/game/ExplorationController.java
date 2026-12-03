@@ -790,7 +790,7 @@ public class ExplorationController {
         chapterProgress.moveCoulombPylon(rail, approach ? -1 : 1);
         var after = chapterProgress.getCorridor();
         if (before.equals(after)) {
-            hud.showCeramicAction("Último encaixe. E afasta · Shift+E aproxima.");
+            hud.showCeramicAction("Último encaixe.");
             return true;
         }
         zoneManager.refreshCoulombCorridor();
@@ -1093,9 +1093,9 @@ public class ExplorationController {
                     factionCrossroadsAlternateDialogue(npc, chapterProgress);
             if (alternateDialogue != null) {
                 if (dialogueController.hasDialogue(alternateDialogue)) {
-                    if ("SOLDIER_CONFLICT_RESOLUTION".equals(alternateDialogue)) {
-                        dialogueController.startDialogue(new SceneryInteractable(npc.getName(), alternateDialogue,
-                                npc.getX(), npc.getY(), npc.getWidth(), npc.getHeight()));
+                    if ("SOLDIER_CONFLICT_RESOLUTION".equals(alternateDialogue)
+                            || "SOLDIER_PEACEFUL".equals(alternateDialogue)) {
+                        dialogueController.startDialogue(alternateDialogue, npc);
                     } else {
                         dialogueController.startDialogue(alternateDialogue);
                     }

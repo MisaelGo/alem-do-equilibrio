@@ -63,7 +63,7 @@ class FieldPlateauScenarioChecks {
         }
     }
     @Test
-    void enemiesAndMonolithApproachAreAccessibleFromTheEntrance() {
+    void enemiesAndFormerMonolithAreaAreAccessibleFromTheEntrance() {
         CollisionManager collisions = new CollisionManager();
         collisions.loadZone(ExplorationZone.FIELD_PLATEAU, List.of());
         int[][] targets = {
@@ -71,7 +71,7 @@ class FieldPlateauScenarioChecks {
                 {FieldPlateauLayout.DIPOLE_X, FieldPlateauLayout.DIPOLE_Y},
                 {FieldPlateauLayout.CONDUCTOR_X, FieldPlateauLayout.CONDUCTOR_Y},
                 {FieldPlateauLayout.CHARGE_X, FieldPlateauLayout.CHARGE_Y},
-                {FieldPlateauLayout.MONOLITH_CHECKPOINT_X, FieldPlateauLayout.MONOLITH_CHECKPOINT_Y}
+                {2700, 1420} // former monolith approach remains accessible
         };
         // Sample the configuration space of a full-sized hero on a 20 px grid.
         int cols = (int) ZoneManager.WORLD_WIDTH / 20;
@@ -104,5 +104,27 @@ class FieldPlateauScenarioChecks {
         for (var decoration : FieldPlateauLayout.DECORATIONS) {
             assertNotNull(getClass().getResource("/images/" + decoration.image()));
         }
+    }
+    @Test void removedDecorationsLeaveNoInvisibleBases() {
+        assertTrue(FieldPlateauLayout.DECORATIONS.stream().allMatch(d -> d.image().equals("tile_field_plateau_rock.png")));
+        var collisions = new CollisionManager();
+        collisions.loadZone(ExplorationZone.FIELD_PLATEAU, List.of());
+        for (int[] point : new int[][]{{460,1416},{600,1424},{2720,1410}}) {
+            assertFalse(collisions.collides(point[0],point[1],1,1), "Former decoration: " + java.util.Arrays.toString(point));
+        }
+        for (var sector : PlanaltoSectors.ALL) for (var pylon : FieldPlateauLayout.pylons(sector)) {
+            var b = pylon.base();
+            assertEquals(44.0, b.getWidth());
+            assertEquals(16.0, b.getHeight());
+            assertEquals(pylon.footY(), b.getMaxY());
+            assertTrue(collisions.collides(b.getMinX(),b.getMinY(),b.getWidth(),b.getHeight()));
+        }
+    }
+
+    @Test void redObeliskDepthUsesFootAndHorizontalOverlap() {
+        assertTrue(ZoneManager.plateauRedObeliskOccludes(980, 1400, 1000, 1492, 100));
+        assertFalse(ZoneManager.plateauRedObeliskOccludes(980, 1492, 1000, 1492, 100));
+        assertFalse(ZoneManager.plateauRedObeliskOccludes(900, 1400, 1000, 1492, 100));
+        assertFalse(ZoneManager.plateauRedObeliskOccludes(980, 1300, 1000, 1492, 100));
     }
 }
