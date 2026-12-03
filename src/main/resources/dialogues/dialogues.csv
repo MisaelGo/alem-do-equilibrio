@@ -260,17 +260,7 @@ ION_INTRO_III;Íon;Você chegou mais longe do que muitos imaginavam. Estamos per
 ION_INTRO_III;Herói;E ainda falta o Guardião.
 ION_INTRO_III;Íon;Por isso nossa última troca importa tanto. Quero saber se você entendeu o potencial, o trabalho elétrico e os caminhos que percorreu.
 ION_INTRO_III;Íon;São quatro perguntas. Acerte pelo menos três e eu lhe ensino minha última técnica. Preparado?
-POST_BOSS_ENDING;Narração;Com o Fragmento recuperado, os pulsos da Câmara perdem intensidade. As anomalias elétricas da região começam a diminuir.
-POST_BOSS_ENDING;Narração;Mais tarde, o herói retorna à Encruzilhada. Sera envia notícias a Nilo, que se reúne com Mara e Élia para examinar o Fragmento.
-POST_BOSS_ENDING;Élia;As medições estão voltando ao normal. As descargas diminuíram dos dois lados.
-POST_BOSS_ENDING;Mara;Então estávamos procurando culpados no lugar errado. Não havia prova de que os Elétrons provocaram isso.
-POST_BOSS_ENDING;Élia;Nem de que os Prótons sabotaram nossas regiões. Podemos comparar nossos registros juntos.
-POST_BOSS_ENDING;Mara;Podemos. Ainda temos muito a reconstruir.
-POST_BOSS_ENDING;Nilo;O desaparecimento do Fragmento era a pista que faltava. Agora sabemos que sua corrupção alimentava as anomalias daqui. Mas ainda não sabemos quem ou o que a provocou.
-POST_BOSS_ENDING;Herói;Quando toquei nele, senti a mesma coisa que senti antes de chegar a Eletéria. Será que existe um caminho de volta?
-POST_BOSS_ENDING;Nilo;É possível. Os registros do Núcleo do Equilíbrio falam de outros Fragmentos. Este é apenas o primeiro.
-POST_BOSS_ENDING;Herói;Então vou encontrá-los. Talvez assim eu descubra como voltar para casa.
-POST_BOSS_ENDING;Narração;A primeira região recupera parte de seu equilíbrio. Em algum lugar de Eletéria, outros Fragmentos ainda aguardam.
+POST_BOSS_ENDING;Narração;O primeiro Fragmento foi recuperado. Outros ainda aguardam. A jornada continua.
 COULOMB_MONOLITH_INTERACTION;Herói;Tem um desenho dos trilhos na pedra. Cada torre e seu quadradinho formam um par. O desenho trata as cargas como pontos e despreza a influência do outro trilho.
 COULOMB_MONOLITH_INTERACTION;Herói;Aqui está a conta do sensor: F = k · |q₁q₂| / r². O r é a distância entre as cargas do par. Se eu dobrar essa distância, a força cai para um quarto.
 COULOMB_MONOLITH_INTERACTION;Herói;Reconheço esse símbolo. Posso registrar aqui o caminho que percorri.
@@ -327,10 +317,18 @@ GUARDIAN_INTRO;Guardião;Eu protegia o equilíbrio. Agora algo dentro do Fragmen
 GUARDIAN_INTRO;Herói;Então preciso libertar o Fragmento.
 GUARDIAN_INTRO;Guardião;Não se aproxime. A ruptura muda de forma. Você terá de resistir às três etapas do meu poder.
 GUARDIAN_INTRO;Herói;Aprendi a lidar com as cargas, os campos e o potencial. Não vim até aqui para desistir.
-GUARDIAN_DEFEATED;Narração;O Guardião cai. As descargas ao redor do Fragmento começam a enfraquecer.
-GUARDIAN_DEFEATED;Herói;A passagem à direita se abriu. O Fragmento deve estar na próxima sala.
+GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia.
+GUARDIAN_DEFEATED;Herói;A passagem se abriu. Ainda preciso encontrar o Fragmento.
 FRAGMENT_LOCKED;Herói;O Guardião ainda protege a passagem para o Fragmento. Preciso derrotá-lo primeiro.
-FRAGMENT_RECOVERED;Narração;Ao tocar o Fragmento, o herói sente a mesma vibração da luz que o trouxe a Eletéria.
-FRAGMENT_RECOVERED;Herói;É a mesma sensação daquela noite... Talvez Nilo estivesse certo.
+FRAGMENT_RECOVERED;Narração;Ao tocar o Fragmento, o herói reconhece a mesma luz daquela noite em seu mundo.
+FRAGMENT_RECOVERED;Herói;Então existe uma ligação. Talvez eu ainda consiga voltar para casa.
 CHAMBER_MONOLITH_INTERACTION;Herói;Um último lugar seguro antes do Guardião. Preciso recuperar minhas forças.
 CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
+
+FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o ar repousa. Uma luz serena envolve o antigo santuário.
+FRAGMENT_SANCTUARY_INTRO;Herói;Aqui... até o silêncio parece diferente.
+FINAL_WHITE_EXIT;Herói;Essa luz... não sei aonde leva. Mas agora tenho uma pista.
+CHAPTER_EPILOGUE;Narração;As anomalias começam a ceder, confirmando a pista de Nilo. Na Encruzilhada, Prótons e Elétrons têm uma razão para deixar as acusações de lado.
+CHAPTER_EPILOGUE;Narração;O primeiro Fragmento foi recuperado. Outros ainda aguardam.
+NEXT_CHAPTER_MESSAGE;Narração;O equilíbrio começa a voltar. A jornada continua.
+SANCTUARY_EXIT_NEED_FRAGMENT;Herói;Ainda não. O Fragmento está aqui. Não posso partir sem ele.

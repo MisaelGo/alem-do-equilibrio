@@ -1312,7 +1312,8 @@ public class ExplorationController {
     private void advanceSanctuaryEnding(String id) {
         startChamberDialogue(id);
         if (!dialogueController.isOpen()) {
-            if ("CHAPTER_EPILOGUE".equals(id)) advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
+            if ("FINAL_WHITE_EXIT".equals(id)) advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+            else if ("CHAPTER_EPILOGUE".equals(id)) advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
             else finishSanctuaryEnding();
         }
     }
@@ -1344,11 +1345,14 @@ public class ExplorationController {
             resetKeys();
             hud.showCeramicAction("Recupere o Fragmento antes de atravessar a saída.");
             updateCamera();
+            startChamberDialogue("SANCTUARY_EXIT_NEED_FRAGMENT");
+            if (dialogueController.isOpen()) onDialogueStarted.run();
             return true;
         }
+        if (chapterProgress.isChapterCompleted()) return false;
         if (chapterProgress.crossFinalWhiteExit()) onProgressChanged.run();
         resetKeys();
-        advanceSanctuaryEnding("CHAPTER_EPILOGUE");
+        advanceSanctuaryEnding("FINAL_WHITE_EXIT");
         if (dialogueController.isOpen()) onDialogueStarted.run();
         else if (chapterProgress.isChapterCompleted()) {
             endingJustCompleted = false;
@@ -1481,6 +1485,7 @@ public class ExplorationController {
                     onProgressChanged.run();
                     return;
                 }
+                case "FINAL_WHITE_EXIT" -> { advanceSanctuaryEnding("CHAPTER_EPILOGUE"); return; }
                 case "CHAPTER_EPILOGUE" -> { advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE"); return; }
                 case "NEXT_CHAPTER_MESSAGE" -> { finishSanctuaryEnding(); return; }
                 case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {

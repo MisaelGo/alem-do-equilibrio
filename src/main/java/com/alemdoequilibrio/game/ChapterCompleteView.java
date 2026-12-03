@@ -27,12 +27,7 @@ public class ChapterCompleteView {
         Label title = label("ALÉM DO EQUILÍBRIO", 42, "#f3dfaa");
         Label chapter = label("Capítulo I concluído", 30, "#e4f4ef");
         Label fragment = label("◆  Primeiro Fragmento recuperado  ◆", 23, "#e4c67e");
-        Label narrative = label("As anomalias começam a ceder. O caminho para casa ainda é um mistério.", 19, "#c4d8db");
-        narrative.setWrapText(true);
-        narrative.setMaxWidth(620);
-        narrative.setAlignment(Pos.CENTER);
-        narrative.setTextAlignment(javafx.scene.text.TextAlignment.CENTER);
-        Label continuation = label("A aventura continuará em Eletéria.", 17, "#9bbdbf");
+        Label continuation = label("Continua no próximo capítulo...", 19, "#c4d8db");
         Button explore = button("Continuar explorando", onReturnToExploration);
         Button menu = button("Voltar ao menu", onMenu);
         HBox actions = new HBox(18, explore, menu);
@@ -50,7 +45,7 @@ public class ChapterCompleteView {
             emblem.setPreserveRatio(true);
             panel.getChildren().add(emblem);
         } catch (RuntimeException ignored) { }
-        panel.getChildren().addAll(title, chapter, fragment, narrative, continuation, actions);
+        panel.getChildren().addAll(title, chapter, fragment, continuation, actions);
         StackPane root = new StackPane(panel);
         root.setStyle("-fx-background-color: radial-gradient(center 50% 42%, radius 75%, #344c54, #0b141e);");
         scene = new Scene(root, 1280, 720);
