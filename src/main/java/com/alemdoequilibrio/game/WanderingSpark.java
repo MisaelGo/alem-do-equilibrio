@@ -16,6 +16,8 @@ public class WanderingSpark extends Enemy {
      *
      * @param enemyId identificador unico desta instancia
      */
+    @Override protected float calculateTurnDamage() { return 5; }
+
     public WanderingSpark(int enemyId) {
         super(enemyId, NAME, LEVEL, INITIAL_HEALTH);
     }
