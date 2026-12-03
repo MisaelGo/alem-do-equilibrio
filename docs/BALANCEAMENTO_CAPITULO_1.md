@@ -1,5 +1,7 @@
 # Balanceamento do Capítulo I — Além do Equilíbrio
 
+**Atenção:** as seções iniciais registram o histórico de balanceamento. A especificação vigente encontra-se em “Balanceamento final aprovado”, ao fim deste documento.
+
 Base auditada: e70e32ff57d0a50b228e15c7fecd0dd1cbef84d7. Objetivo: estudantes sem experiência em RPG devem conseguir aprender por tentativa informada, com vantagem real para leitura de cargas e das técnicas. Não confundir regras fictícias de dano com leis universais de Física.
 
 ## Diagnóstico e parâmetros
@@ -81,3 +83,27 @@ A partir de feature/recarga-habilidades: Pulso e Impulso bloqueiam a próxima ro
 ## Analisar como ação estratégica
 
 Antes da análise, o HUD mostra HP, inimigo desconhecido, retrato em silhueta, polaridade ? e artes de campo sem informação específica. Previsões de dano, sinergias, fase e estados do inimigo permanecem ocultos. Os sprites reais na arena e as consequências observáveis de golpes são mantidos como pistas visuais, não como leitura confirmada. Analisar usa a ação do jogador sem atacar. O herói observa em guarda, reduzindo pela metade o dano recebido nessa rodada, sem mudar sua polaridade nem remover instabilidade. O inimigo executa seu turno normalmente. A guarda não substitui o Escudo na fase final do Guardião. A análise revela nome, retrato, carga e padrão; a leitura acompanha as mudanças até o fim da batalha. Não é obrigatória, não pode ser repetida na mesma batalha e não é salva. A rodada de análise avança recargas como outra rodada completa. Nilo ensina o custo e benefício. A primeira versão, sem guarda, venceu o Guardião em 11 ações com 67 HP (CI 47201293555), mas uma rota extensa com análise de todos os inimigos chegou às Ruínas com apenas 9 HP e sofreu derrota (CI 47201484527). Foi adicionada a guarda temporária para que o custo de uma ação continue real sem tornar a leitura excessivamente punitiva. Sem análise, o combate continua possível. Valores de dano e proteções preservados.
+
+## Balanceamento final aprovado
+
+Restrições do usuário: não mover, reordenar, remover ou substituir inimigos existentes; acrescentar exclusivamente um Condutor Instável antes da Câmara; manter cura, checkpoints e derrota; HUD compacto, sem novos painéis. Implementado sobre a branch de recarga e análise, sem merge.
+
+| Regra | Valor vigente |
+|---|---|
+| Golpe básico | 11 igual, 14 normal, 19 oposta |
+| Pulso | 12 igual com interrupção, 6 demais; recarga 1 |
+| Impulso comum | 18 normal, 26 oposta; recarga 1 |
+| Escudo | 80% por 2 turnos inimigos, preserva carga, limpa e impede instabilidade; recarga 2 rodadas após uso |
+| Aterramento | 50% por 1 turno, neutraliza e limpa instabilidade anterior, não impede nova |
+| Análise | uma ação por batalha, 50% de guarda; informações atualizadas após revelar |
+| Instabilidade | +4 por até 2 golpes com dano, renovação sem acumular; termina com batalha/limpeza |
+| Dano carregado comum | base-3 mesma carga (mínimo 1), base-2 neutro, base+1 oposta |
+| Guardião | 100 HP e 3 fases; Pulso 18/8, Impulso 24/10, descarga 25 (5 com Escudo), aplica instabilidade sem Escudo |
+| Monólitos | 50 HP regulares, Câmara 100%, uso único mantido |
+| Ambiente | cerâmica 0, madeira/barreira 8, metal 16, intervalo 900 ms |
+
+A guarda de análise/aterramento não acumula com Escudo. Escudo perde uma rodada ao concluir o turno inimigo mesmo sem dano e não é consumido pelo primeiro golpe; termina ao finalizar batalha. HUD usa o indicador existente: INSTÁVEL · +4 · 2x e ESCUDO · 2R · -80%; valores fracionários exibidos com uma casa decimal. Dicas descrevem estado e campo, tornam-se explícitas após dois erros; nenhum requisito pedagógico do chefe removido. Escudo pode ser usado na preparação ou na própria descarga, desde que ainda ativo ao receber o golpe.
+
+Novo inimigo 603, Condutor Instável, coordenadas 1690,280 nas Ruínas, na galeria de saída. Aparece após conclusão do diálogo de recompensa do Escudo, inclusive ao carregar o mapa; não duplica nem reaparece se derrotado até o reset normal de derrota. Os 15 inimigos anteriores não foram movidos; total 16 comuns + Guardião. Novo encontro é opcional, sem criar bloqueio de progressão. Coordenada incluída no teste de conectividade do mapa com colisões e tamanho real de herói. Derrota e monólitos mantidos intactos.
+
+Validação CI 47207927220 (commit 7b9fdc337375e5ed87b395c6566c75f890a8aa9d): 138 testes, zero falhas, zero erros. Simulação completa com análise nos 16 encontros e exposições representativas de madeira/metal: 58 ações comuns, 10,5 HP antes do monólito das Ruínas, 48,5 HP ao sair após o novo Condutor. Guardião com análise inicial: 11 ações e 78,5 HP. Sem análise: perfis iniciante/intermediário 11 ações e 75 HP; estratégico/explorador 10 ações e 82 HP. Os perfis conhecem estratégias e consultam estados reais; não são observações empíricas de estudantes. O teste de rota sem análise não implica que um jogador sem conhecimento prévio adivinhará as cargas. A rota extensa é apertada, mas viável, e não justificou contrariar a cura aprovada. Velocidade de exploração 200 px/s: 180 px de deslocamento teórico entre danos ambientais de 900 ms, contra tiles de 40 px; não garante fuga de qualquer área extensa. A interação gráfica real, percepção de dificuldade, testes de movimento e colisões em JavaFX permanecem para conferência manual. Nenhuma nova mana, habilidade, recurso ou efeito aleatório.
