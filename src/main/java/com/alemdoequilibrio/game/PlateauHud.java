@@ -61,7 +61,7 @@ final class PlateauHud extends Pane {
     // Coordenadas relativas à arte (incluem as margens transparentes do PNG).
     static Rectangle2D sectorBounds(int i) { return rect(.075 + i * .282, .143, .239, .104); }
     static Rectangle2D chargeBounds(int i) { return rect(.077 + i * .204, .319, .172, .142); }
-    static Rectangle2D goalBounds() { return rect(.080, .535, .840, .132); }
+    static Rectangle2D goalBounds() { return rect(.080, .525, .840, .145); }
     static Rectangle2D vectorBounds() { return rect(.084, .705, .830, .105); }
 
     void updateProgress(int completed, ChargeType charge) {
