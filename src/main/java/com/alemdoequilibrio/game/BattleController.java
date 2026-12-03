@@ -46,6 +46,7 @@ public class BattleController {
     private boolean interruptNextEnemyTurn;
     private boolean lastEnemyTurnInterrupted;
     private int nextInterruptAvailableRound;
+    private String actionFeedback = "";
 
     /**
      * Cria uma batalha sem uma acao automatica de encerramento.
@@ -115,6 +116,24 @@ public class BattleController {
      *
      * @param damage dano causado pelo jogador
      */
+    public void performPlayerAttack() {
+        actionFeedback = CombatBalance.basicFeedback(hero, enemy);
+        performPlayerAttack(CombatBalance.basicDamage(hero, enemy));
+    }
+
+    public void performGrounding() {
+        ensureBattleInProgress();
+        ensureTurn(BattleTurn.PLAYER_TURN);
+        hero.setChargeType(ChargeType.NEUTRAL);
+        hero.activateGrounding();
+        actionFeedback = "Aterramento: carga neutra e defesa neste turno.";
+        performPlayerAttack(0);
+    }
+
+    public String getActionFeedback() { return actionFeedback; }
+    void setActionFeedback(String feedback) { actionFeedback = feedback; }
+    public boolean canInterrupt() { return completedRounds >= nextInterruptAvailableRound; }
+
     public void performPlayerAttack(float damage) {
         ensureBattleInProgress();
         ensureTurn(BattleTurn.PLAYER_TURN);
@@ -150,6 +169,7 @@ public class BattleController {
             );
         }
 
+        actionFeedback = ability.getName();
         ability.execute(this);
 
         if (!enemy.isAlive()) {
@@ -220,6 +240,7 @@ public class BattleController {
      */
     private void updateTemporaryEffects() {
         hero.expireEquipotentialShield();
+        hero.expireGrounding();
     }
 
     private void ensureBattleInProgress() {
@@ -239,6 +260,8 @@ public class BattleController {
     }
 
     private void finishBattle(BattleResult finalResult) {
+        updateTemporaryEffects();
+        hero.clearInstability();
         result = finalResult;
         currentTurn = BattleTurn.FINISHED;
         onBattleFinished.run();
