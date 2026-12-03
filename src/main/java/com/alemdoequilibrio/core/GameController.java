@@ -100,9 +100,8 @@ public class GameController {
 
         chapterCompleteView =
                 new ChapterCompleteView(
-                        () -> changeState(
-                                GameState.EXPLORATION
-                        )
+                        () -> changeState(GameState.EXPLORATION),
+                        () -> changeState(GameState.MENU), resourceManager
                 );
 
         prologueController =
@@ -139,6 +138,7 @@ public class GameController {
 
                         this::saveProgress
                 );
+        explorationController.setOnChapterCompleted(() -> changeState(GameState.CHAPTER_COMPLETE));
     }
 
     /** A prévia isolada do Vale pode ser iniciada com -Dalem.preview.coulomb=true. */
@@ -165,7 +165,7 @@ public class GameController {
             explorationController.restoreAtCheckpoint();
         }
 
-        if (chapterProgress.hasFragmentObtained()) {
+        if (chapterProgress.isChapterCompleted()) {
             changeState(GameState.CHAPTER_COMPLETE);
         } else if (loaded) {
             changeState(GameState.EXPLORATION);
@@ -489,14 +489,8 @@ public class GameController {
 
                 chapterProgress
                         .markBossDefeated();
+                chapterProgress.reachCheckpoint(com.alemdoequilibrio.game.ExplorationZone.FRAGMENT_CHAMBER);
 
-                /*
-                 * C1-053:
-                 * o fragmento e obtido
-                 * ao derrotar o Guardiao.
-                 */
-                chapterProgress
-                        .markFragmentObtained();
             }
 
             explorationController
@@ -519,13 +513,8 @@ public class GameController {
 
             battleResultTransitionScheduled = false;
 
-            changeState(
-                    bossVictory
-                            ? GameState
-                                    .CHAPTER_COMPLETE
-                            : GameState
-                                    .EXPLORATION
-            );
+            changeState(GameState.EXPLORATION);
+            if (bossVictory) explorationController.showGuardianDefeated();
 
             return;
         }

@@ -260,17 +260,17 @@ ION_INTRO_III;Íon;Você chegou mais longe do que muitos imaginavam. Estamos per
 ION_INTRO_III;Herói;E ainda falta o Guardião.
 ION_INTRO_III;Íon;Por isso nossa última troca importa tanto. Quero saber se você entendeu o potencial, o trabalho elétrico e os caminhos que percorreu.
 ION_INTRO_III;Íon;São quatro perguntas. Acerte pelo menos três e eu lhe ensino minha última técnica. Preparado?
-POST_BOSS_ENDING;Herói;Acabou. O Guardião tombou e o núcleo corrompido se acalmou.
-POST_BOSS_ENDING;Élia;Minhas ferramentas confirmam! O campo anômalo e as descargas desapareceram completamente.
-POST_BOSS_ENDING;Mara;Então o epicentro era mesmo este Fragmento. Os nossos registros batiam porque fomos todos atingidos pela mesma fonte externa.
-POST_BOSS_ENDING;Élia;Sim... A culpa pela corrupção da região não foi dos Elétrons. E nem de uma sabotagem dos Prótons.
-POST_BOSS_ENDING;Mara;Estávamos tão obcecados com as nossas diferenças que não vimos a verdadeira ameaça no centro do vale.
-POST_BOSS_ENDING;Nilo;Como eu lhes disse no começo, a natureza não julga e não toma partido. Sinais, atração, campo e potencial apenas respondem às leis imutáveis do universo.
-POST_BOSS_ENDING;Herói;O que quer que tenha corrompido este Fragmento para alterar a conservação do vale, ignorou o equilíbrio de todos vocês.
-POST_BOSS_ENDING;Élia;Mas a anomalia se foi. Você salvou Eletéria, viajante.
-POST_BOSS_ENDING;Herói;Salvei apenas a Fronteira. A luz que me trouxe aqui emanava essa mesma energia. Este é apenas o primeiro Fragmento do Núcleo do Equilíbrio.
-POST_BOSS_ENDING;Mara;Isso significa que há outros espalhados pelo mundo?
-POST_BOSS_ENDING;Herói;Provavelmente. E eu vou guardá-lo comigo até encontrar o próximo. Há muito mais a ser descoberto... e consertado, se eu quiser voltar para casa.
+POST_BOSS_ENDING;Narração;Com o Fragmento recuperado, os pulsos da Câmara perdem intensidade. As anomalias elétricas da região começam a diminuir.
+POST_BOSS_ENDING;Narração;Mais tarde, o herói retorna à Encruzilhada. Sera envia notícias a Nilo, que se reúne com Mara e Élia para examinar o Fragmento.
+POST_BOSS_ENDING;Élia;As medições estão voltando ao normal. As descargas diminuíram dos dois lados.
+POST_BOSS_ENDING;Mara;Então estávamos procurando culpados no lugar errado. Não havia prova de que os Elétrons provocaram isso.
+POST_BOSS_ENDING;Élia;Nem de que os Prótons sabotaram nossas regiões. Podemos comparar nossos registros juntos.
+POST_BOSS_ENDING;Mara;Podemos. Ainda temos muito a reconstruir.
+POST_BOSS_ENDING;Nilo;O desaparecimento do Fragmento era a pista que faltava. Agora sabemos que sua corrupção alimentava as anomalias daqui. Mas ainda não sabemos quem ou o que a provocou.
+POST_BOSS_ENDING;Herói;Quando toquei nele, senti a mesma coisa que senti antes de chegar a Eletéria. Será que existe um caminho de volta?
+POST_BOSS_ENDING;Nilo;É possível. Os registros do Núcleo do Equilíbrio falam de outros Fragmentos. Este é apenas o primeiro.
+POST_BOSS_ENDING;Herói;Então vou encontrá-los. Talvez assim eu descubra como voltar para casa.
+POST_BOSS_ENDING;Narração;A primeira região recupera parte de seu equilíbrio. Em algum lugar de Eletéria, outros Fragmentos ainda aguardam.
 COULOMB_MONOLITH_INTERACTION;Herói;Tem um desenho dos trilhos na pedra. Cada torre e seu quadradinho formam um par. O desenho trata as cargas como pontos e despreza a influência do outro trilho.
 COULOMB_MONOLITH_INTERACTION;Herói;Aqui está a conta do sensor: F = k · |q₁q₂| / r². O r é a distância entre as cargas do par. Se eu dobrar essa distância, a força cai para um quarto.
 COULOMB_MONOLITH_INTERACTION;Herói;Reconheço esse símbolo. Posso registrar aqui o caminho que percorri.
@@ -320,3 +320,17 @@ ION_RUINS_RETRY;Herói;Vou rever o que aprendi e tentar novamente.
 RUINS_EXIT_NEED_SEALS;Herói;Os dois pares de selos precisam estar restaurados antes que eu siga para a Câmara.
 RUINS_MONOLITH_INTERACTION;Herói;Um monólito. É um bom lugar para recuperar as forças antes de enfrentar o Guardião.
 RUINS_MONOLITH_REPEAT;Herói;O monólito continua aqui. Preciso estar preparado para o que vem a seguir.
+
+GUARDIAN_INTRO;Narração;O Fragmento pulsa atrás do Guardião. A cada pulso, o chão da Câmara estremece.
+GUARDIAN_INTRO;Herói;Foi você quem causou as anomalias?
+GUARDIAN_INTRO;Guardião;Eu protegia o equilíbrio. Agora algo dentro do Fragmento me mantém preso a esta Câmara.
+GUARDIAN_INTRO;Herói;Então preciso libertar o Fragmento.
+GUARDIAN_INTRO;Guardião;Não se aproxime. A ruptura muda de forma. Você terá de resistir às três etapas do meu poder.
+GUARDIAN_INTRO;Herói;Aprendi a lidar com as cargas, os campos e o potencial. Não vim até aqui para desistir.
+GUARDIAN_DEFEATED;Narração;O Guardião cai. As descargas ao redor do Fragmento começam a enfraquecer.
+GUARDIAN_DEFEATED;Herói;Ainda preciso recuperar o Fragmento. Está do outro lado da arena.
+FRAGMENT_LOCKED;Herói;O Guardião ainda protege o Fragmento. Preciso derrotá-lo primeiro.
+FRAGMENT_RECOVERED;Narração;Ao tocar o Fragmento, o herói sente a mesma vibração da luz que o trouxe a Eletéria.
+FRAGMENT_RECOVERED;Herói;É a mesma sensação daquela noite... Talvez Nilo estivesse certo.
+CHAMBER_MONOLITH_INTERACTION;Herói;Um último lugar seguro antes do Guardião. Preciso recuperar minhas forças.
+CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
