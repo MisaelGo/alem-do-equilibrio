@@ -857,6 +857,7 @@ public class ZoneManager {
     private void addCoulombPylons() {
         coulombPositive = addCoulombPylon(true, CoulombValleyLayout.PYLON_POS_X);
         coulombNegative = addCoulombPylon(false, CoulombValleyLayout.PYLON_NEG_X);
+        blueOriginalIndex = worldLayer.getChildren().indexOf(coulombNegative);
     }
 
     private static Polygon facet(String color, double... points) {
@@ -906,14 +907,24 @@ public class ZoneManager {
                 CoulombValleyLayout.RAIL_RIGHT - CoulombValleyLayout.RAIL_LEFT, 20));
     }
 
+    private int blueOriginalIndex = -1;
+
     /** Ordena apenas o obelisco azul em relação ao herói, usando a base móvel. */
     void updateBlueObeliskDepth(Node hero, double heroX, double heroY) {
         if (currentZone != ExplorationZone.COULOMB_VALLEY || coulombNegative == null) return;
         boolean behind = heroX + 40 > coulombNegative.getLayoutX()
                 && heroX < coulombNegative.getLayoutX() + 80
                 && heroY + 40 < coulombNegative.getLayoutY() + 116;
-        // viewOrder não altera a ordem dos demais filhos nem a colisão.
-        coulombNegative.setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder() + 1);
+        var nodes = worldLayer.getChildren();
+        int blue = nodes.indexOf(coulombNegative), player = nodes.indexOf(hero);
+        if (blue < 0 || player < 0) return;
+        if (behind && blue < player) {
+            nodes.remove(coulombNegative);
+            nodes.add(nodes.indexOf(hero) + 1, coulombNegative);
+        } else if (!behind && blue > player) {
+            nodes.remove(coulombNegative);
+            nodes.add(Math.min(blueOriginalIndex, nodes.size()), coulombNegative);
+        }
     }
 
     void refreshCoulombCorridor() {
