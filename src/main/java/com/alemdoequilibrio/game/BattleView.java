@@ -401,7 +401,7 @@ public class BattleView {
         btnAnalyze = createKeyCommandButton(
                 "3",
                 "ANALISAR",
-                "Revela carga e comportamento. Consome uma rodada.",
+                "Revela dados. Usa uma rodada em guarda (-50% dano).",
                 PixelIconType.ANALYZE,
                 false
         );
@@ -1860,7 +1860,7 @@ public class BattleView {
     }
 
     private String buildPhysicsInsightText() {
-        if (!battleController.isEnemyAnalyzed()) return "Carga e comportamento desconhecidos. Analisar revela os dados e consome sua ação.";
+        if (!battleController.isEnemyAnalyzed()) return "Carga e comportamento desconhecidos. Analise em guarda: usa sua ação.";
         Enemy enemy = battleController.getEnemy();
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
@@ -2118,7 +2118,7 @@ public class BattleView {
         playAnalyzeAnimation();
         playSfxModulated(SFX_MENU_SELECT, 0.22, 0.30, 1.35);
         playSfxModulated(SFX_POSITIVE, 0.15, 0.35, 1.50);
-        telegraphTextLabel.setText("Análise concluída. Dados revelados. Turno do inimigo.");
+        telegraphTextLabel.setText("Análise concluída. Em guarda, aguarde o ataque inimigo.");
         updateStatsAndMenuOnly();
         PauseTransition scan = new PauseTransition(Duration.millis(650));
         scan.setOnFinished(e -> executeEnemyTurn());
@@ -2859,6 +2859,9 @@ public class BattleView {
         } else if (hero.isUnstable()) {
             stanceStatusLabel.setText("POSTURA: INSTAVEL (+2 DANO)");
             stanceStatusLabel.getStyleClass().add("hero-condition-unstable");
+        } else if (hero.isObservationGuardActive()) {
+            stanceStatusLabel.setText("POSTURA: OBSERVANDO (-50% DANO)");
+            stanceStatusLabel.getStyleClass().add("hero-condition-text");
         } else if (groundingActiveThisRound) {
             stanceStatusLabel.setText("POSTURA: ATERRADO");
             stanceStatusLabel.getStyleClass().add("hero-condition-text");
