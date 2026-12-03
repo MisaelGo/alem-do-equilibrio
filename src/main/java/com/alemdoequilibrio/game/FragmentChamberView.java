@@ -62,10 +62,13 @@ final class FragmentChamberView extends Group {
             inscription.setRotate(Math.toDegrees(angle));
             runes.getChildren().add(inscription);
         }
-        Rectangle gate = new Rectangle(1756, EAST_GATE_TOP, 26, EAST_GATE_HEIGHT);
-        gate.setFill(Color.web("#a769ec", .7));
-        gate.setStroke(Color.web("#e3c6ff"));
-        gate.setStrokeWidth(3);
+        ImageView gate = new ImageView(rm.getImage("/images/boss_exit_barrier.png"));
+        gate.setX(1756);
+        gate.setY(EAST_GATE_TOP);
+        gate.setFitWidth(26);
+        gate.setFitHeight(EAST_GATE_HEIGHT);
+        gate.setPreserveRatio(false);
+        gate.setSmooth(false);
         gate.setVisible(!defeated.getAsBoolean());
         getChildren().add(gate);
         AnimationTimer animation = new AnimationTimer() {
