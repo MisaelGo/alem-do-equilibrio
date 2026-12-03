@@ -361,17 +361,24 @@ GUARDIAN_INTRO;Guardião;Exatamente, viajante. Vamos descobrir se tudo o que apr
 GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia. O fluxo de energia que alimentava seu poder começa a enfraquecer, e a barreira desaparece.
 GUARDIAN_DEFEATED;Herói;A passagem está livre! Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso recuperar o primeiro Fragmento.
 FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.
-FRAGMENT_RECOVERED;Narração;O primeiro fragmento do Núcleo repousa nas mãos do viajante. Seu brilho lembra a luz daquela noite.
-FRAGMENT_RECOVERED;Herói;Talvez exista uma ligação com minha chegada. Ainda preciso descobrir.
+FRAGMENT_RECOVERED;Narração;Ao tocar o Fragmento, uma intensa luz envolve o viajante. Por um instante, tudo ao seu redor parece entrar em equilíbrio.
+FRAGMENT_RECOVERED;Herói;Essa luz... É a mesma que vi naquela noite, antes de chegar a Eletéria!
+FRAGMENT_RECOVERED;Herói;Será que a destruição do Núcleo tem alguma relação com a minha chegada?
+FRAGMENT_RECOVERED;Narração;O Fragmento repousa nas mãos do viajante, enquanto seu brilho se torna mais suave.
+FRAGMENT_RECOVERED;Herói;Nilo tinha razão. Talvez restaurar o Núcleo seja a maneira de voltar para casa.
+FRAGMENT_RECOVERED;Herói;Ainda preciso encontrar os outros dois Fragmentos. Mas agora tenho outro motivo para continuar essa jornada.
+FRAGMENT_RECOVERED;Herói;Depois de conhecer os habitantes de Eletéria, também quero ajudá-los a restaurar o equilíbrio deste mundo.
+FRAGMENT_RECOVERED;Herói;Preciso descobrir quem destruiu o Núcleo e impedir que isso aconteça novamente.
 CHAMBER_MONOLITH_INTERACTION;Herói;Um lugar seguro. No primeiro uso, este monólito restaura toda a minha vida e registra meu progresso.
 CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
 
-FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o ar repousa. Uma luz serena envolve o antigo santuário.
-FRAGMENT_SANCTUARY_INTRO;Herói;Finalmente... o primeiro fragmento deve estar aqui.
-FINAL_WHITE_EXIT;Herói;Essa luz... não sei aonde leva. Mas não posso parar agora.
-CHAPTER_EPILOGUE;Narração;A primeira região de Eletéria começa a recuperar seu equilíbrio. A investigação revelou um inimigo, mas não o responsável pela ruptura do Núcleo.
-CHAPTER_EPILOGUE;Narração;Dois fragmentos ainda estão perdidos. E o caminho de volta permanece um mistério.
-NEXT_CHAPTER_MESSAGE;Narração;O primeiro fragmento foi encontrado. A jornada continua.
+FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o silêncio toma conta do ambiente. Uma luz serena envolve o antigo santuário.
+FRAGMENT_SANCTUARY_INTRO;Herói;Finalmente... Depois de tudo o que aconteceu, cheguei até aqui.
+FRAGMENT_SANCTUARY_INTRO;Herói;Aquele brilho... Deve ser o primeiro Fragmento do Núcleo.
+FINAL_WHITE_EXIT;Narração;Com a derrota do Guardião da Ruptura, a Terra das Cargas começa a recuperar seu equilíbrio.
+CHAPTER_EPILOGUE;Narração;O viajante compreendeu que o conhecimento pode transformar aquilo que antes parecia uma ameaça em uma ferramenta para superar obstáculos.
+CHAPTER_EPILOGUE;Narração;Entretanto, o verdadeiro responsável pela destruição do Núcleo permanece desconhecido.
+NEXT_CHAPTER_MESSAGE;Narração;Dois Fragmentos. Duas regiões. Um mistério ainda sem resposta.
 SANCTUARY_EXIT_NEED_FRAGMENT;Herói;Ainda não. O Fragmento está aqui. Não posso partir sem ele.
 
 ELIA_REPEAT_BRIDGE_COMPLETE;Élia;Continue pela cerâmica, viajante.
