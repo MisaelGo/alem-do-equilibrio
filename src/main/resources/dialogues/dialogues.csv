@@ -321,15 +321,15 @@ RUINS_EXIT_NEED_SEALS;Herói;Os dois pares de selos precisam estar restaurados a
 RUINS_MONOLITH_INTERACTION;Herói;Um monólito. É um bom lugar para recuperar as forças antes de enfrentar o Guardião.
 RUINS_MONOLITH_REPEAT;Herói;O monólito continua aqui. Preciso estar preparado para o que vem a seguir.
 
-GUARDIAN_INTRO;Narração;O Fragmento pulsa atrás do Guardião. A cada pulso, o chão da Câmara estremece.
+GUARDIAN_INTRO;Narração;Uma luz violeta escapa pela passagem atrás do Guardião. A cada pulso, o chão da Câmara estremece.
 GUARDIAN_INTRO;Herói;Foi você quem causou as anomalias?
 GUARDIAN_INTRO;Guardião;Eu protegia o equilíbrio. Agora algo dentro do Fragmento me mantém preso a esta Câmara.
 GUARDIAN_INTRO;Herói;Então preciso libertar o Fragmento.
 GUARDIAN_INTRO;Guardião;Não se aproxime. A ruptura muda de forma. Você terá de resistir às três etapas do meu poder.
 GUARDIAN_INTRO;Herói;Aprendi a lidar com as cargas, os campos e o potencial. Não vim até aqui para desistir.
 GUARDIAN_DEFEATED;Narração;O Guardião cai. As descargas ao redor do Fragmento começam a enfraquecer.
-GUARDIAN_DEFEATED;Herói;Ainda preciso recuperar o Fragmento. Está do outro lado da arena.
-FRAGMENT_LOCKED;Herói;O Guardião ainda protege o Fragmento. Preciso derrotá-lo primeiro.
+GUARDIAN_DEFEATED;Herói;A passagem à direita se abriu. O Fragmento deve estar na próxima sala.
+FRAGMENT_LOCKED;Herói;O Guardião ainda protege a passagem para o Fragmento. Preciso derrotá-lo primeiro.
 FRAGMENT_RECOVERED;Narração;Ao tocar o Fragmento, o herói sente a mesma vibração da luz que o trouxe a Eletéria.
 FRAGMENT_RECOVERED;Herói;É a mesma sensação daquela noite... Talvez Nilo estivesse certo.
 CHAMBER_MONOLITH_INTERACTION;Herói;Um último lugar seguro antes do Guardião. Preciso recuperar minhas forças.

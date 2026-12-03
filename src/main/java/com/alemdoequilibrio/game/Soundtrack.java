@@ -39,6 +39,7 @@ public final class Soundtrack {
             case FIELD_PLATEAU -> FIELD;
             case EQUIPOTENTIAL_RUINS -> RUINS;
             case FRAGMENT_CHAMBER -> CHAMBER;
+            case FRAGMENT_VAULT -> ENDING;
         };
     }
 

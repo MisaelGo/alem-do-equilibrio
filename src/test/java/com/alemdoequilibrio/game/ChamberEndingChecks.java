@@ -44,8 +44,11 @@ class ChamberEndingChecks {
             assertTrue(progress.isChamberMonolithActivated());
             assertFalse(progress.activateChamberMonolith());
             assertTrue(progress.getDefeatedEnemyIds().contains(701));
-            assertEquals(ExplorationZone.FRAGMENT_CHAMBER, progress.getCheckpoint());
-            if (stage == 0) assertTrue(progress.recoverFragment());
+            assertEquals(stage == 0 ? ExplorationZone.FRAGMENT_CHAMBER : ExplorationZone.FRAGMENT_VAULT, progress.getCheckpoint());
+            if (stage == 0) {
+                progress.reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
+                assertTrue(progress.recoverFragment());
+            }
             if (stage == 1) assertTrue(progress.completeChapter());
         }
     }

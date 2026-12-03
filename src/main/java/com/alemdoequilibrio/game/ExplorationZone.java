@@ -8,7 +8,8 @@ public enum ExplorationZone {
     COULOMB_VALLEY,
     FIELD_PLATEAU,
     EQUIPOTENTIAL_RUINS,
-    FRAGMENT_CHAMBER;
+    FRAGMENT_CHAMBER,
+    FRAGMENT_VAULT;
 
     public ExplorationZone next() {
 
@@ -32,8 +33,8 @@ public enum ExplorationZone {
             case EQUIPOTENTIAL_RUINS ->
                 FRAGMENT_CHAMBER;
 
-            case FRAGMENT_CHAMBER ->
-                null;
+            case FRAGMENT_CHAMBER -> FRAGMENT_VAULT;
+            case FRAGMENT_VAULT -> null;
         };
     }
 
@@ -61,6 +62,7 @@ public enum ExplorationZone {
 
             case FRAGMENT_CHAMBER ->
                 EQUIPOTENTIAL_RUINS;
+            case FRAGMENT_VAULT -> FRAGMENT_CHAMBER;
         };
     }
 }

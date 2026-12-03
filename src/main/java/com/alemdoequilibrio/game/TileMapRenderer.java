@@ -103,7 +103,7 @@ public final class TileMapRenderer {
         boolean ruins = zone == ExplorationZone.EQUIPOTENTIAL_RUINS;
         Image obsidian = ruins ? resourceManager.getImage(TILE_CHAMBER_OBSIDIAN) : null;
         Image paving = ruins ? resourceManager.getImage(TILE_PATH) : null;
-        if (ruins || zone == ExplorationZone.FRAGMENT_CHAMBER) gc.setImageSmoothing(false);
+        if (ruins || zone == ExplorationZone.FRAGMENT_CHAMBER || zone == ExplorationZone.FRAGMENT_VAULT) gc.setImageSmoothing(false);
 
         for (int row = 0; row < rows; row++) {
             for (int col = 0; col < columns; col++) {
@@ -114,6 +114,8 @@ public final class TileMapRenderer {
                 boolean isWall;
                 if (zone == ExplorationZone.FRAGMENT_CHAMBER) {
                     isWall = FragmentChamberLayout.wall(col, row);
+                } else if (zone == ExplorationZone.FRAGMENT_VAULT) {
+                    isWall = FragmentVaultLayout.wall(col, row);
                 } else if (zone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
                     isWall = EquipotentialRuinsLayout.wall(col, row);
                 } else if (zone == ExplorationZone.INSULATOR_TRAIL) {
@@ -295,6 +297,7 @@ public final class TileMapRenderer {
             case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.rune(col, row);
 
             case FRAGMENT_CHAMBER -> FragmentChamberLayout.inlay(col, row);
+            case FRAGMENT_VAULT -> FragmentVaultLayout.inlay(col, row);
         };
     }
 
@@ -461,7 +464,7 @@ public final class TileMapRenderer {
                     rm.getImage(TILE_RUINS_GOLD),
                     rm.getImage(TILE_RUINS_WALL)
             );
-            case FRAGMENT_CHAMBER -> new ZoneTheme(
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> new ZoneTheme(
                     rm.getImage(TILE_CHAMBER_OBSIDIAN),
                     rm.getImage(TILE_CHAMBER_CORE),
                     rm.getImage(TILE_CHAMBER_WALL)

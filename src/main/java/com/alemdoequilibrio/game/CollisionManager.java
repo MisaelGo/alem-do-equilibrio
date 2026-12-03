@@ -177,9 +177,14 @@ public class CollisionManager {
                     }
                 }
                 for (var fixture : FragmentChamberLayout.FIXTURES) {
-                    if (fixture != FragmentChamberLayout.DAIS && fixture != FragmentChamberLayout.SAVE_STONE)
+                    if (fixture != FragmentChamberLayout.SAVE_STONE)
                         obstacles.add(fixture.base());
                 }
+            }
+            case FRAGMENT_VAULT -> {
+                for (int r = 0; r < FragmentVaultLayout.HEIGHT / 40; r++)
+                    for (int col = 0; col < FragmentVaultLayout.WIDTH / 40; col++)
+                        if (FragmentVaultLayout.wall(col, r)) addObstacle(col * 40, r * 40, 40, 40);
             }
             case FACTION_CROSSROADS -> {
                 addStandardZoneWallCollisions(zone);

@@ -7,6 +7,8 @@ import javafx.geometry.Rectangle2D;
 final class FragmentChamberLayout {
     static final int SIZE = 1800, TILE = 40, COUNT = SIZE / TILE;
     static final int GATE_TOP = 1480, GATE_HEIGHT = 200;
+    static final int EAST_GATE_TOP = 740, EAST_GATE_HEIGHT = 160;
+    static final int EAST_RETURN_X = 1660, EAST_RETURN_Y = 800;
     static final int GUARDIAN_X = 900, GUARDIAN_Y = 820;
     static final int CENTER_X = 900, CENTER_Y = 840, RADIUS = 590;
     static final String FRAGMENT = "CHAMBER_FRAGMENT";
@@ -21,9 +23,8 @@ final class FragmentChamberLayout {
             return new Rectangle2D(x - width / 2.0 + 4, foot - depth, width - 8, depth);
         }
     }
-    static final Fixture DAIS = new Fixture(Kind.ALTAR, 900, 448, 160, 72);
     static final Fixture SAVE_STONE = new Fixture(Kind.MONOLITH, 350, 1510, 66, 110);
-    static final List<Fixture> FIXTURES = List.of(DAIS, SAVE_STONE,
+    static final List<Fixture> FIXTURES = List.of(SAVE_STONE,
             column(135, 1482), column(135, 1680), column(489, 1422), column(610, 1548),
             column(530, 526), column(1270, 526), column(402, 804), column(1398, 804),
             column(478, 1120), column(1322, 1120), column(775, 1334), column(1025, 1334),
@@ -36,6 +37,7 @@ final class FragmentChamberLayout {
     static boolean wall(int col, int row) {
         int x = col * TILE + TILE / 2, y = row * TILE + TILE / 2;
         if (col == 0) return y < GATE_TOP || y >= GATE_TOP + GATE_HEIGHT;
+        if (x >= 1200 && y >= EAST_GATE_TOP && y < EAST_GATE_TOP + EAST_GATE_HEIGHT) return false;
         if (Math.hypot(x - CENTER_X, y - CENTER_Y) <= RADIUS) return false;
         // Vestíbulo largo seguido de uma subida diagonal até a boca sudoeste da arena.
         if (x <= 460 && y >= 1400 && y < 1720) return false;

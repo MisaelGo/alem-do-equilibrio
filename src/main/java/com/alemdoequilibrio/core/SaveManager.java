@@ -491,8 +491,11 @@ public class SaveManager {
         if (chapterCompleted && !fragmentObtained) {
             throw new SaveFormatException("Capítulo concluído sem Fragmento.");
         }
-        if (bossDefeated && !fragmentObtained) checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
-        if (fragmentObtained && !chapterCompleted) checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
+        if (bossDefeated && !fragmentObtained && checkpoint != ExplorationZone.FRAGMENT_VAULT)
+            checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
+        if (fragmentObtained && !chapterCompleted) checkpoint = ExplorationZone.FRAGMENT_VAULT;
+        if (!bossDefeated && checkpoint == ExplorationZone.FRAGMENT_VAULT)
+            checkpoint = ExplorationZone.FRAGMENT_CHAMBER;
         progress.restoreFromSave(
                 checkpoint,
                 learnedTopics,

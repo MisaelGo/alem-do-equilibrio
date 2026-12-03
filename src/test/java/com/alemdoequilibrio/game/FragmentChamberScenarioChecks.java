@@ -15,11 +15,11 @@ class FragmentChamberScenarioChecks {
     private static CollisionManager collisions() {
         var collisions = new CollisionManager();
         collisions.loadZone(ExplorationZone.FRAGMENT_CHAMBER,
-                List.of(interactive(DAIS, FRAGMENT), interactive(SAVE_STONE, MONOLITH)));
+                List.of(interactive(SAVE_STONE, MONOLITH)));
         return collisions;
     }
 
-    @Test void allTilesMatchWallsOrVisibleBasesAndOnlyWestGateIsOpen() {
+    @Test void allTilesMatchWallsOrVisibleBasesAndGates() {
         var collisions = collisions();
         for (int r = 0; r < COUNT; r++) {
             for (int c = 0; c < COUNT; c++) {
@@ -30,11 +30,11 @@ class FragmentChamberScenarioChecks {
         }
         for (int y = 0; y < SIZE; y++) {
             assertEquals(y < 1480 || y >= 1680, collisions.collides(0, y, 1, 1));
-            assertTrue(collisions.collides(SIZE - 1, y, 1, 1));
+            assertEquals(y < EAST_GATE_TOP || y >= EAST_GATE_TOP + EAST_GATE_HEIGHT, collisions.collides(SIZE - 1, y, 1, 1));
         }
     }
 
-    @Test void fullHeroCanReachAndInteractWithBothObjectsAndApproachBoss() {
+    @Test void fullHeroCanReachMonolithBossAndEastGate() {
         var collisions = collisions();
         int step = 10, count = (SIZE - 40) / step + 1;
         boolean[][] visited = new boolean[count][count];
@@ -56,7 +56,8 @@ class FragmentChamberScenarioChecks {
         }
         assertTrue(visited[0][156]);
         assertTrue(visited[GUARDIAN_X/step][GUARDIAN_Y/step]);
-        for (var f : List.of(DAIS, SAVE_STONE)) {
+        assertTrue(visited[(SIZE-40)/step][EAST_RETURN_Y/step]);
+        for (var f : List.of(SAVE_STONE)) {
             // A face sul está ao alcance de interação (30 px a partir do centro do herói).
             assertTrue(visited[(f.x()-20)/step][(f.foot()+9)/step]);
             assertTrue(((f.foot()+9)/step)*step + 20 - f.foot() <= 30);

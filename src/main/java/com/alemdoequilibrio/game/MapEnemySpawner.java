@@ -204,6 +204,7 @@ public class MapEnemySpawner {
                         FragmentChamberLayout.GUARDIAN_Y
                 );
             }
+            case FRAGMENT_VAULT -> { /* Sala de recuperação, sem combate. */ }
         }
     }
 

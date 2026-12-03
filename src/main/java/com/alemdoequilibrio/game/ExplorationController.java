@@ -497,7 +497,7 @@ public class ExplorationController {
     }
     
     private void updateZoneMusic(ExplorationZone zone) {
-        if (zone == ExplorationZone.FRAGMENT_CHAMBER && chapterProgress.isBossDefeated()) {
+        if (zone == ExplorationZone.FRAGMENT_VAULT || (zone == ExplorationZone.FRAGMENT_CHAMBER && chapterProgress.isBossDefeated())) {
             soundtrack.play(Soundtrack.ENDING, Soundtrack.OLD_POSITIVE, 0.28, true);
             return;
         }
@@ -554,10 +554,8 @@ public class ExplorationController {
                 hero.setPosition(RuinsSealMechanics.SPAWN_X, RuinsSealMechanics.SPAWN_Y);
 
             case FRAGMENT_CHAMBER ->
-                hero.setPosition(
-                        60,
-                        1560
-                );
+                hero.setPosition(60, 1560);
+            case FRAGMENT_VAULT -> hero.setPosition(FragmentVaultLayout.SPAWN_X, FragmentVaultLayout.SPAWN_Y);
         }
     }
 
@@ -679,7 +677,7 @@ public class ExplorationController {
                             .advanceDialogue();
 
             if (!stillOpen) {
-                if (chapterProgress.isChapterCompleted() && zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER
+                if (chapterProgress.isChapterCompleted() && zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
                         && endingJustCompleted) {
                     endingJustCompleted = false;
                     onChapterCompleted.run();
@@ -960,9 +958,9 @@ public class ExplorationController {
     private void startInteractionDialogue(
             Interactable interactable) {
 
-        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER) {
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) {
             String id = interactable.getDialogueId();
-            if ("CHAMBER_FRAGMENT".equals(id)) {
+            if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT && "CHAMBER_FRAGMENT".equals(id)) {
                 if (!chapterProgress.isBossDefeated()) {
                     dialogueController.startDialogue("FRAGMENT_LOCKED");
                 } else if (chapterProgress.recoverFragment()) {
@@ -1300,8 +1298,6 @@ public class ExplorationController {
         var objects = new java.util.ArrayList<Interactable>(zoneManager.getInteractables());
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER) {
             // Fallback for the original map; the integrated scenario supplies these IDs.
-            if (objects.stream().noneMatch(i -> "CHAMBER_FRAGMENT".equals(i.getDialogueId())))
-                objects.add(new SceneryInteractable("o Fragmento", "CHAMBER_FRAGMENT", 870, 370, 60, 60));
             if (objects.stream().noneMatch(i -> "CHAMBER_MONOLITH_INTERACTION".equals(i.getDialogueId())))
                 objects.add(new SceneryInteractable("o monólito", "CHAMBER_MONOLITH_INTERACTION", 180, 1500, 60, 60));
         }
@@ -1427,7 +1423,7 @@ public class ExplorationController {
 
     private void completeInteraction(
             Interactable interactable) {
-        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER && interactable != null) {
+        if ((zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER || zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT) && interactable != null) {
             switch (interactable.getDialogueId()) {
                 case "GUARDIAN_INTRO" -> { guardianIntroFinished = true; return; }
                 case "FRAGMENT_RECOVERED" -> { startChamberDialogue("POST_BOSS_ENDING"); return; }
@@ -2045,6 +2041,7 @@ public class ExplorationController {
             case EQUIPOTENTIAL_RUINS ->
                 hero.setPosition(RuinsSealMechanics.RETURN_X, RuinsSealMechanics.RETURN_Y);
 
+            case FRAGMENT_CHAMBER -> hero.setPosition(FragmentChamberLayout.EAST_RETURN_X, FragmentChamberLayout.EAST_RETURN_Y);
             default ->
                 hero.setPosition(100, 1700);
         }
@@ -2144,6 +2141,10 @@ public class ExplorationController {
         updateZoneMusic(
                 nextZone
         );
+        if (nextZone == ExplorationZone.FRAGMENT_VAULT) {
+            chapterProgress.reachCheckpoint(nextZone);
+            onProgressChanged.run();
+        }
 
         // A primeira entrada na Trilha dos Isolantes dispara o aviso
         // de Élia imediatamente, antes de liberar novos movimentos.
@@ -2197,7 +2198,8 @@ public class ExplorationController {
                     ? "RUINS_EXIT_NEED_SEALS" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_POTENTIAL, AbilityRegistry.EQUIPOTENTIAL_SHIELD_ID)
                     ? null : "RUINS_EXIT_NEED_ION";
-            case FRAGMENT_CHAMBER -> null;
+            case FRAGMENT_CHAMBER -> progress.isBossDefeated() ? null : "FRAGMENT_LOCKED";
+            case FRAGMENT_VAULT -> null;
         };
     }
 
@@ -2244,6 +2246,8 @@ public class ExplorationController {
         // Recuar além do gatilho leste evita reabrir a fala a cada frame.
         if (zoneManager.getCurrentZone() == ExplorationZone.EQUIPOTENTIAL_RUINS) {
             hero.setPosition(RuinsSealMechanics.RETURN_X, RuinsSealMechanics.RETURN_Y);
+        } else if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER) {
+            hero.setPosition(FragmentChamberLayout.EAST_RETURN_X, FragmentChamberLayout.EAST_RETURN_Y);
         } else {
             hero.setPosition(ZoneManager.WORLD_WIDTH - 65, hero.getY());
         }
@@ -2406,7 +2410,7 @@ public class ExplorationController {
                 findNearestInteractable();
 
         if (nearest != null) {
-            if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER && "CHAMBER_FRAGMENT".equals(nearest.getDialogueId())) {
+            if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT && "CHAMBER_FRAGMENT".equals(nearest.getDialogueId())) {
                 hud.showInteractionPrompt(chapterProgress.isBossDefeated() ? "Recuperar" : "Examinar", "o Fragmento");
                 return;
             }
@@ -2572,7 +2576,7 @@ public class ExplorationController {
             return;
         }
 
-        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_CHAMBER
+        if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
                 && chapterProgress.hasFragmentObtained() && !chapterProgress.isChapterCompleted()) {
             startChamberDialogue("POST_BOSS_ENDING");
             onDialogueStarted.run();

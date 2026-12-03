@@ -185,12 +185,14 @@ public class ZoneManager {
             case NEUTRAL_BORDER -> NEUTRAL_BORDER_WIDTH;
             case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.SIZE;
             case FRAGMENT_CHAMBER -> FragmentChamberLayout.SIZE;
+            case FRAGMENT_VAULT -> FragmentVaultLayout.WIDTH;
             default -> WORLD_WIDTH;
         };
         currentWorldHeight = switch (zone) {
             case NEUTRAL_BORDER -> NEUTRAL_BORDER_HEIGHT;
             case EQUIPOTENTIAL_RUINS -> EquipotentialRuinsLayout.SIZE;
             case FRAGMENT_CHAMBER -> FragmentChamberLayout.SIZE;
+            case FRAGMENT_VAULT -> FragmentVaultLayout.HEIGHT;
             default -> WORLD_HEIGHT;
         };
 
@@ -230,6 +232,7 @@ public class ZoneManager {
 
             case FRAGMENT_CHAMBER ->
                 buildFragmentChamber();
+            case FRAGMENT_VAULT -> buildFragmentVault();
         }
 
     }
@@ -1124,10 +1127,17 @@ public class ZoneManager {
 
     private void buildFragmentChamber() {
 
-        worldLayer.getChildren().add(new FragmentChamberView(resourceManager, chapterProgress::hasFragmentObtained));
-        addChamberInteraction("o Fragmento", FragmentChamberLayout.FRAGMENT, FragmentChamberLayout.DAIS);
+        worldLayer.getChildren().add(new FragmentChamberView(resourceManager, chapterProgress::isBossDefeated));
         addChamberInteraction("o monólito", FragmentChamberLayout.MONOLITH, FragmentChamberLayout.SAVE_STONE);
         createReturnArea(0, FragmentChamberLayout.GATE_TOP, 15, FragmentChamberLayout.GATE_HEIGHT);
+        createExitArea("Santuário do Fragmento", FragmentChamberLayout.SIZE - 15,
+                FragmentChamberLayout.EAST_GATE_TOP, 15, FragmentChamberLayout.EAST_GATE_HEIGHT);
+    }
+
+    private void buildFragmentVault() {
+        worldLayer.getChildren().add(new FragmentVaultView(chapterProgress::hasFragmentObtained));
+        addChamberInteraction("o Fragmento", FragmentChamberLayout.FRAGMENT, FragmentVaultLayout.ALTAR);
+        createReturnArea(0, FragmentVaultLayout.GATE_TOP, 15, FragmentVaultLayout.GATE_HEIGHT);
     }
 
     private void addChamberInteraction(String name, String id, FragmentChamberLayout.Fixture fixture) {
@@ -1525,7 +1535,7 @@ public class ZoneManager {
                 Color.TRANSPARENT
         );
 
-        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS) {
+        if (currentZone == ExplorationZone.EQUIPOTENTIAL_RUINS || currentZone == ExplorationZone.FRAGMENT_CHAMBER) {
             worldLayer.getChildren().add(exitArea);
             return;
         }

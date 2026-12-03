@@ -20,17 +20,14 @@ import javafx.scene.shape.Polygon;
 import javafx.scene.shape.Rectangle;
 import static com.alemdoequilibrio.game.FragmentChamberLayout.*;
 
-/** Décor da Câmara. O único dado de progressão consumido é a presença do Fragmento. */
+/** Arena do Guardião; a passagem leste se abre após a vitória. */
 final class FragmentChamberView extends Group {
     static final String STONE = "/images/tile_chamber_wall.png", SIGIL = "/images/tile_ruins_gold_rune.png";
     static final String GEM = "/images/coulomb_obelisk_neg.png", MONOLITH_ART = "/images/monolito_isolante.png";
     private static final Color GOLD = Color.web("#ad925c"), DARK = Color.web("#241d30");
-    private final Group runes = new Group(), fragment = new Group();
-    private final Rectangle[] sparks = new Rectangle[12];
-    private final Circle aura = new Circle(0, 0, 82);
-    private final Group shard = new Group();
+    private final Group runes = new Group();
 
-    FragmentChamberView(ResourceManager rm, BooleanSupplier recovered) {
+    FragmentChamberView(ResourceManager rm, BooleanSupplier defeated) {
         setMouseTransparent(true);
         Canvas floor = new Canvas(1220, 1220);
         floor.relocate(CENTER_X - 610, CENTER_Y - 610);
@@ -60,21 +57,12 @@ final class FragmentChamberView extends Group {
             inscription.setRotate(Math.toDegrees(angle));
             runes.getChildren().add(inscription);
         }
-        aura.setFill(new RadialGradient(0, 0, .5, .5, .5, true, CycleMethod.NO_CYCLE,
-                new Stop(0, Color.web("#fff2be", .9)), new Stop(.32, Color.web("#f4bb60", .58)),
-                new Stop(.68, Color.web("#be55fc", .22)), new Stop(1, Color.TRANSPARENT)));
-        shard.getChildren().addAll(facet("#533563", -14,1, 3,-29, 15,-3, -2,26),
-                facet("#e7a24a", -12,0, 3,-27, 2,4, -2,23),
-                facet("#ffe6a2", 3,-27, 13,-3, 2,4), facet("#a160ab", 2,4, 13,-3, -2,23));
-        fragment.getChildren().addAll(aura, shard);
-        for (int i = 0; i < sparks.length; i++) {
-            sparks[i] = new Rectangle(3, 3, i % 2 == 0 ? Color.WHEAT : Color.PLUM);
-            fragment.getChildren().add(sparks[i]);
-        }
-        fragment.setTranslateX(DAIS.x());
-        fragment.setTranslateY(400);
-        fragment.setVisible(!recovered.getAsBoolean());
-        getChildren().add(fragment);
+        Rectangle gate = new Rectangle(1756, EAST_GATE_TOP, 26, EAST_GATE_HEIGHT);
+        gate.setFill(Color.web("#a769ec", .7));
+        gate.setStroke(Color.web("#e3c6ff"));
+        gate.setStrokeWidth(3);
+        gate.setVisible(!defeated.getAsBoolean());
+        getChildren().add(gate);
         AnimationTimer animation = new AnimationTimer() {
             long previous;
             @Override public void handle(long now) {
@@ -82,26 +70,13 @@ final class FragmentChamberView extends Group {
                 previous = now;
                 double t = now / 1e9;
                 runes.setOpacity(.60 + .22 * Math.sin(t));
-                fragment.setVisible(!recovered.getAsBoolean());
-                if (!fragment.isVisible()) return;
-                aura.setOpacity(.80 + .18 * Math.sin(t * 2));
-                shard.setTranslateY(Math.round(3 * Math.sin(t * 1.8)));
-                for (int i = 0; i < sparks.length; i++) {
-                    double phase = (t * .3 + i * .317) % 1;
-                    sparks[i].relocate(Math.round(27 * Math.sin(i * 2.4 + phase * 1.7)), 18 - 65 * phase);
-                    sparks[i].setOpacity(Math.sin(phase * Math.PI));
-                }
+                gate.setVisible(!defeated.getAsBoolean());
+                gate.setOpacity(.76 + .16 * Math.sin(t * 3));
             }
         };
         sceneProperty().addListener((obs, oldScene, scene) -> {
             if (scene == null) animation.stop(); else animation.start();
         });
-    }
-
-    private static Polygon facet(String color, double... points) {
-        Polygon face = new Polygon(points);
-        face.setFill(Color.web(color));
-        return face;
     }
 
     private static void fissure(GraphicsContext g, double dx, double dy) {
