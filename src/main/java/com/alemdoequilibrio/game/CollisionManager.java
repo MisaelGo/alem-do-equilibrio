@@ -139,6 +139,9 @@ public class CollisionManager {
             case COULOMB_VALLEY -> addTerraceWallCollisions(zone);
             case FIELD_PLATEAU -> {
                 addTerraceWallCollisions(zone);
+                for (var decoration : FieldPlateauLayout.DECORATIONS) {
+                    obstacles.add(decoration.base());
+                }
                 for (var sector : PlanaltoSectors.ALL) {
                     for (var pylon : FieldPlateauLayout.pylons(sector)) {
                         obstacles.add(pylon.base());
