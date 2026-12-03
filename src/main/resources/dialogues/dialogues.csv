@@ -218,7 +218,7 @@ ION_FIELD_DONE;Íon;Assim como um campo elétrico exerce força sobre uma carga,
 ION_FIELD_DONE;Herói;Funciona contra qualquer inimigo?
 ION_FIELD_DONE;Íon;Sim, mas é especialmente eficaz contra inimigos de carga negativa. Também poderá ser mais eficiente quando você aproveitar corretamente um campo elétrico durante uma batalha.
 ION_FIELD_DONE;Herói;Entendi. Vou lembrar disso.
-ION_FIELD_DONE;Íon;No seu turno, abra Técnicas e selecione Impulso de Campo. Isso consome sua ação. Contra o Guardião, escolha a carga que faça a força apontar para ele.
+ION_FIELD_DONE;Íon;No seu turno, abra Técnicas e selecione Impulso de Campo. Isso consome sua ação. Quando o adversário gerar um campo, escolha a carga que faça a força apontar para ele.
 ION_FIELD_DONE;Herói;Vetor descobriu que os campos estão direcionando energia para algum lugar. Sabe para onde?
 ION_FIELD_DONE;Íon;Mais adiante ficam as Ruínas Equipotenciais. É um antigo santuário onde existem estruturas capazes de controlar a distribuição da energia elétrica.
 ION_FIELD_DONE;Herói;Talvez exista alguma ligação com o que está acontecendo aqui.
@@ -272,7 +272,6 @@ FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e apren
 RUINS_EXIT_NEED_SERA;Herói;Preciso conversar com Sera antes de tentar restaurar o santuário.
 RUINS_EXIT_NEED_ION;Herói;Ainda preciso passar no último teste de Íon e aprender o Escudo Equipotencial.
 PLATEAU_MONOLITH_INTERACTION;Herói;Um monólito. Este terraço fica fora dos campos. Posso registrar meu progresso aqui.
-PLATEAU_MONOLITH_REPEAT;Herói;Aqui posso descansar antes de seguir às ruínas.
 SERA_RUINS_HINT;Sera;Observe o círculo que une os dois selos do par. Ative o inicial e permaneça na mesma faixa até o final.
 SERA_RUINS_HINT;Sera;Se a conexão se romper, volte ao início daquele par. É o mecanismo de segurança que exige esse percurso.
 SERA_RUINS_DONE;Sera;Os selos voltaram a funcionar. Agora consigo ler o padrão de energia: alguém está concentrando as anomalias na Câmara para fortalecer a si mesmo.
@@ -318,10 +317,10 @@ SANCTUARY_EXIT_NEED_FRAGMENT;Herói;Ainda não. O Fragmento está aqui. Não pos
 
 ELIA_REPEAT_BRIDGE_COMPLETE;Élia;Continue pela cerâmica, viajante.
 SOLDIER_CONFLICT_RESOLUTION;Herói;A máquina voltou a funcionar. Os registros apontam para uma perturbação externa. Não temos provas suficientes contra nenhuma das facções.
-SOLDIER_CONFLICT_RESOLUTION;Soldado Próton;Então estávamos brigando enquanto a investigação parava?
+SOLDIER_CONFLICT_RESOLUTION;Soldado;Então estávamos brigando enquanto a investigação parava?
 SOLDIER_CONFLICT_RESOLUTION;Herói;É possível. Vou continuar investigando a origem das perturbações. Avise os outros e deixem as acusações de lado.
-SOLDIER_CONFLICT_RESOLUTION;Soldado Próton;Entendido. Boa sorte na sua investigação, viajante!
-SOLDIER_PEACEFUL;Soldado Próton;Boa sorte na sua investigação, viajante!
+SOLDIER_CONFLICT_RESOLUTION;Soldado;Entendido. Boa sorte na sua investigação, viajante!
+SOLDIER_PEACEFUL;Soldado;Boa sorte na sua investigação, viajante!
 CROSSROADS_EXIT_NEED_SOLDIERS;Herói;Élia pediu que eu contasse aos soldados o que descobrimos. Preciso avisá-los antes de partir.
 
 ELIA_CROSSROADS_RESOLVED;Élia;Obrigada por esclarecer as coisas entre as facções, viajante. Agora podemos retomar nossas pesquisas. Procure Vetor no Vale de Coulomb. Espero que ele consiga ajudá-lo na investigação.
@@ -340,3 +339,5 @@ SOLDIER_CONFLICT_RESOLUTION_ELECTRON;Herói;É possível. Vou continuar investig
 SOLDIER_CONFLICT_RESOLUTION_ELECTRON;Soldado Elétron;Entendido. Boa sorte na sua investigação, viajante!
 SOLDIER_PEACEFUL_PROTON;Soldado Próton;Boa sorte na sua investigação, viajante!
 SOLDIER_PEACEFUL_ELECTRON;Soldado Elétron;Boa sorte na sua investigação, viajante!
+FIELD_EXIT_NEED_DISCOVERY;Herói;Já atravessei os campos. Preciso ouvir o que Vetor descobriu antes de continuar.
+COULOMB_EXIT_NEED_DISCOVERY;Herói;Os obeliscos estão estáveis. Preciso ouvir o que Vetor encontrou nos registros.
