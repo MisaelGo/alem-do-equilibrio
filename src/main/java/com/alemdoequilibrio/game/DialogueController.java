@@ -52,6 +52,7 @@ public class DialogueController {
     private final StackPane portraitFrame;
 
     private final StackPane dialogueBox;
+    private final VBox textArea;
 
     private final ResourceManager
             resourceManager;
@@ -181,7 +182,7 @@ public class DialogueController {
                 + "-fx-font-weight: bold;"
         );
 
-        VBox textArea =
+        textArea =
                 new VBox(
                         5,
                         speakerLabel,
@@ -201,6 +202,7 @@ public class DialogueController {
                 )
         );
 
+        textArea.setMinWidth(0);
         HBox.setHgrow(
                 textArea,
                 Priority.ALWAYS
@@ -410,9 +412,8 @@ public class DialogueController {
 
             hidePortrait();
 
-            dialogueLabel.setText(
-                    line.getText()
-            );
+            dialogueLabel.setText(line.getText());
+            fitDialogueBox();
 
             return;
         }
@@ -433,9 +434,18 @@ public class DialogueController {
                 speaker
         );
 
-        dialogueLabel.setText(
-                line.getText()
-        );
+        dialogueLabel.setText(line.getText());
+            fitDialogueBox();
+    }
+
+    private void fitDialogueBox() {
+        dialogueBox.applyCss();
+        double width = 1050 - dialogueBox.getInsets().getLeft() - dialogueBox.getInsets().getRight()
+                - (portraitFrame.isManaged() ? 136 : 0);
+        double height = Math.max(195, Math.ceil(textArea.prefHeight(width) + dialogueBox.getInsets().getTop()
+                + dialogueBox.getInsets().getBottom() + 8));
+        dialogueBox.setPrefSize(1050, height);
+        dialogueBox.resizeRelocate(115, 700 - height, 1050, height);
     }
 
     private void updatePortrait(
