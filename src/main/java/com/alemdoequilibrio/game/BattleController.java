@@ -47,6 +47,7 @@ public class BattleController {
     private boolean lastEnemyTurnInterrupted;
     private int nextInterruptAvailableRound;
     private String actionFeedback = "";
+    private boolean enemyAnalyzed;
     // Estado local da batalha, nunca armazenado nas instâncias compartilhadas do registry.
     private final java.util.Map<Class<? extends Ability>, Integer> abilityReadyRound = new java.util.HashMap<>();
 
@@ -131,6 +132,22 @@ public class BattleController {
         actionFeedback = "Aterramento: carga neutra e defesa neste turno.";
         performPlayerAttack(0);
     }
+
+    /** Analisar é uma ação sem ataque ou defesa: o inimigo ainda joga. */
+    public boolean performAnalyze() {
+        ensureBattleInProgress();
+        ensureTurn(BattleTurn.PLAYER_TURN);
+        if (enemyAnalyzed) {
+            actionFeedback = "Inimigo já analisado.";
+            return false;
+        }
+        enemyAnalyzed = true;
+        actionFeedback = "Análise concluída. Informações do inimigo reveladas.";
+        currentTurn = BattleTurn.ENEMY_TURN;
+        return true;
+    }
+
+    public boolean isEnemyAnalyzed() { return enemyAnalyzed; }
 
     public String getActionFeedback() { return actionFeedback; }
     void setActionFeedback(String feedback) { actionFeedback = feedback; }
