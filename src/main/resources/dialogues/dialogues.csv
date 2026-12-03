@@ -334,3 +334,5 @@ FIELD_EXIT_NEED_VETOR;Herói;Antes de seguir às ruínas, preciso conversar com 
 FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e aprender o Impulso de Campo.
 RUINS_EXIT_NEED_SERA;Herói;Antes de enfrentar o Guardião, preciso conversar com Sera e compreender o potencial elétrico.
 RUINS_EXIT_NEED_ION;Herói;Preciso passar no último teste do Íon e aprender o Escudo Equipotencial antes de enfrentar o Guardião.
+PLATEAU_MONOLITH_INTERACTION;Herói;Um monólito como o do Vale. Este terraço fica fora dos campos.
+PLATEAU_MONOLITH_REPEAT;Herói;Aqui posso descansar antes de seguir às ruínas.
