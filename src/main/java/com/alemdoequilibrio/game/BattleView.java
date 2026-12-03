@@ -1142,7 +1142,7 @@ public class BattleView {
      * - Meio (fileiras 6..8): caminho horizontal característico do nível
      *   (ex.: cerâmica na Trilha dos Isolantes), onde Herói e Vilão se enfrentam.
      * - Cima (fileiras 2..5) e Baixo (fileiras 9..15): terreno do nível
-     *   (ex.: madeira na Trilha dos Isolantes) com elementos temáticos da zona.
+     *   (ex.: madeira na Trilha dos Isolantes).
      * - Extremidades (fileiras 0..1 e 16..17): bordas de parede/rocha da zona,
      *   preenchendo 100% da tela 1280x720 sem áreas brancas.
      */
@@ -1181,9 +1181,6 @@ public class BattleView {
         gc.setLineWidth(2.0);
         gc.strokeLine(0, 6 * ARENA_TILE_SIZE, LOGICAL_WIDTH, 6 * ARENA_TILE_SIZE);
         gc.strokeLine(0, 9 * ARENA_TILE_SIZE, LOGICAL_WIDTH, 9 * ARENA_TILE_SIZE);
-
-        // Elementos decorativos específicos de cada nível (em cima e embaixo do caminho)
-        drawZoneSceneryElements(gc, zone, wallTile, pathTile);
 
         // Herói à esquerda do caminho central
         heroStageSprite = new ImageView();
@@ -1281,168 +1278,6 @@ public class BattleView {
             case EQUIPOTENTIAL_RUINS -> loadArenaImageSafe("/images/tile_ruins_wall.png");
             case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> loadArenaImageSafe("/images/tile_chamber_wall.png");
         };
-    }
-
-    /**
-     * Desenha elementos característicos de cada zona nas faixas superior (Y = 112..228)
-     * e inferior (Y = 368..508), deixando o caminho central livre para a luta.
-     */
-    private void drawZoneSceneryElements(
-            GraphicsContext gc,
-            ExplorationZone zone,
-            Image wallTile,
-            Image pathTile) {
-
-        switch (zone) {
-            case NEUTRAL_BORDER -> {
-                Image bush = loadArenaImageSafe("/images/arbusto.png");
-                Image tree = loadArenaImageSafe("/images/tree.png");
-                if (tree != null) {
-                    gc.drawImage(tree, 56, 112, 92, 96);
-                    gc.drawImage(tree, 1128, 112, 92, 96);
-                }
-                if (bush != null) {
-                    gc.drawImage(bush, 250, 146, 48, 72);
-                    gc.drawImage(bush, 975, 146, 48, 72);
-                    gc.drawImage(bush, 140, 396, 50, 76);
-                    gc.drawImage(bush, 610, 412, 48, 72);
-                    gc.drawImage(bush, 1085, 396, 50, 76);
-                }
-                if (wallTile != null) {
-                    gc.drawImage(wallTile, 480, 148, 40, 40);
-                    gc.drawImage(wallTile, 760, 148, 40, 40);
-                    gc.drawImage(wallTile, 380, 428, 40, 40);
-                    gc.drawImage(wallTile, 860, 428, 40, 40);
-                }
-            }
-            case INSULATOR_TRAIL -> {
-                // Trilha dos Isolantes: madeira em cima e embaixo + cerâmica no meio,
-                // decorada com pilhas de placas cerâmicas e marcos isolantes nas margens.
-                Image monolith = loadArenaImageSafe("/images/monolito_isolante.png");
-                Image depot = loadArenaImageSafe("/images/deposito_isolantes.png");
-                if (depot != null) {
-                    gc.drawImage(depot, 64, 120, 142, 94);
-                }
-                if (monolith != null) {
-                    gc.drawImage(monolith, 1112, 112, 74, 108);
-                }
-                if (pathTile != null) {
-                    // Pequenas pilhas de cerâmica sobre o piso de madeira em cima e embaixo
-                    gc.drawImage(pathTile, 500, 152, 40, 40);
-                    gc.drawImage(pathTile, 540, 152, 40, 40);
-                    gc.drawImage(pathTile, 520, 134, 40, 40);
-
-                    gc.drawImage(pathTile, 180, 418, 40, 40);
-                    gc.drawImage(pathTile, 220, 418, 40, 40);
-                    gc.drawImage(pathTile, 1020, 418, 40, 40);
-                    gc.drawImage(pathTile, 1060, 418, 40, 40);
-                }
-                if (wallTile != null) {
-                    gc.drawImage(wallTile, 740, 152, 40, 40);
-                    gc.drawImage(wallTile, 620, 424, 40, 40);
-                }
-            }
-            case FACTION_CROSSROADS -> {
-                if (wallTile != null) {
-                    int[] colsX = {120, 360, 880, 1120};
-                    for (int cx : colsX) {
-                        gc.drawImage(wallTile, cx, 144, 40, 40);
-                        gc.drawImage(wallTile, cx, 420, 40, 40);
-                    }
-                }
-                // Marcos luminosos das duas facções (+ em cima, - embaixo)
-                drawArenaPylon(gc, 620, 136, Color.web("#FF6B6B"), "+");
-                drawArenaPylon(gc, 620, 406, Color.web("#5CA6AE"), "-");
-            }
-            case COULOMB_VALLEY -> {
-                if (wallTile != null) {
-                    int[] cliffCols = {80, 120, 520, 720, 1120, 1160};
-                    for (int cx : cliffCols) {
-                        gc.drawImage(wallTile, cx, 136, 40, 40);
-                        gc.drawImage(wallTile, cx, 424, 40, 40);
-                    }
-                }
-                drawArenaPylon(gc, 300, 134, Color.web("#FF6B6B"), "+");
-                drawArenaPylon(gc, 940, 134, Color.web("#4D96FF"), "-");
-                drawArenaPylon(gc, 620, 406, Color.web("#F6C83E"), "");
-            }
-            case FIELD_PLATEAU -> {
-                if (wallTile != null) {
-                    int[] rockX = {100, 440, 800, 1140};
-                    for (int rx : rockX) {
-                        gc.drawImage(wallTile, rx, 144, 40, 40);
-                        gc.drawImage(wallTile, rx, 424, 40, 40);
-                    }
-                }
-                // Setas de linhas de campo elétrico no solo superior e inferior
-                drawArenaFieldArrow(gc, 230, 178, 120, Color.web("#F6C83E"));
-                drawArenaFieldArrow(gc, 580, 178, 120, Color.web("#F6C83E"));
-                drawArenaFieldArrow(gc, 910, 178, 120, Color.web("#F6C83E"));
-                drawArenaFieldArrow(gc, 230, 442, 120, Color.web("#5CA6AE"));
-                drawArenaFieldArrow(gc, 580, 442, 120, Color.web("#5CA6AE"));
-                drawArenaFieldArrow(gc, 910, 442, 120, Color.web("#5CA6AE"));
-            }
-            case EQUIPOTENTIAL_RUINS -> {
-                if (wallTile != null) {
-                    int[] pillarX = {120, 400, 840, 1120};
-                    for (int px : pillarX) {
-                        gc.drawImage(wallTile, px, 136, 40, 40);
-                        gc.drawImage(wallTile, px, 420, 40, 40);
-                    }
-                }
-                if (pathTile != null) {
-                    gc.drawImage(pathTile, 620, 148, 40, 40);
-                    gc.drawImage(pathTile, 620, 420, 40, 40);
-                }
-                gc.setStroke(Color.rgb(246, 200, 62, 0.42));
-                gc.setLineWidth(2.5);
-                gc.strokeOval(520, 126, 240, 84);
-                gc.strokeOval(520, 398, 240, 84);
-            }
-            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> {
-                if (wallTile != null) {
-                    int[] colX = {100, 320, 920, 1140};
-                    for (int cx : colX) {
-                        gc.drawImage(wallTile, cx, 132, 40, 40);
-                        gc.drawImage(wallTile, cx, 424, 40, 40);
-                    }
-                }
-                if (pathTile != null) {
-                    gc.drawImage(pathTile, 560, 148, 40, 40);
-                    gc.drawImage(pathTile, 680, 148, 40, 40);
-                    gc.drawImage(pathTile, 560, 420, 40, 40);
-                    gc.drawImage(pathTile, 680, 420, 40, 40);
-                }
-                gc.setStroke(Color.rgb(180, 142, 173, 0.45));
-                gc.setLineWidth(2.5);
-                gc.strokeLine(580, 168, 700, 168);
-                gc.strokeLine(580, 440, 700, 440);
-            }
-        }
-    }
-
-    private void drawArenaPylon(GraphicsContext gc, double x, double y, Color orbColor, String symbol) {
-        gc.setFill(Color.web("#3D291A"));
-        gc.fillRect(x + 8, y + 22, 24, 42);
-        gc.setStroke(Color.web("#1A1008"));
-        gc.setLineWidth(2.0);
-        gc.strokeRect(x + 8, y + 22, 24, 42);
-
-        gc.setFill(orbColor);
-        gc.fillOval(x + 6, y, 28, 28);
-        gc.setStroke(Color.web("#FFF8E7"));
-        gc.strokeOval(x + 6, y, 28, 28);
-
-        gc.setFill(Color.WHITE);
-        gc.fillText(symbol, x + 16, y + 18);
-    }
-
-    private void drawArenaFieldArrow(GraphicsContext gc, double x, double y, double length, Color color) {
-        gc.setStroke(color);
-        gc.setLineWidth(3.0);
-        gc.strokeLine(x, y, x + length, y);
-        gc.strokeLine(x + length - 12, y - 8, x + length, y);
-        gc.strokeLine(x + length - 12, y + 8, x + length, y);
     }
 
     private void setHeroSpriteSafe(String spritePath) {
