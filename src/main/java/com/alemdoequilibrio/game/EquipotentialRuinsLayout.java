@@ -11,6 +11,7 @@ public final class EquipotentialRuinsLayout {
     static final int WEST_Y = 1460, EAST_Y = 200, GATE_HEIGHT = 200;
     static final int SERA_X = 350, SERA_Y = 1340, ION_X = 1460, ION_Y = 400;
     static final int CONDUCTOR_X = 1460, CONDUCTOR_Y = 1090, DIPOLE_X = 300, DIPOLE_Y = 700;
+    static final int PRACTICE_CONDUCTOR_ID = 603, PRACTICE_CONDUCTOR_X = 1690, PRACTICE_CONDUCTOR_Y = 280;
     public static final String MONOLITH_INTERACTION = "RUINS_MONOLITH_INTERACTION";
     public static final String CENTRAL_OBELISK_INTERACTION = "RUINS_CENTRAL_OBELISK";
 

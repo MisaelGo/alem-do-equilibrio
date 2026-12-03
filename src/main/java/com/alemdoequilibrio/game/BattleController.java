@@ -129,7 +129,8 @@ public class BattleController {
         ensureTurn(BattleTurn.PLAYER_TURN);
         hero.setChargeType(ChargeType.NEUTRAL);
         hero.activateGrounding();
-        actionFeedback = "Aterramento: carga neutra e defesa neste turno.";
+        hero.clearInstability();
+        actionFeedback = "Aterramento: carga neutra, instabilidade removida e defesa.";
         performPlayerAttack(0);
     }
 
@@ -279,7 +280,7 @@ public class BattleController {
      * Ponto central para atualizar efeitos no fim da rodada.
      */
     private void updateTemporaryEffects() {
-        hero.expireEquipotentialShield();
+        hero.advanceShieldRound();
         hero.expireGrounding();
         hero.expireObservationGuard();
     }
@@ -302,6 +303,7 @@ public class BattleController {
 
     private void finishBattle(BattleResult finalResult) {
         updateTemporaryEffects();
+        hero.expireEquipotentialShield();
         hero.clearInstability();
         abilityReadyRound.clear();
         result = finalResult;
