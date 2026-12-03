@@ -2,6 +2,7 @@ package com.alemdoequilibrio.game;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 
 import com.alemdoequilibrio.core.ResourceManager;
 
@@ -18,8 +19,9 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.binding.NumberBinding;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
@@ -64,10 +66,13 @@ public class BattleView {
     private static final double LOGICAL_HEIGHT = 720.0;
 
     private static final double HP_BAR_MAX_WIDTH = 190.0;
+    private static final double ARENA_TILE_SIZE = 40.0;
 
-    /* Distância horizontal entre o Herói e o Inimigo a partir do ponto médio */
-    private static final double HERO_STAGE_OFFSET_FROM_MID = -195.0;
-    private static final double ENEMY_STAGE_OFFSET_FROM_MID = 175.0;
+    /* Posições base do Herói (esquerda) e do Vilão (direita) sobre o caminho central */
+    private static final double HERO_STAGE_X = 316.0;
+    private static final double HERO_STAGE_Y = 248.0;
+    private static final double ENEMY_STAGE_X = 876.0;
+    private static final double ENEMY_STAGE_Y = 252.0;
 
     /* Caminhos de Áudio e Efeitos Sonoros */
     private static final String SFX_HIT = "/audio/sfx_hit_player.wav";
@@ -94,24 +99,19 @@ public class BattleView {
 
     private final BattleController battleController;
     private final ResourceManager resourceManager;
+    private final ExplorationZone battleZone;
 
     private final Pane gameRoot;
     private final Pane arenaFloorLayer;
     private final Scene scene;
-    private Pane hostGameRoot;
-    private Pane mapWorldLayer;
-    private Pane mapHudLayer;
-    private Node mapHeroNode;
-    private Node mapEnemyNode;
-    private double heroBaseOffsetX;
-    private double heroBaseOffsetY;
-    private double enemyBaseOffsetX;
-    private double enemyBaseOffsetY;
-    private double worldBaseTranslateX;
-    private double worldBaseTranslateY;
-    private boolean overlayAttached;
+    private StackPane heroActorPane;
+    private ImageView heroStageSprite;
+    private StackPane enemyActorPane;
+    private ImageView enemyStageSprite;
+    private Timeline enemyIdleTimeline;
 
     /* Cartão Superior Esquerdo: Herói */
+    private final HBox heroHudCard;
     private final Label heroNameLabel;
     private final Label heroPolarityBadge;
     private final Rectangle heroHpBar;
@@ -122,18 +122,21 @@ public class BattleView {
     private final Button btnChargePos;
 
     /* Brasão 2D Pixel Art no Topo Central */
+    private final StackPane topCrestBox;
     private final ImageView topDuelCrestView;
 
     /* Cartão Superior Direito: Inimigo */
+    private final HBox enemyHudCard;
     private final Label enemyNameLabel;
     private final Label enemyPolarityBadge;
     private final Label enemyPhaseLabel;
-    private BossEnemy.Phase displayedBossPhase;
     private final Rectangle enemyHpBar;
     private final Label enemyHpText;
     private final ImageView enemyPortraitView;
+    private BossEnemy.Phase displayedBossPhase;
 
     /* Painel Inferior Esquerdo: Arte 2D do Campo + Mensagem e Leitura Física */
+    private final HBox messageBox;
     private final ImageView battleMenuArtView;
     private final Label roundCounterLabel;
     private final Label stanceStatusLabel;
@@ -141,6 +144,7 @@ public class BattleView {
     private final Label physicsInsightLabel;
 
     /* Painel Inferior Direito: Grade 2x2 de Comandos com Ícones Pixel Art */
+    private final VBox commandBox;
     private final Label commandHeader;
     private final GridPane mainCommandGrid;
     private final GridPane abilityCommandGrid;
@@ -156,6 +160,7 @@ public class BattleView {
     private final EventHandler<KeyEvent> battleKeyFilter;
     private final java.util.Set<KeyCode> heldBattleKeys = java.util.EnumSet.noneOf(KeyCode.class);
     private final EventHandler<KeyEvent> battleKeyReleaseFilter = event -> heldBattleKeys.remove(event.getCode());
+    private Runnable onResultShown = () -> {};
     private float maxEnemyHealth = 50.0f;
     private final float maxHeroHealth;
     private boolean groundingActiveThisRound;
@@ -165,20 +170,21 @@ public class BattleView {
      * POO 7.1 - Sobrecarga de construtores
      */
     public BattleView(BattleController battleController) {
-        this(battleController, new ResourceManager(), null);
+        this(battleController, new ResourceManager(), ExplorationZone.NEUTRAL_BORDER);
     }
 
     public BattleView(BattleController battleController, ResourceManager resourceManager) {
-        this(battleController, resourceManager, null);
+        this(battleController, resourceManager, ExplorationZone.NEUTRAL_BORDER);
     }
 
     public BattleView(
             BattleController battleController,
             ResourceManager resourceManager,
-            Scene explorationScene) {
+            ExplorationZone battleZone) {
 
         this.battleController = Objects.requireNonNull(battleController, "BattleController não pode ser nulo.");
         this.resourceManager = (resourceManager != null) ? resourceManager : new ResourceManager();
+        this.battleZone = (battleZone != null) ? battleZone : ExplorationZone.NEUTRAL_BORDER;
 
         maxEnemyHealth = Math.max(1.0f, battleController.getEnemy().getHealth());
         maxHeroHealth = Math.max(1.0f, battleController.getHero().getMaxHealth());
@@ -243,7 +249,7 @@ public class BattleView {
         VBox heroInfoCol = new VBox(5, heroTopRow, heroHpRow, chargeButtonsRow);
         heroInfoCol.setAlignment(Pos.CENTER_LEFT);
 
-        HBox heroHudCard = new HBox(12, heroPortraitFrame, heroInfoCol);
+        heroHudCard = new HBox(12, heroPortraitFrame, heroInfoCol);
         heroHudCard.setAlignment(Pos.CENTER_LEFT);
         heroHudCard.getStyleClass().add("pixel-box");
         heroHudCard.setBackground(createCyanHudTexture(430, 96));
@@ -257,7 +263,7 @@ public class BattleView {
         topDuelCrestView.setFitHeight(60);
         topDuelCrestView.setSmooth(false);
 
-        StackPane topCrestBox = new StackPane(topDuelCrestView);
+        topCrestBox = new StackPane(topDuelCrestView);
         topCrestBox.setPrefSize(148, 72);
         topCrestBox.setBackground(createGoldMenuTexture(148, 72));
         topCrestBox.setLayoutX((LOGICAL_WIDTH - 148) / 2.0);
@@ -311,7 +317,7 @@ public class BattleView {
         enemyInfoCol.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(enemyInfoCol, Priority.ALWAYS);
 
-        HBox enemyHudCard = new HBox(12, enemyInfoCol, enemyPortraitFrame);
+        enemyHudCard = new HBox(12, enemyInfoCol, enemyPortraitFrame);
         enemyHudCard.setAlignment(Pos.CENTER_RIGHT);
         enemyHudCard.getStyleClass().add("pixel-box");
         enemyHudCard.setBackground(createCyanHudTexture(430, 96));
@@ -357,7 +363,7 @@ public class BattleView {
         messageTextCol.setAlignment(Pos.TOP_LEFT);
         HBox.setHgrow(messageTextCol, Priority.ALWAYS);
 
-        HBox messageBox = new HBox(14, battleArtFrame, messageTextCol);
+        messageBox = new HBox(14, battleArtFrame, messageTextCol);
         messageBox.setAlignment(Pos.CENTER_LEFT);
         messageBox.getStyleClass().add("panel-box");
         messageBox.setBackground(createGoldMenuTexture(696, 176));
@@ -421,7 +427,7 @@ public class BattleView {
         abilityCommandGrid.setManaged(false);
         VBox.setVgrow(abilityCommandGrid, Priority.ALWAYS);
 
-        VBox commandBox = new VBox(6, commandHeader, mainCommandGrid, abilityCommandGrid, actionHintLabel);
+        commandBox = new VBox(6, commandHeader, mainCommandGrid, abilityCommandGrid, actionHintLabel);
         commandBox.getStyleClass().add("panel-box");
         commandBox.setBackground(createGoldMenuTexture(524, 176));
         commandBox.setLayoutX(732);
@@ -445,24 +451,22 @@ public class BattleView {
 
         battleKeyFilter = this::handleKeyPressed;
 
-        if (explorationScene != null && attachToExplorationScene(explorationScene)) {
-            this.scene = explorationScene;
-            gameRoot.getStyleClass().add("battle-map-overlay");
-        } else {
-            gameRoot.getStyleClass().add("battle-root");
-            buildStandaloneFallbackStage();
-            Rectangle viewportClip = new Rectangle(LOGICAL_WIDTH, LOGICAL_HEIGHT);
-            gameRoot.setClip(viewportClip);
-            StackPane screenRoot = new StackPane(gameRoot);
-            this.scene = new Scene(screenRoot, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        gameRoot.getStyleClass().add("battle-root");
+        buildZoneBattleArena(this.battleZone);
 
-            NumberBinding scale = Bindings.min(
-                    this.scene.widthProperty().divide(LOGICAL_WIDTH),
-                    this.scene.heightProperty().divide(LOGICAL_HEIGHT)
-            );
-            gameRoot.scaleXProperty().bind(scale);
-            gameRoot.scaleYProperty().bind(scale);
-        }
+        Rectangle viewportClip = new Rectangle(LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        gameRoot.setClip(viewportClip);
+
+        StackPane screenRoot = new StackPane(gameRoot);
+        screenRoot.setStyle("-fx-background-color: #07131E;");
+        this.scene = new Scene(screenRoot, LOGICAL_WIDTH, LOGICAL_HEIGHT, Color.web("#07131E"));
+
+        NumberBinding scale = Bindings.min(
+                this.scene.widthProperty().divide(LOGICAL_WIDTH),
+                this.scene.heightProperty().divide(LOGICAL_HEIGHT)
+        );
+        gameRoot.scaleXProperty().bind(scale);
+        gameRoot.scaleYProperty().bind(scale);
 
         this.scene.addEventFilter(KeyEvent.KEY_PRESSED, battleKeyFilter);
         this.scene.addEventFilter(KeyEvent.KEY_RELEASED, battleKeyReleaseFilter);
@@ -842,45 +846,6 @@ public class BattleView {
         return view;
     }
 
-    /**
-     * Cria a arte 2D em Pixel Art para o topo do banner de Vitória ou Derrota.
-     */
-    private ImageView createEndBannerPixelArt(boolean victory) {
-        int gw = 48;
-        int gh = 22;
-        WritableImage img = new WritableImage(gw * 2, gh * 2);
-        PixelWriter pw = img.getPixelWriter();
-
-        Color main = victory ? Color.web("#F6C83E") : Color.web("#FF6B6B");
-        Color accent = victory ? Color.web("#5CA6AE") : Color.web("#8A242E");
-        Color core = Color.web("#FFF8E7");
-
-        for (int y = 0; y < gh; y++) {
-            for (int x = 0; x < gw; x++) {
-                int dx = Math.abs(x - 24);
-                int dy = Math.abs(y - 11);
-                if (dx + dy * 2 <= 16) {
-                    if (!victory && (x + y) % 5 == 0 && dx <= 3) {
-                        // Fenda de ruptura no cristal de derrota
-                        writeBlock2x2(pw, x, y, Color.web("#140609"));
-                    } else if (dx + dy <= 5) {
-                        writeBlock2x2(pw, x, y, core);
-                    } else {
-                        writeBlock2x2(pw, x, y, main);
-                    }
-                } else if (y == 11 && dx >= 18 && dx <= 22) {
-                    writeBlock2x2(pw, x, y, accent);
-                }
-            }
-        }
-
-        ImageView view = new ImageView(img);
-        view.setFitWidth(96);
-        view.setFitHeight(44);
-        view.setSmooth(false);
-        return view;
-    }
-
     private Color resolveEnemyThemeColor(Enemy enemy) {
         if (enemy instanceof BossEnemy boss) {
             return switch (boss.getPhase()) {
@@ -1159,183 +1124,353 @@ public class BattleView {
     }
 
     /**
-     * Anexa a camada de batalha diretamente sobre a cena do mapa de exploração,
-     * mantendo o mapa e os personagens visíveis ao fundo.
+     * Constrói a tela de batalha dedicada ao nível atual (ExplorationZone).
+     *
+     * Estrutura visual:
+     * - Meio (fileiras 6..8): caminho horizontal característico do nível
+     *   (ex.: cerâmica na Trilha dos Isolantes), onde Herói e Vilão se enfrentam.
+     * - Cima (fileiras 2..5) e Baixo (fileiras 9..15): terreno do nível
+     *   (ex.: madeira na Trilha dos Isolantes) com elementos temáticos da zona.
+     * - Extremidades (fileiras 0..1 e 16..17): bordas de parede/rocha da zona,
+     *   preenchendo 100% da tela 1280x720 sem áreas brancas.
      */
-    private boolean attachToExplorationScene(Scene explorationScene) {
-        if (!(explorationScene.getRoot() instanceof StackPane rootStack)
-                || rootStack.getChildren().isEmpty()
-                || !(rootStack.getChildren().get(0) instanceof Pane foundGameRoot)
-                || foundGameRoot.getChildren().size() < 2
-                || !(foundGameRoot.getChildren().get(0) instanceof Pane foundWorldLayer)
-                || !(foundGameRoot.getChildren().get(1) instanceof Pane foundHudLayer)) {
-            return false;
-        }
+    private void buildZoneBattleArena(ExplorationZone zone) {
+        Canvas arenaCanvas = new Canvas(LOGICAL_WIDTH, LOGICAL_HEIGHT);
+        GraphicsContext gc = arenaCanvas.getGraphicsContext2D();
+        gc.setImageSmoothing(false);
 
-        this.hostGameRoot = foundGameRoot;
-        this.mapWorldLayer = foundWorldLayer;
-        this.mapHudLayer = foundHudLayer;
-        this.worldBaseTranslateX = foundWorldLayer.getTranslateX();
-        this.worldBaseTranslateY = foundWorldLayer.getTranslateY();
+        Image groundPrimary = resolveZoneGroundImage(zone, false);
+        Image groundAlt = resolveZoneGroundImage(zone, true);
+        Image pathTile = resolveZonePathImage(zone);
+        Image wallTile = resolveZoneWallImage(zone);
 
-        this.mapHudLayer.setVisible(false);
-        if (!this.hostGameRoot.getChildren().contains(gameRoot)) {
-            this.hostGameRoot.getChildren().add(gameRoot);
-        }
-        this.overlayAttached = true;
+        int cols = (int) (LOGICAL_WIDTH / ARENA_TILE_SIZE);
+        int rows = (int) (LOGICAL_HEIGHT / ARENA_TILE_SIZE);
+        Random rand = new Random(701 + zone.ordinal() * 37L);
 
-        locateAndStageMapCombatants();
-        return true;
-    }
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                double x = col * ARENA_TILE_SIZE;
+                double y = row * ARENA_TILE_SIZE;
 
-    /**
-     * Localiza os nós do Herói e do Inimigo no worldLayer do mapa e os afasta
-     * horizontalmente (~370px de distância um do outro) para dar espaço amplo
-     * à arena de combate.
-     */
-    private void locateAndStageMapCombatants() {
-        if (mapWorldLayer == null) {
-            return;
-        }
-
-        Hero hero = battleController.getHero();
-        Enemy enemy = battleController.getEnemy();
-        double hx = hero.getX();
-        double hy = hero.getY();
-
-        double bestHeroDist = Double.MAX_VALUE;
-        double bestEnemyDist = Double.MAX_VALUE;
-
-        for (Node child : mapWorldLayer.getChildren()) {
-            if (child instanceof ImageView imgView) {
-                double dist = Math.hypot(imgView.getLayoutX() - hx, imgView.getLayoutY() - hy);
-                if (dist < bestHeroDist) {
-                    bestHeroDist = dist;
-                    mapHeroNode = imgView;
-                }
-            } else if (child instanceof Pane enemyPane) {
-                boolean matchesName = false;
-                for (Node sub : enemyPane.getChildren()) {
-                    if (sub instanceof Label lbl && enemy.getName().equalsIgnoreCase(lbl.getText())) {
-                        matchesName = true;
-                        break;
-                    }
-                }
-                double dist = Math.hypot(enemyPane.getLayoutX() - hx, enemyPane.getLayoutY() - hy);
-                if ((matchesName || dist <= 180.0) && dist < bestEnemyDist) {
-                    bestEnemyDist = dist;
-                    mapEnemyNode = enemyPane;
+                if (row <= 1 || row >= rows - 2) {
+                    drawArenaTile(gc, wallTile, Color.web("#162836"), x, y);
+                } else if (row >= 6 && row <= 8) {
+                    drawArenaTile(gc, pathTile, Color.web("#7B8D93"), x, y);
+                } else {
+                    Image ground = (rand.nextInt(10) < 3 && groundAlt != null) ? groundAlt : groundPrimary;
+                    drawArenaTile(gc, ground, Color.web("#2B414D"), x, y);
                 }
             }
         }
 
-        if (mapHeroNode instanceof ImageView heroImg) {
-            heroImg.setSmooth(false);
-            try {
-                heroImg.setImage(resourceManager.getImage("/images/hero_idle_right.png"));
-            } catch (Exception ignored) {
-            }
-        }
+        // Linhas sutis de acabamento nas margens do caminho central
+        gc.setStroke(Color.rgb(8, 18, 28, 0.45));
+        gc.setLineWidth(2.0);
+        gc.strokeLine(0, 6 * ARENA_TILE_SIZE, LOGICAL_WIDTH, 6 * ARENA_TILE_SIZE);
+        gc.strokeLine(0, 9 * ARENA_TILE_SIZE, LOGICAL_WIDTH, 9 * ARENA_TILE_SIZE);
 
-        if (mapHeroNode != null && mapEnemyNode != null) {
-            double midX = (mapHeroNode.getLayoutX() + mapEnemyNode.getLayoutX()) / 2.0;
-            double midY = (mapHeroNode.getLayoutY() + mapEnemyNode.getLayoutY()) / 2.0;
+        // Elementos decorativos específicos de cada nível (em cima e embaixo do caminho)
+        drawZoneSceneryElements(gc, zone, wallTile, pathTile);
 
-            double screenMidX = midX + worldBaseTranslateX;
-            double targetScreenMidX = Math.max(430.0, Math.min(850.0, screenMidX));
-            mapWorldLayer.setTranslateX(worldBaseTranslateX + (targetScreenMidX - screenMidX));
+        // Herói à esquerda do caminho central
+        heroStageSprite = new ImageView();
+        heroStageSprite.setFitWidth(64);
+        heroStageSprite.setFitHeight(80);
+        heroStageSprite.setPreserveRatio(false);
+        heroStageSprite.setSmooth(false);
+        setHeroSpriteSafe("/images/hero_idle_right.png");
 
-            double screenMidY = midY + worldBaseTranslateY;
-            if (screenMidY > 385.0) {
-                mapWorldLayer.setTranslateY(worldBaseTranslateY - (screenMidY - 295.0));
-            } else if (screenMidY < 175.0) {
-                mapWorldLayer.setTranslateY(worldBaseTranslateY + (240.0 - screenMidY));
-            }
+        heroActorPane = new StackPane(heroStageSprite);
+        heroActorPane.setLayoutX(HERO_STAGE_X);
+        heroActorPane.setLayoutY(HERO_STAGE_Y);
 
-            heroBaseOffsetX = (midX + HERO_STAGE_OFFSET_FROM_MID) - mapHeroNode.getLayoutX();
-            heroBaseOffsetY = midY - mapHeroNode.getLayoutY();
-
-            enemyBaseOffsetX = (midX + ENEMY_STAGE_OFFSET_FROM_MID) - mapEnemyNode.getLayoutX();
-            enemyBaseOffsetY = midY - mapEnemyNode.getLayoutY();
-
-            mapHeroNode.setScaleX(1.65);
-            mapHeroNode.setScaleY(1.65);
-            mapEnemyNode.setScaleX(1.65);
-            mapEnemyNode.setScaleY(1.65);
-
-            TranslateTransition alignHero = new TranslateTransition(Duration.millis(220), mapHeroNode);
-            alignHero.setToX(heroBaseOffsetX);
-            alignHero.setToY(heroBaseOffsetY);
-
-            TranslateTransition alignEnemy = new TranslateTransition(Duration.millis(220), mapEnemyNode);
-            alignEnemy.setToX(enemyBaseOffsetX);
-            alignEnemy.setToY(enemyBaseOffsetY);
-
-            new ParallelTransition(alignHero, alignEnemy).play();
-        }
-    }
-
-    /**
-     * Caso a BattleView seja aberta fora da cena de exploração (ex.: testes),
-     * posiciona sprites pixelados bem espaçados no centro da tela.
-     */
-    private void buildStandaloneFallbackStage() {
-        ImageView standaloneHero = new ImageView();
-        standaloneHero.setFitWidth(72);
-        standaloneHero.setFitHeight(72);
-        standaloneHero.setPreserveRatio(true);
-        standaloneHero.setSmooth(false);
-        try {
-            standaloneHero.setImage(resourceManager.getImage("/images/hero_idle_right.png"));
-        } catch (Exception ignored) {
-        }
-        standaloneHero.setLayoutX(380);
-        standaloneHero.setLayoutY(270);
-
-        ImageView standaloneEnemy = new ImageView();
-        standaloneEnemy.setFitWidth(72);
-        standaloneEnemy.setFitHeight(72);
-        standaloneEnemy.setPreserveRatio(true);
-        standaloneEnemy.setSmooth(false);
+        // Vilão à direita do caminho central
+        boolean isBoss = battleController.getEnemy() instanceof BossEnemy;
+        double enemySize = isBoss ? 104.0 : 76.0;
+        enemyStageSprite = new ImageView();
+        enemyStageSprite.setFitWidth(enemySize);
+        enemyStageSprite.setFitHeight(enemySize);
+        enemyStageSprite.setPreserveRatio(true);
+        enemyStageSprite.setSmooth(false);
         try {
             Image sprite = resourceManager.getImage(resolveEnemySpritePath());
-            EnemyArtwork.fitSprite(standaloneEnemy, sprite, 72, 72);
+            enemyStageSprite.setImage(sprite);
+            enemyStageSprite.setViewport(EnemyArtwork.contentBounds(sprite));
         } catch (Exception ignored) {
         }
-        standaloneEnemy.setLayoutX(830 + standaloneEnemy.getLayoutX());
-        standaloneEnemy.setLayoutY(270 + standaloneEnemy.getLayoutY());
 
-        mapHeroNode = standaloneHero;
-        mapEnemyNode = standaloneEnemy;
-        arenaFloorLayer.getChildren().addAll(standaloneHero, standaloneEnemy);
+        enemyActorPane = new StackPane(enemyStageSprite);
+        enemyActorPane.setPrefSize(enemySize, enemySize);
+        enemyActorPane.setAlignment(Pos.BOTTOM_CENTER);
+        enemyActorPane.setLayoutX(isBoss ? ENEMY_STAGE_X - 16.0 : ENEMY_STAGE_X);
+        enemyActorPane.setLayoutY(isBoss ? ENEMY_STAGE_Y - 22.0 : ENEMY_STAGE_Y);
+
+        enemyIdleTimeline = new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(enemyStageSprite.translateYProperty(), 0.0)),
+                new KeyFrame(Duration.millis(750), new KeyValue(enemyStageSprite.translateYProperty(), -5.0)),
+                new KeyFrame(Duration.millis(1500), new KeyValue(enemyStageSprite.translateYProperty(), 0.0))
+        );
+        enemyIdleTimeline.setCycleCount(Timeline.INDEFINITE);
+        enemyIdleTimeline.play();
+
+        arenaFloorLayer.getChildren().addAll(arenaCanvas, heroActorPane, enemyActorPane);
+    }
+
+    private void drawArenaTile(GraphicsContext gc, Image tile, Color fallback, double x, double y) {
+        if (tile != null) {
+            gc.drawImage(tile, x, y, ARENA_TILE_SIZE, ARENA_TILE_SIZE);
+        } else {
+            gc.setFill(fallback);
+            gc.fillRect(x, y, ARENA_TILE_SIZE, ARENA_TILE_SIZE);
+        }
+    }
+
+    private Image loadArenaImageSafe(String path) {
+        try {
+            return resourceManager.getImage(path);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private Image resolveZoneGroundImage(ExplorationZone zone, boolean alt) {
+        return switch (zone) {
+            case NEUTRAL_BORDER -> loadArenaImageSafe(
+                    alt ? "/images/tile_neutral_ground_02.png" : "/images/tile_neutral_ground_01.png");
+            case INSULATOR_TRAIL -> loadArenaImageSafe("/images/tile_insulator_ground.png");
+            case FACTION_CROSSROADS -> loadArenaImageSafe("/images/tile_crossroads_dirt.png");
+            case COULOMB_VALLEY -> loadArenaImageSafe("/images/tile_coulomb_ground.png");
+            case FIELD_PLATEAU -> loadArenaImageSafe("/images/tile_field_plateau_ground.png");
+            case EQUIPOTENTIAL_RUINS -> loadArenaImageSafe("/images/tile_ruins_slab.png");
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> loadArenaImageSafe("/images/tile_chamber_obsidian.png");
+        };
+    }
+
+    private Image resolveZonePathImage(ExplorationZone zone) {
+        return switch (zone) {
+            case NEUTRAL_BORDER -> loadArenaImageSafe("/images/tile_neutral_path.png");
+            case INSULATOR_TRAIL -> loadArenaImageSafe("/images/tile_insulator_ceramic.png");
+            case FACTION_CROSSROADS -> loadArenaImageSafe("/images/tile_crossroads_brick.png");
+            case COULOMB_VALLEY -> loadArenaImageSafe("/images/tile_coulomb_path.png");
+            case FIELD_PLATEAU -> loadArenaImageSafe("/images/tile_field_plateau_path.png");
+            case EQUIPOTENTIAL_RUINS -> loadArenaImageSafe("/images/tile_ruins_gold_rune.png");
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> loadArenaImageSafe("/images/tile_chamber_core_floor.png");
+        };
+    }
+
+    private Image resolveZoneWallImage(ExplorationZone zone) {
+        return switch (zone) {
+            case NEUTRAL_BORDER -> loadArenaImageSafe("/images/tile_neutral_rock.png");
+            case INSULATOR_TRAIL -> loadArenaImageSafe("/images/tile_insulator_rock.png");
+            case FACTION_CROSSROADS -> loadArenaImageSafe("/images/tile_crossroads_metal.png");
+            case COULOMB_VALLEY -> loadArenaImageSafe("/images/tile_coulomb_cliff.png");
+            case FIELD_PLATEAU -> loadArenaImageSafe("/images/tile_field_plateau_rock.png");
+            case EQUIPOTENTIAL_RUINS -> loadArenaImageSafe("/images/tile_ruins_wall.png");
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> loadArenaImageSafe("/images/tile_chamber_wall.png");
+        };
+    }
+
+    /**
+     * Desenha elementos característicos de cada zona nas faixas superior (Y = 112..228)
+     * e inferior (Y = 368..508), deixando o caminho central livre para a luta.
+     */
+    private void drawZoneSceneryElements(
+            GraphicsContext gc,
+            ExplorationZone zone,
+            Image wallTile,
+            Image pathTile) {
+
+        switch (zone) {
+            case NEUTRAL_BORDER -> {
+                Image bush = loadArenaImageSafe("/images/arbusto.png");
+                Image tree = loadArenaImageSafe("/images/tree.png");
+                if (tree != null) {
+                    gc.drawImage(tree, 56, 112, 92, 96);
+                    gc.drawImage(tree, 1128, 112, 92, 96);
+                }
+                if (bush != null) {
+                    gc.drawImage(bush, 250, 146, 48, 72);
+                    gc.drawImage(bush, 975, 146, 48, 72);
+                    gc.drawImage(bush, 140, 396, 50, 76);
+                    gc.drawImage(bush, 610, 412, 48, 72);
+                    gc.drawImage(bush, 1085, 396, 50, 76);
+                }
+                if (wallTile != null) {
+                    gc.drawImage(wallTile, 480, 148, 40, 40);
+                    gc.drawImage(wallTile, 760, 148, 40, 40);
+                    gc.drawImage(wallTile, 380, 428, 40, 40);
+                    gc.drawImage(wallTile, 860, 428, 40, 40);
+                }
+            }
+            case INSULATOR_TRAIL -> {
+                // Trilha dos Isolantes: madeira em cima e embaixo + cerâmica no meio,
+                // decorada com pilhas de placas cerâmicas e marcos isolantes nas margens.
+                Image monolith = loadArenaImageSafe("/images/monolito_isolante.png");
+                Image depot = loadArenaImageSafe("/images/deposito_isolantes.png");
+                if (depot != null) {
+                    gc.drawImage(depot, 64, 120, 142, 94);
+                }
+                if (monolith != null) {
+                    gc.drawImage(monolith, 1112, 112, 74, 108);
+                }
+                if (pathTile != null) {
+                    // Pequenas pilhas de cerâmica sobre o piso de madeira em cima e embaixo
+                    gc.drawImage(pathTile, 500, 152, 40, 40);
+                    gc.drawImage(pathTile, 540, 152, 40, 40);
+                    gc.drawImage(pathTile, 520, 134, 40, 40);
+
+                    gc.drawImage(pathTile, 180, 418, 40, 40);
+                    gc.drawImage(pathTile, 220, 418, 40, 40);
+                    gc.drawImage(pathTile, 1020, 418, 40, 40);
+                    gc.drawImage(pathTile, 1060, 418, 40, 40);
+                }
+                if (wallTile != null) {
+                    gc.drawImage(wallTile, 740, 152, 40, 40);
+                    gc.drawImage(wallTile, 620, 424, 40, 40);
+                }
+            }
+            case FACTION_CROSSROADS -> {
+                if (wallTile != null) {
+                    int[] colsX = {120, 360, 880, 1120};
+                    for (int cx : colsX) {
+                        gc.drawImage(wallTile, cx, 144, 40, 40);
+                        gc.drawImage(wallTile, cx, 420, 40, 40);
+                    }
+                }
+                // Marcos luminosos das duas facções (+ em cima, - embaixo)
+                drawArenaPylon(gc, 620, 136, Color.web("#FF6B6B"), "+");
+                drawArenaPylon(gc, 620, 406, Color.web("#5CA6AE"), "-");
+            }
+            case COULOMB_VALLEY -> {
+                if (wallTile != null) {
+                    int[] cliffCols = {80, 120, 520, 720, 1120, 1160};
+                    for (int cx : cliffCols) {
+                        gc.drawImage(wallTile, cx, 136, 40, 40);
+                        gc.drawImage(wallTile, cx, 424, 40, 40);
+                    }
+                }
+                drawArenaPylon(gc, 300, 134, Color.web("#FF6B6B"), "+");
+                drawArenaPylon(gc, 940, 134, Color.web("#4D96FF"), "-");
+                drawArenaPylon(gc, 620, 406, Color.web("#F6C83E"), "");
+            }
+            case FIELD_PLATEAU -> {
+                if (wallTile != null) {
+                    int[] rockX = {100, 440, 800, 1140};
+                    for (int rx : rockX) {
+                        gc.drawImage(wallTile, rx, 144, 40, 40);
+                        gc.drawImage(wallTile, rx, 424, 40, 40);
+                    }
+                }
+                // Setas de linhas de campo elétrico no solo superior e inferior
+                drawArenaFieldArrow(gc, 230, 178, 120, Color.web("#F6C83E"));
+                drawArenaFieldArrow(gc, 580, 178, 120, Color.web("#F6C83E"));
+                drawArenaFieldArrow(gc, 910, 178, 120, Color.web("#F6C83E"));
+                drawArenaFieldArrow(gc, 230, 442, 120, Color.web("#5CA6AE"));
+                drawArenaFieldArrow(gc, 580, 442, 120, Color.web("#5CA6AE"));
+                drawArenaFieldArrow(gc, 910, 442, 120, Color.web("#5CA6AE"));
+            }
+            case EQUIPOTENTIAL_RUINS -> {
+                if (wallTile != null) {
+                    int[] pillarX = {120, 400, 840, 1120};
+                    for (int px : pillarX) {
+                        gc.drawImage(wallTile, px, 136, 40, 40);
+                        gc.drawImage(wallTile, px, 420, 40, 40);
+                    }
+                }
+                if (pathTile != null) {
+                    gc.drawImage(pathTile, 620, 148, 40, 40);
+                    gc.drawImage(pathTile, 620, 420, 40, 40);
+                }
+                gc.setStroke(Color.rgb(246, 200, 62, 0.42));
+                gc.setLineWidth(2.5);
+                gc.strokeOval(520, 126, 240, 84);
+                gc.strokeOval(520, 398, 240, 84);
+            }
+            case FRAGMENT_CHAMBER, FRAGMENT_VAULT -> {
+                if (wallTile != null) {
+                    int[] colX = {100, 320, 920, 1140};
+                    for (int cx : colX) {
+                        gc.drawImage(wallTile, cx, 132, 40, 40);
+                        gc.drawImage(wallTile, cx, 424, 40, 40);
+                    }
+                }
+                if (pathTile != null) {
+                    gc.drawImage(pathTile, 560, 148, 40, 40);
+                    gc.drawImage(pathTile, 680, 148, 40, 40);
+                    gc.drawImage(pathTile, 560, 420, 40, 40);
+                    gc.drawImage(pathTile, 680, 420, 40, 40);
+                }
+                gc.setStroke(Color.rgb(180, 142, 173, 0.45));
+                gc.setLineWidth(2.5);
+                gc.strokeLine(580, 168, 700, 168);
+                gc.strokeLine(580, 440, 700, 440);
+            }
+        }
+    }
+
+    private void drawArenaPylon(GraphicsContext gc, double x, double y, Color orbColor, String symbol) {
+        gc.setFill(Color.web("#3D291A"));
+        gc.fillRect(x + 8, y + 22, 24, 42);
+        gc.setStroke(Color.web("#1A1008"));
+        gc.setLineWidth(2.0);
+        gc.strokeRect(x + 8, y + 22, 24, 42);
+
+        gc.setFill(orbColor);
+        gc.fillOval(x + 6, y, 28, 28);
+        gc.setStroke(Color.web("#FFF8E7"));
+        gc.strokeOval(x + 6, y, 28, 28);
+
+        gc.setFill(Color.WHITE);
+        gc.fillText(symbol, x + 16, y + 18);
+    }
+
+    private void drawArenaFieldArrow(GraphicsContext gc, double x, double y, double length, Color color) {
+        gc.setStroke(color);
+        gc.setLineWidth(3.0);
+        gc.strokeLine(x, y, x + length, y);
+        gc.strokeLine(x + length - 12, y - 8, x + length, y);
+        gc.strokeLine(x + length - 12, y + 8, x + length, y);
+    }
+
+    private void setHeroSpriteSafe(String spritePath) {
+        if (heroStageSprite == null) {
+            return;
+        }
+        Image img = loadArenaImageSafe(spritePath);
+        if (img != null) {
+            heroStageSprite.setImage(img);
+        }
     }
 
     private double getHeroScreenX() {
-        if (mapHeroNode != null && mapWorldLayer != null) {
-            return mapHeroNode.getLayoutX() + heroBaseOffsetX + mapWorldLayer.getTranslateX() + 20.0;
+        if (heroActorPane != null) {
+            return heroActorPane.getLayoutX() + heroActorPane.getTranslateX() + 32.0;
         }
-        return 416.0;
+        return HERO_STAGE_X + 32.0;
     }
 
     private double getHeroScreenY() {
-        if (mapHeroNode != null && mapWorldLayer != null) {
-            return mapHeroNode.getLayoutY() + heroBaseOffsetY + mapWorldLayer.getTranslateY() + 20.0;
+        if (heroActorPane != null) {
+            return heroActorPane.getLayoutY() + heroActorPane.getTranslateY() + 40.0;
         }
-        return 305.0;
+        return HERO_STAGE_Y + 40.0;
     }
 
     private double getEnemyScreenX() {
-        if (mapEnemyNode != null && mapWorldLayer != null) {
-            return mapEnemyNode.getLayoutX() + enemyBaseOffsetX + mapWorldLayer.getTranslateX() + 20.0;
+        if (enemyActorPane != null) {
+            double half = enemyStageSprite != null ? enemyStageSprite.getFitWidth() / 2.0 : 38.0;
+            return enemyActorPane.getLayoutX() + enemyActorPane.getTranslateX() + half;
         }
-        return 866.0;
+        return ENEMY_STAGE_X + 38.0;
     }
 
     private double getEnemyScreenY() {
-        if (mapEnemyNode != null && mapWorldLayer != null) {
-            return mapEnemyNode.getLayoutY() + enemyBaseOffsetY + mapWorldLayer.getTranslateY() + 20.0;
+        if (enemyActorPane != null) {
+            double half = enemyStageSprite != null ? enemyStageSprite.getFitHeight() / 2.0 : 38.0;
+            return enemyActorPane.getLayoutY() + enemyActorPane.getTranslateY() + half;
         }
-        return 305.0;
+        return ENEMY_STAGE_Y + 38.0;
     }
 
     private GridPane create2x2Grid() {
@@ -1443,14 +1578,21 @@ public class BattleView {
     }
 
     /**
-     * Encerra o áudio de batalha e remove a camada sobreposta ao mapa.
+     * Encerra o áudio e as animações contínuas da tela de batalha.
      */
     public void stopAudio() {
         stopMusicOnly();
         if (battleMusicPlayer != null) {
             try { battleMusicPlayer.dispose(); } catch (RuntimeException ignored) { }
         }
-        cleanupMapOverlay();
+        if (enemyIdleTimeline != null) {
+            enemyIdleTimeline.stop();
+        }
+        if (scene != null && battleKeyFilter != null) {
+            scene.removeEventFilter(KeyEvent.KEY_PRESSED, battleKeyFilter);
+            scene.removeEventFilter(KeyEvent.KEY_RELEASED, battleKeyReleaseFilter);
+            heldBattleKeys.clear();
+        }
     }
 
     private void stopMusicOnly() {
@@ -1462,51 +1604,11 @@ public class BattleView {
         }
     }
 
-    private void cleanupMapOverlay() {
-        if (scene != null && battleKeyFilter != null) {
-            scene.removeEventFilter(KeyEvent.KEY_PRESSED, battleKeyFilter);
-            scene.removeEventFilter(KeyEvent.KEY_RELEASED, battleKeyReleaseFilter);
-            heldBattleKeys.clear();
-        }
-
-        if (!overlayAttached) {
-            return;
-        }
-        overlayAttached = false;
-
-        if (mapHeroNode != null) {
-            mapHeroNode.setTranslateX(0);
-            mapHeroNode.setTranslateY(0);
-            mapHeroNode.setScaleX(1.0);
-            mapHeroNode.setScaleY(1.0);
-            mapHeroNode.setOpacity(1.0);
-        }
-        if (mapEnemyNode != null) {
-            mapEnemyNode.setTranslateX(0);
-            mapEnemyNode.setTranslateY(0);
-            mapEnemyNode.setScaleX(1.0);
-            mapEnemyNode.setScaleY(1.0);
-            mapEnemyNode.setOpacity(1.0);
-        }
-        if (mapWorldLayer != null) {
-            mapWorldLayer.setTranslateX(worldBaseTranslateX);
-            mapWorldLayer.setTranslateY(worldBaseTranslateY);
-        }
-        if (hostGameRoot != null) {
-            hostGameRoot.getChildren().remove(gameRoot);
-        }
-        if (mapHudLayer != null) {
-            mapHudLayer.setVisible(true);
-        }
-    }
-
     private void handleKeyPressed(KeyEvent event) {
-        if (!heldBattleKeys.add(event.getCode())) {
-            event.consume();
-            return;
-        }
+        if (!heldBattleKeys.add(event.getCode())) { event.consume(); return; }
         if (battleController.isBattleFinished()
-                || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
+                || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN
+                || btnAttack.isDisabled()) {
             event.consume();
             return;
         }
@@ -1782,46 +1884,46 @@ public class BattleView {
     }
 
     private void handlePlayerAttack() {
-        if (battleController.isBattleFinished() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
+        if (battleController.isBattleFinished() || btnAttack.isDisabled() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
 
         groundingActiveThisRound = false;
         setButtonsDisabled(true);
 
-        playSfxModulated(SFX_DISCHARGE, 0.20, -0.40, 1.28);
-        Timeline impactSfx = new Timeline(new KeyFrame(Duration.millis(140), ev -> {
-            playSfxModulated(SFX_HIT, 0.26, 0.45, 1.0);
-            playSfxModulated(SFX_SHOCK, 0.14, 0.45, 1.35);
-        }));
-        impactSfx.play();
-
-        playHeroAttackAnimation();
-        triggerScreenShake(5, 4);
-        playEnemyHitReaction(false);
-
         float enemyHpBefore = battleController.getEnemy().getHealth();
         battleController.performPlayerAttack();
         float damageDealt = Math.max(0.0f, enemyHpBefore - battleController.getEnemy().getHealth());
-        if (damageDealt > 0) showFloatingDamage(damageDealt, false, false);
+        boolean finishedAfterHit = battleController.isBattleFinished();
 
-        updateView();
+        telegraphTextLabel.setText("Heroi avanca pelo caminho e ataca!");
+        playSfxModulated(SFX_DISCHARGE, 0.16, -0.35, 1.25);
 
-        if (battleController.isBattleFinished()) {
-            return;
-        }
-
-        telegraphTextLabel.setText(battleController.getActionFeedback() + " Dano: " + Math.round(damageDealt)
-                + (battleController.getEnemy() instanceof BossEnemy boss ? " · " + boss.protectionHint() : ""));
-
-        Timeline enemyTurnTimer = new Timeline(new KeyFrame(Duration.millis(900), e -> {
-            executeEnemyTurn();
-        }));
-        enemyTurnTimer.play();
+        playHeroAttackAnimation(
+                () -> {
+                    playSfxModulated(SFX_HIT, 0.26, 0.45, 1.0);
+                    playSfxModulated(SFX_SHOCK, 0.14, 0.45, 1.35);
+                    triggerScreenShake(5, 4);
+                    playEnemyHitReaction(false);
+                    if (damageDealt > 0) showFloatingDamage(damageDealt, false, false);
+                    telegraphTextLabel.setText(battleController.getActionFeedback() + " Dano: " + Math.round(damageDealt)
+                            + (battleController.getEnemy() instanceof BossEnemy boss ? " · " + boss.protectionHint() : ""));
+                    updateStatsAndMenuOnly();
+                },
+                () -> {
+                    if (finishedAfterHit) {
+                        checkAndTriggerBattleEnd();
+                    } else {
+                        PauseTransition waitEnemy = new PauseTransition(Duration.millis(260));
+                        waitEnemy.setOnFinished(ev -> executeEnemyTurn());
+                        waitEnemy.play();
+                    }
+                }
+        );
     }
 
     private void handlePlayerAbility(Ability ability) {
-        if (battleController.isBattleFinished() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
+        if (battleController.isBattleFinished() || btnAttack.isDisabled() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
 
@@ -1829,60 +1931,84 @@ public class BattleView {
         battleController.getHero().getAbilityBook().equipAbility(ability);
 
         setButtonsDisabled(true);
+        showMainMenu();
 
         boolean isBonusHit = ability instanceof FieldImpulse && CombatBalance.impulseFavorable(battleController.getHero(), battleController.getEnemy());
         float enemyHpBefore = battleController.getEnemy().getHealth();
         battleController.performPlayerAbility();
         float damageDealt = Math.max(0.0f, enemyHpBefore - battleController.getEnemy().getHealth());
+        boolean finishedAfterAbility = battleController.isBattleFinished();
+
+        Runnable afterHeroMotion = () -> {
+            if (finishedAfterAbility) {
+                checkAndTriggerBattleEnd();
+            } else {
+                PauseTransition waitEnemy = new PauseTransition(Duration.millis(280));
+                waitEnemy.setOnFinished(ev -> executeEnemyTurn());
+                waitEnemy.play();
+            }
+        };
 
         if (ability instanceof EquipotentialShield) {
             playShieldAnimation();
             playSfxModulated(SFX_POSITIVE, 0.22, -0.35, 0.92);
             playSfxModulated(SFX_DISCHARGE, 0.16, -0.35, 0.80);
+            telegraphTextLabel.setText("Usou " + ability.getName() + "! Escudo equipotencial ativado!");
+            updateStatsAndMenuOnly();
+            PauseTransition hold = new PauseTransition(Duration.millis(650));
+            hold.setOnFinished(ev -> afterHeroMotion.run());
+            hold.play();
         } else if (ability instanceof RepulsionPulse) {
-            playRepulsionPulseAnimation();
             playSfxModulated(SFX_DISCHARGE, 0.22, -0.25, 1.15);
-            playSfxModulated(SFX_SHOCK, 0.18, 0.35, 1.20);
-            playSfxModulated(SFX_HIT, 0.25, 0.45, 1.10);
-            triggerScreenShake(6, 4);
-            playEnemyHitReaction(true);
+            playRepulsionPulseAnimation(
+                    () -> {
+                        playSfxModulated(SFX_SHOCK, 0.18, 0.35, 1.20);
+                        playSfxModulated(SFX_HIT, 0.25, 0.45, 1.10);
+                        triggerScreenShake(6, 4);
+                        playEnemyHitReaction(true);
+                        if (damageDealt > 0.0f) {
+                            showFloatingDamage(damageDealt, false, isBonusHit);
+                        }
+                        telegraphTextLabel.setText((battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) + " Dano: " + Math.round(damageDealt));
+                        updateStatsAndMenuOnly();
+                    },
+                    afterHeroMotion
+            );
         } else if (ability instanceof FieldImpulse) {
-            playFieldImpulseAnimation(isBonusHit);
-            playSfxModulated(SFX_SHOCK, 0.22, 0.20, isBonusHit ? 0.95 : 1.15);
-            playSfxModulated(SFX_HIT, 0.28, 0.45, isBonusHit ? 0.88 : 1.0);
-            if (isBonusHit) {
-                playSfxModulated(SFX_THUNDER, 0.18, 0.30, 1.35);
-                triggerScreenShake(8, 6);
-            } else {
-                triggerScreenShake(6, 4);
-            }
-            playEnemyHitReaction(isBonusHit);
+            playSfxModulated(SFX_SHOCK, 0.20, 0.0, isBonusHit ? 0.95 : 1.15);
+            playFieldImpulseAnimation(
+                    isBonusHit,
+                    () -> {
+                        playSfxModulated(SFX_HIT, 0.28, 0.45, isBonusHit ? 0.88 : 1.0);
+                        if (isBonusHit) {
+                            playSfxModulated(SFX_THUNDER, 0.18, 0.30, 1.35);
+                            triggerScreenShake(8, 6);
+                        } else {
+                            triggerScreenShake(6, 4);
+                        }
+                        playEnemyHitReaction(isBonusHit);
+                        if (damageDealt > 0.0f) {
+                            showFloatingDamage(damageDealt, false, isBonusHit);
+                        }
+                        telegraphTextLabel.setText((battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback()) + " Dano: " + Math.round(damageDealt));
+                        updateStatsAndMenuOnly();
+                    },
+                    afterHeroMotion
+            );
         } else {
-            playAbilityAnimation();
-            playSfxModulated(SFX_DISCHARGE, 0.22, 0.0, 1.0);
-            triggerScreenShake(5, 4);
-            playEnemyHitReaction(false);
+            playAbilityAnimation(
+                    () -> {
+                        playSfxModulated(SFX_DISCHARGE, 0.22, 0.0, 1.0);
+                        triggerScreenShake(5, 4);
+                        playEnemyHitReaction(false);
+                        if (damageDealt > 0.0f) {
+                            showFloatingDamage(damageDealt, false, isBonusHit);
+                        }
+                        updateStatsAndMenuOnly();
+                    },
+                    afterHeroMotion
+            );
         }
-
-        if (damageDealt > 0.0f) {
-            showFloatingDamage(damageDealt, false, isBonusHit);
-        }
-
-        showMainMenu();
-        updateView();
-
-        if (battleController.isBattleFinished()) {
-            return;
-        }
-
-        telegraphTextLabel.setText(ability instanceof EquipotentialShield ? "Escudo ativo no próximo ataque."
-                : (battleController.getEnemy() instanceof BossEnemy boss ? boss.getFeedback() : battleController.getActionFeedback())
-                        + " Dano: " + Math.round(damageDealt));
-
-        Timeline enemyTurnTimer = new Timeline(new KeyFrame(Duration.millis(950), e -> {
-            executeEnemyTurn();
-        }));
-        enemyTurnTimer.play();
     }
 
     private void executeEnemyTurn() {
@@ -1891,33 +2017,49 @@ public class BattleView {
         }
 
         float hpBefore = battleController.getHero().getHealth();
-
         battleController.performEnemyTurn();
-
         float hpAfter = battleController.getHero().getHealth();
         float damageTaken = Math.max(0.0f, hpBefore - hpAfter);
         Enemy enemy = battleController.getEnemy();
+        boolean finishedAfterEnemy = battleController.isBattleFinished();
+        groundingActiveThisRound = false;
 
         if (battleController.wasLastEnemyTurnInterrupted()) {
-            playInterruptedAnimation();
+            playInterruptedAnimation(() -> {
+                updateStatsAndMenuOnly();
+                if (finishedAfterEnemy) {
+                    checkAndTriggerBattleEnd();
+                } else {
+                    setButtonsDisabled(false);
+                }
+            });
             telegraphTextLabel.setText("Ataque de " + enemy.getName()
                     + " INTERROMPIDO por repulsao de mesma carga!");
             playSfxModulated(SFX_DISCHARGE, 0.22, 0.35, 1.40);
         } else if (damageTaken > 0.0f) {
             boolean heavyAttack = damageTaken >= 10.0f;
-            playEnemyAttackAnimation(heavyAttack);
-            playSfxModulated(SFX_SHOCK, 0.20, 0.35, heavyAttack ? 0.82 : 1.05);
-            Timeline heroHitSfx = new Timeline(new KeyFrame(Duration.millis(140), ev -> {
-                playSfxModulated(SFX_HIT, 0.28, -0.45, heavyAttack ? 0.80 : 0.95);
-                if (heavyAttack) {
-                    playSfxModulated(SFX_THUNDER, 0.18, -0.35, 1.15);
-                }
-            }));
-            heroHitSfx.play();
-            playHeroHitEffects(heavyAttack);
-            showFloatingDamage(damageTaken, true, heavyAttack);
-            telegraphTextLabel.setText(enemy.getName() + " contra-atacou! Heroi recebeu "
-                    + Math.round(damageTaken) + " de dano.");
+            playSfxModulated(SFX_SHOCK, 0.18, 0.35, heavyAttack ? 0.82 : 1.05);
+
+            playEnemyAttackAnimation(
+                    heavyAttack,
+                    () -> {
+                        playSfxModulated(SFX_HIT, 0.28, -0.45, heavyAttack ? 0.80 : 0.95);
+                        if (heavyAttack) {
+                            playSfxModulated(SFX_THUNDER, 0.18, -0.35, 1.15);
+                        }
+                        playHeroHitEffects(heavyAttack);
+                        showFloatingDamage(damageTaken, true, heavyAttack);
+                        telegraphTextLabel.setText(enemy instanceof BossEnemy boss ? boss.getFeedback() + " Dano recebido: " + Math.round(damageTaken) : enemy.getName() + " contra-atacou! Herói recebeu " + Math.round(damageTaken) + " de dano.");
+                        updateStatsAndMenuOnly();
+                    },
+                    () -> {
+                        if (finishedAfterEnemy) {
+                            checkAndTriggerBattleEnd();
+                        } else {
+                            setButtonsDisabled(false);
+                        }
+                    }
+            );
         } else {
             playEnemyChargeAnimation();
             playSfxModulated(SFX_DISCHARGE, 0.18, 0.40, 0.72);
@@ -1927,16 +2069,17 @@ public class BattleView {
             } else {
                 telegraphTextLabel.setText(enemy.getName() + " alterou a configuracao do campo.");
             }
-        }
-
-        if (enemy instanceof BossEnemy boss) {
-            telegraphTextLabel.setText(boss.getFeedback() + (damageTaken > 0 ? " Dano recebido: " + Math.round(damageTaken) : ""));
-        }
-        groundingActiveThisRound = false;
-        updateView();
-
-        if (!battleController.isBattleFinished()) {
-            setButtonsDisabled(false);
+            if (enemy instanceof BossEnemy boss) telegraphTextLabel.setText(boss.getFeedback());
+            updateStatsAndMenuOnly();
+            PauseTransition hold = new PauseTransition(Duration.millis(420));
+            hold.setOnFinished(ev -> {
+                if (finishedAfterEnemy) {
+                    checkAndTriggerBattleEnd();
+                } else {
+                    setButtonsDisabled(false);
+                }
+            });
+            hold.play();
         }
     }
 
@@ -2106,111 +2249,220 @@ public class BattleView {
     }
 
     /* =========================================================================
-       ANIMAÇÕES 2D PIXEL ART DIRETO NOS PERSONAGENS DO MAPA
+       MOVIMENTAÇÃO ANIMADA E GOLPES DOS PERSONAGENS NA PASSARELA
        ========================================================================= */
 
-    private void animateHeroNode(double dx, double dy, double durationMs) {
-        if (mapHeroNode == null) {
+    /**
+     * Faz o Herói correr de seu lado até targetDeltaX alternando os sprites de
+     * caminhada, executar o golpe (onImpact) e correr de volta à posição inicial.
+     */
+    private void playHeroRunAndReturn(
+            double targetDeltaX,
+            double runDurationMs,
+            Runnable onImpact,
+            Runnable onComplete) {
+
+        if (heroActorPane == null || heroStageSprite == null) {
+            if (onImpact != null) {
+                onImpact.run();
+            }
+            if (onComplete != null) {
+                onComplete.run();
+            }
             return;
         }
-        TranslateTransition lunge = new TranslateTransition(Duration.millis(durationMs), mapHeroNode);
-        lunge.setFromX(heroBaseOffsetX);
-        lunge.setFromY(heroBaseOffsetY);
-        lunge.setToX(heroBaseOffsetX + dx);
-        lunge.setToY(heroBaseOffsetY + dy);
-        lunge.setAutoReverse(true);
-        lunge.setCycleCount(2);
-        lunge.play();
+
+        heroStageSprite.setScaleX(1.0);
+        Timeline walkFramesOut = createHeroWalkCycleTimeline(runDurationMs);
+
+        TranslateTransition runOut = new TranslateTransition(Duration.millis(runDurationMs), heroActorPane);
+        runOut.setFromX(0.0);
+        runOut.setToX(targetDeltaX);
+        runOut.setInterpolator(Interpolator.EASE_OUT);
+
+        walkFramesOut.play();
+        runOut.setOnFinished(ev -> {
+            walkFramesOut.stop();
+            setHeroSpriteSafe("/images/hero_walk_right_02.png");
+
+            // Salto curto no momento do golpe
+            TranslateTransition strikeHop = new TranslateTransition(Duration.millis(95), heroActorPane);
+            strikeHop.setFromY(0.0);
+            strikeHop.setToY(-14.0);
+            strikeHop.setAutoReverse(true);
+            strikeHop.setCycleCount(2);
+            strikeHop.play();
+
+            if (onImpact != null) {
+                onImpact.run();
+            }
+
+            PauseTransition holdBeforeReturn = new PauseTransition(Duration.millis(120));
+            holdBeforeReturn.setOnFinished(retEv -> {
+                heroStageSprite.setScaleX(-1.0);
+                Timeline walkFramesBack = createHeroWalkCycleTimeline(runDurationMs);
+
+                TranslateTransition runBack = new TranslateTransition(Duration.millis(runDurationMs), heroActorPane);
+                runBack.setToX(0.0);
+                runBack.setToY(0.0);
+                runBack.setInterpolator(Interpolator.EASE_BOTH);
+
+                walkFramesBack.play();
+                runBack.setOnFinished(doneEv -> {
+                    walkFramesBack.stop();
+                    heroStageSprite.setScaleX(1.0);
+                    heroStageSprite.setTranslateY(0.0);
+                    heroActorPane.setTranslateX(0.0);
+                    heroActorPane.setTranslateY(0.0);
+                    setHeroSpriteSafe("/images/hero_idle_right.png");
+                    if (onComplete != null) {
+                        onComplete.run();
+                    }
+                });
+                runBack.play();
+            });
+            holdBeforeReturn.play();
+        });
+        runOut.play();
     }
 
-    private void animateEnemyNode(double dx, double dy, double durationMs) {
-        if (mapEnemyNode == null) {
-            return;
+    private Timeline createHeroWalkCycleTimeline(double totalDurationMs) {
+        int steps = Math.max(2, (int) Math.ceil(totalDurationMs / 65.0));
+        Timeline walk = new Timeline();
+        for (int i = 0; i <= steps; i++) {
+            final boolean firstFrame = (i % 2 == 0);
+            final double bobY = firstFrame ? -5.0 : 0.0;
+            walk.getKeyFrames().add(new KeyFrame(Duration.millis(i * 60.0), e -> {
+                setHeroSpriteSafe(firstFrame
+                        ? "/images/hero_walk_right_01.png"
+                        : "/images/hero_walk_right_02.png");
+                if (heroStageSprite != null) {
+                    heroStageSprite.setTranslateY(bobY);
+                }
+            }));
         }
-        TranslateTransition lunge = new TranslateTransition(Duration.millis(durationMs), mapEnemyNode);
-        lunge.setFromX(enemyBaseOffsetX);
-        lunge.setFromY(enemyBaseOffsetY);
-        lunge.setToX(enemyBaseOffsetX + dx);
-        lunge.setToY(enemyBaseOffsetY + dy);
-        lunge.setAutoReverse(true);
-        lunge.setCycleCount(2);
-        lunge.play();
+        return walk;
     }
 
-    private void playHeroAttackAnimation() {
-        animateHeroNode(85, 0, 130);
-        double hx = getHeroScreenX() + 18;
-        double hy = getHeroScreenY();
-        double ex = getEnemyScreenX() - 12;
-        double ey = getEnemyScreenY();
-        playPixelBolt(hx, hy, ex, ey, Color.web("#F0B429"), false);
-        playPixelSlashEffect(ex, ey, Color.web("#F0B429"));
+    private void playHeroAttackAnimation(Runnable onImpact, Runnable onComplete) {
+        double enemyBaseX = enemyActorPane != null ? enemyActorPane.getLayoutX() : ENEMY_STAGE_X;
+        double dashDistance = Math.max(180.0, (enemyBaseX - HERO_STAGE_X) - 70.0);
+
+        playHeroRunAndReturn(
+                dashDistance,
+                250.0,
+                () -> {
+                    double ex = getEnemyScreenX();
+                    double ey = getEnemyScreenY();
+                    playPixelSlashEffect(ex, ey, Color.web("#F0B429"));
+                    playPixelSparks(ex, ey, Color.web("#F0B429"), 8);
+                    if (onImpact != null) {
+                        onImpact.run();
+                    }
+                },
+                onComplete
+        );
     }
 
-    private void playRepulsionPulseAnimation() {
-        animateHeroNode(52, 0, 130);
+    private void playRepulsionPulseAnimation(Runnable onImpact, Runnable onComplete) {
         ChargeType charge = battleController.getHero().getChargeType();
         Color pulseColor = (charge == ChargeType.NEGATIVE) ? Color.web("#5CA6AE") : Color.web("#FF6B6B");
 
-        double hx = getHeroScreenX();
-        double hy = getHeroScreenY();
-        double ex = getEnemyScreenX();
-        double ey = getEnemyScreenY();
-
-        playPixelExpandingBox(hx, hy, 90, pulseColor, 260);
-        playPixelBolt(hx + 16, hy, ex - 12, ey, pulseColor, true);
+        playHeroRunAndReturn(
+                210.0,
+                200.0,
+                () -> {
+                    double hx = getHeroScreenX();
+                    double hy = getHeroScreenY();
+                    double ex = getEnemyScreenX();
+                    double ey = getEnemyScreenY();
+                    playPixelExpandingBox(hx, hy, 96, pulseColor, 260);
+                    playPixelBolt(hx + 16, hy, ex - 12, ey, pulseColor, true);
+                    if (onImpact != null) {
+                        onImpact.run();
+                    }
+                },
+                onComplete
+        );
     }
 
-    private void playFieldImpulseAnimation(boolean isBonus) {
-        animateHeroNode(92, 0, 140);
+    private void playFieldImpulseAnimation(boolean isBonus, Runnable onImpact, Runnable onComplete) {
         Color fieldColor = isBonus ? Color.web("#F0B429") : Color.web("#5CA6AE");
 
-        double hx = getHeroScreenX();
-        double hy = getHeroScreenY();
-        double ex = getEnemyScreenX();
-        double ey = getEnemyScreenY();
+        playHeroRunAndReturn(
+                300.0,
+                220.0,
+                () -> {
+                    double hx = getHeroScreenX();
+                    double hy = getHeroScreenY();
+                    double ex = getEnemyScreenX();
+                    double ey = getEnemyScreenY();
 
-        for (int i = -1; i <= 1; i++) {
-            double yPos = hy + (i * 18);
-            Line fieldLine = new Line(hx, yPos, ex, yPos);
-            fieldLine.setStroke(fieldColor);
-            fieldLine.setStrokeWidth(3.0);
-            fieldLine.getStrokeDashArray().addAll(10.0, 6.0);
-            fieldLine.setMouseTransparent(true);
-            gameRoot.getChildren().add(fieldLine);
+                    for (int i = -1; i <= 1; i++) {
+                        double yPos = hy + (i * 18);
+                        Line fieldLine = new Line(hx, yPos, ex, yPos);
+                        fieldLine.setStroke(fieldColor);
+                        fieldLine.setStrokeWidth(3.0);
+                        fieldLine.getStrokeDashArray().addAll(10.0, 6.0);
+                        fieldLine.setMouseTransparent(true);
+                        gameRoot.getChildren().add(fieldLine);
 
-            FadeTransition fade = new FadeTransition(Duration.millis(340), fieldLine);
-            fade.setFromValue(0.95);
-            fade.setToValue(0.0);
-            fade.setOnFinished(ev -> gameRoot.getChildren().remove(fieldLine));
-            fade.play();
-        }
+                        FadeTransition fade = new FadeTransition(Duration.millis(320), fieldLine);
+                        fade.setFromValue(0.95);
+                        fade.setToValue(0.0);
+                        fade.setOnFinished(ev -> gameRoot.getChildren().remove(fieldLine));
+                        fade.play();
+                    }
 
-        playPixelBolt(hx + 16, hy, ex - 12, ey, fieldColor, isBonus);
-        if (isBonus) {
-            playPixelSlashEffect(ex, ey, Color.web("#FFF8E7"));
-        }
+                    playPixelBolt(hx + 16, hy, ex - 12, ey, fieldColor, isBonus);
+                    if (isBonus) {
+                        playPixelSlashEffect(ex, ey, Color.web("#FFF8E7"));
+                    }
+                    if (onImpact != null) {
+                        onImpact.run();
+                    }
+                },
+                onComplete
+        );
     }
 
-    private void playAbilityAnimation() {
-        animateHeroNode(60, 0, 140);
-        double hx = getHeroScreenX();
-        double hy = getHeroScreenY();
-        double ex = getEnemyScreenX();
-        double ey = getEnemyScreenY();
-        playPixelExpandingBox(hx, hy, 80, Color.web("#5CA6AE"), 280);
-        playPixelBolt(hx + 16, hy, ex - 12, ey, Color.web("#5CA6AE"), false);
+    private void playAbilityAnimation(Runnable onImpact, Runnable onComplete) {
+        playHeroRunAndReturn(
+                200.0,
+                200.0,
+                () -> {
+                    double hx = getHeroScreenX();
+                    double hy = getHeroScreenY();
+                    double ex = getEnemyScreenX();
+                    double ey = getEnemyScreenY();
+                    playPixelExpandingBox(hx, hy, 80, Color.web("#5CA6AE"), 260);
+                    playPixelBolt(hx + 16, hy, ex - 12, ey, Color.web("#5CA6AE"), false);
+                    if (onImpact != null) {
+                        onImpact.run();
+                    }
+                },
+                onComplete
+        );
     }
 
     private void playShieldAnimation() {
+        if (heroActorPane != null) {
+            TranslateTransition hop = new TranslateTransition(Duration.millis(130), heroActorPane);
+            hop.setFromY(0.0);
+            hop.setToY(-16.0);
+            hop.setAutoReverse(true);
+            hop.setCycleCount(2);
+            hop.play();
+        }
+
         double hx = getHeroScreenX();
         double hy = getHeroScreenY();
 
-        Rectangle shieldBox = new Rectangle(64, 64, Color.rgb(70, 184, 102, 0.22));
+        Rectangle shieldBox = new Rectangle(68, 68, Color.rgb(70, 184, 102, 0.22));
         shieldBox.setStroke(Color.web("#6EE787"));
         shieldBox.setStrokeWidth(3.0);
-        shieldBox.setLayoutX(hx - 32);
-        shieldBox.setLayoutY(hy - 32);
+        shieldBox.setLayoutX(hx - 34);
+        shieldBox.setLayoutY(hy - 34);
         shieldBox.setMouseTransparent(true);
         gameRoot.getChildren().add(shieldBox);
 
@@ -2233,12 +2485,12 @@ public class BattleView {
         double ex = getEnemyScreenX();
         double ey = getEnemyScreenY();
 
-        Rectangle scanFrame = new Rectangle(68, 68, Color.TRANSPARENT);
+        Rectangle scanFrame = new Rectangle(76, 76, Color.TRANSPARENT);
         scanFrame.setStroke(Color.web("#F0B429"));
         scanFrame.setStrokeWidth(2.5);
         scanFrame.getStrokeDashArray().addAll(8.0, 6.0);
-        scanFrame.setLayoutX(ex - 34);
-        scanFrame.setLayoutY(ey - 34);
+        scanFrame.setLayoutX(ex - 38);
+        scanFrame.setLayoutY(ey - 38);
         scanFrame.setMouseTransparent(true);
         gameRoot.getChildren().add(scanFrame);
 
@@ -2250,9 +2502,17 @@ public class BattleView {
     }
 
     private void playGroundingAnimation() {
+        if (heroActorPane != null) {
+            TranslateTransition crouch = new TranslateTransition(Duration.millis(110), heroActorPane);
+            crouch.setFromY(0.0);
+            crouch.setToY(6.0);
+            crouch.setAutoReverse(true);
+            crouch.setCycleCount(2);
+            crouch.play();
+        }
         double hx = getHeroScreenX();
         double hy = getHeroScreenY();
-        playPixelSparks(hx, hy + 18, Color.web("#6EE787"), 6);
+        playPixelSparks(hx, hy + 22, Color.web("#6EE787"), 6);
     }
 
     private void playPolarityShiftPulse(ChargeType selectedCharge) {
@@ -2264,44 +2524,118 @@ public class BattleView {
         playPixelExpandingBox(getHeroScreenX(), getHeroScreenY(), 56, color, 220);
     }
 
-    private void playInterruptedAnimation() {
-        double ex = getEnemyScreenX();
-        double ey = getEnemyScreenY();
-        animateEnemyNode(18, 0, 75);
-        playPixelExpandingBox(ex, ey, 72, Color.web("#F0B429"), 300);
-        playPixelSparks(ex, ey, Color.web("#F0B429"), 8);
+    private void playInterruptedAnimation(Runnable onComplete) {
+        if (enemyActorPane == null) {
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
+
+        TranslateTransition tryAdvance = new TranslateTransition(Duration.millis(165), enemyActorPane);
+        tryAdvance.setFromX(0.0);
+        tryAdvance.setToX(-185.0);
+        tryAdvance.setInterpolator(Interpolator.EASE_IN);
+        tryAdvance.setOnFinished(ev -> {
+            double ex = getEnemyScreenX();
+            double ey = getEnemyScreenY();
+            playPixelExpandingBox(ex, ey, 84, Color.web("#F0B429"), 280);
+            playPixelSparks(ex, ey, Color.web("#F0B429"), 10);
+
+            TranslateTransition bounceBack = new TranslateTransition(Duration.millis(210), enemyActorPane);
+            bounceBack.setToX(0.0);
+            bounceBack.setInterpolator(Interpolator.EASE_OUT);
+            bounceBack.setOnFinished(done -> {
+                if (onComplete != null) {
+                    onComplete.run();
+                }
+            });
+            bounceBack.play();
+        });
+        tryAdvance.play();
     }
 
     private void playEnemyChargeAnimation() {
         double ex = getEnemyScreenX();
         double ey = getEnemyScreenY();
-        playPixelExpandingBox(ex, ey, 64, Color.web("#F0B429"), 340);
+        playPixelExpandingBox(ex, ey, 68, Color.web("#F0B429"), 340);
         playPixelSparks(ex, ey, Color.web("#F0B429"), 6);
     }
 
-    private void playEnemyAttackAnimation(boolean heavyAttack) {
-        animateEnemyNode(-85, 0, 130);
-        double ex = getEnemyScreenX() - 16;
-        double ey = getEnemyScreenY();
-        double hx = getHeroScreenX() + 12;
-        double hy = getHeroScreenY();
+    private void playEnemyAttackAnimation(boolean heavyAttack, Runnable onImpact, Runnable onComplete) {
+        if (enemyActorPane == null) {
+            if (onImpact != null) {
+                onImpact.run();
+            }
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
 
+        double enemyBaseX = enemyActorPane.getLayoutX();
+        double dashLeft = -Math.max(180.0, (enemyBaseX - HERO_STAGE_X) - 70.0);
         Color boltColor = heavyAttack ? Color.web("#F0B429") : Color.web("#FF6B6B");
-        playPixelBolt(ex, ey, hx, hy, boltColor, heavyAttack);
-        playPixelSlashEffect(hx, hy, boltColor);
+
+        TranslateTransition dashIn = new TranslateTransition(Duration.millis(245), enemyActorPane);
+        dashIn.setFromX(0.0);
+        dashIn.setToX(dashLeft);
+        dashIn.setInterpolator(Interpolator.EASE_OUT);
+
+        TranslateTransition leapArc = new TranslateTransition(Duration.millis(122), enemyActorPane);
+        leapArc.setFromY(0.0);
+        leapArc.setToY(-16.0);
+        leapArc.setAutoReverse(true);
+        leapArc.setCycleCount(2);
+
+        ParallelTransition approach = new ParallelTransition(dashIn, leapArc);
+        approach.setOnFinished(ev -> {
+            double hx = getHeroScreenX();
+            double hy = getHeroScreenY();
+            playPixelSlashEffect(hx, hy, boltColor);
+            playPixelSparks(hx, hy, boltColor, heavyAttack ? 10 : 7);
+
+            if (onImpact != null) {
+                onImpact.run();
+            }
+
+            PauseTransition hold = new PauseTransition(Duration.millis(115));
+            hold.setOnFinished(ret -> {
+                TranslateTransition dashBack = new TranslateTransition(Duration.millis(245), enemyActorPane);
+                dashBack.setToX(0.0);
+                dashBack.setToY(0.0);
+                dashBack.setInterpolator(Interpolator.EASE_BOTH);
+                dashBack.setOnFinished(done -> {
+                    enemyActorPane.setTranslateX(0.0);
+                    enemyActorPane.setTranslateY(0.0);
+                    if (onComplete != null) {
+                        onComplete.run();
+                    }
+                });
+                dashBack.play();
+            });
+            hold.play();
+        });
+        approach.play();
     }
 
     private void playEnemyHitReaction(boolean criticalHit) {
-        if (mapEnemyNode != null) {
+        if (enemyActorPane != null) {
             Timeline blink = new Timeline(
-                    new KeyFrame(Duration.ZERO, new KeyValue(mapEnemyNode.opacityProperty(), 0.25)),
-                    new KeyFrame(Duration.millis(70), new KeyValue(mapEnemyNode.opacityProperty(), 1.0)),
-                    new KeyFrame(Duration.millis(140), new KeyValue(mapEnemyNode.opacityProperty(), 0.25)),
-                    new KeyFrame(Duration.millis(210), new KeyValue(mapEnemyNode.opacityProperty(), 1.0))
+                    new KeyFrame(Duration.ZERO, new KeyValue(enemyActorPane.opacityProperty(), 0.25)),
+                    new KeyFrame(Duration.millis(70), new KeyValue(enemyActorPane.opacityProperty(), 1.0)),
+                    new KeyFrame(Duration.millis(140), new KeyValue(enemyActorPane.opacityProperty(), 0.25)),
+                    new KeyFrame(Duration.millis(210), new KeyValue(enemyActorPane.opacityProperty(), 1.0))
             );
             blink.play();
+
+            TranslateTransition knockback = new TranslateTransition(Duration.millis(85), enemyActorPane);
+            knockback.setFromX(0.0);
+            knockback.setToX(criticalHit ? 42.0 : 28.0);
+            knockback.setAutoReverse(true);
+            knockback.setCycleCount(2);
+            knockback.play();
         }
-        animateEnemyNode(criticalHit ? 22 : 12, 0, 65);
     }
 
     private void playHeroHitEffects(boolean heavyAttack) {
@@ -2315,14 +2649,21 @@ public class BattleView {
         );
         flashTimeline.play();
 
-        if (mapHeroNode != null) {
+        if (heroActorPane != null) {
             Timeline blink = new Timeline(
-                    new KeyFrame(Duration.ZERO, new KeyValue(mapHeroNode.opacityProperty(), 0.25)),
-                    new KeyFrame(Duration.millis(70), new KeyValue(mapHeroNode.opacityProperty(), 1.0)),
-                    new KeyFrame(Duration.millis(140), new KeyValue(mapHeroNode.opacityProperty(), 0.25)),
-                    new KeyFrame(Duration.millis(210), new KeyValue(mapHeroNode.opacityProperty(), 1.0))
+                    new KeyFrame(Duration.ZERO, new KeyValue(heroActorPane.opacityProperty(), 0.25)),
+                    new KeyFrame(Duration.millis(70), new KeyValue(heroActorPane.opacityProperty(), 1.0)),
+                    new KeyFrame(Duration.millis(140), new KeyValue(heroActorPane.opacityProperty(), 0.25)),
+                    new KeyFrame(Duration.millis(210), new KeyValue(heroActorPane.opacityProperty(), 1.0))
             );
             blink.play();
+
+            TranslateTransition knockback = new TranslateTransition(Duration.millis(85), heroActorPane);
+            knockback.setFromX(0.0);
+            knockback.setToX(heavyAttack ? -34.0 : -22.0);
+            knockback.setAutoReverse(true);
+            knockback.setCycleCount(2);
+            knockback.play();
         }
 
         triggerScreenShake(heavyAttack ? 8 : 5, heavyAttack ? 6 : 4);
@@ -2511,6 +2852,11 @@ public class BattleView {
     }
 
     private void updateView() {
+        updateStatsAndMenuOnly();
+        checkAndTriggerBattleEnd();
+    }
+
+    private void updateStatsAndMenuOnly() {
         Hero hero = battleController.getHero();
         Enemy enemy = battleController.getEnemy();
 
@@ -2574,115 +2920,105 @@ public class BattleView {
         // 6. Atualiza Contador de Rodadas
         roundCounterLabel.setText("+ RODADA " + (battleController.getCompletedRounds() + 1)
                 + " :: " + (battleController.getCurrentTurn() == BattleController.BattleTurn.PLAYER_TURN ? "SEU TURNO +" : "TURNO INIMIGO +"));
+    }
 
-        // 7. Verifica Encerramento
-        if (battleController.isBattleFinished()) {
-            setButtonsDisabled(true);
+    private void checkAndTriggerBattleEnd() {
+        if (!battleController.isBattleFinished()) {
+            return;
+        }
 
-            switch (battleController.getResult()) {
-                case VICTORY -> {
-                    roundCounterLabel.setText("+ EQUILIBRIO RESTAURADO +");
-                    telegraphTextLabel.setText(enemy.getName() + " foi neutralizado! O caminho no mapa esta livre.");
-                    if (mapEnemyNode != null) {
-                        FadeTransition fadeOutEnemy = new FadeTransition(Duration.millis(450), mapEnemyNode);
-                        fadeOutEnemy.setToValue(0.15);
-                        fadeOutEnemy.play();
-                    }
-                    if (!endBannerShown) {
-                        endBannerShown = true;
-                        showBattleEndBanner(true);
-                    }
+        setButtonsDisabled(true);
+        Enemy enemy = battleController.getEnemy();
+
+        switch (battleController.getResult()) {
+            case VICTORY -> {
+                roundCounterLabel.setText("+ EQUILIBRIO RESTAURADO +");
+                telegraphTextLabel.setText(enemy.getName() + " foi neutralizado! O caminho no mapa esta livre.");
+                if (enemyActorPane != null) {
+                    FadeTransition fadeOutEnemy = new FadeTransition(Duration.millis(320), enemyActorPane);
+                    fadeOutEnemy.setToValue(0.0);
+                    fadeOutEnemy.play();
                 }
-                case DEFEAT -> {
-                    roundCounterLabel.setText("- COLAPSO DE EQUILIBRIO -");
-                    telegraphTextLabel.setText("Suas forcas se esgotaram. Retornando ao ultimo checkpoint...");
-                    if (!endBannerShown) {
-                        endBannerShown = true;
-                        showBattleEndBanner(false);
-                    }
+                if (!endBannerShown) {
+                    endBannerShown = true;
+                    showBattleEndBanner(true);
                 }
-                case IN_PROGRESS -> {
+            }
+            case DEFEAT -> {
+                roundCounterLabel.setText("- COLAPSO DE EQUILIBRIO -");
+                telegraphTextLabel.setText("Suas forcas se esgotaram. Retornando ao ultimo checkpoint...");
+                if (heroActorPane != null) {
+                    FadeTransition fadeHero = new FadeTransition(Duration.millis(320), heroActorPane);
+                    fadeHero.setToValue(0.25);
+                    fadeHero.play();
                 }
+                if (!endBannerShown) {
+                    endBannerShown = true;
+                    showBattleEndBanner(false);
+                }
+            }
+            case IN_PROGRESS -> {
             }
         }
     }
 
     /**
-     * Exibe o painel de resultado (Vitória ou Derrota) com ilustração 2D em Pixel Art
-     * e a mesma arquitetura de caixas texturizadas do menu de combate.
+     * Oculta os menus de combate e exibe apenas uma mensagem rápida e direta
+     * de Vitória ou Derrota sem excesso de informações.
      */
     private void showBattleEndBanner(boolean victory) {
         stopMusicOnly();
 
-        Hero hero = battleController.getHero();
-        Enemy enemy = battleController.getEnemy();
+        heroHudCard.setVisible(false);
+        topCrestBox.setVisible(false);
+        enemyHudCard.setVisible(false);
+        messageBox.setVisible(false);
+        commandBox.setVisible(false);
 
-        ImageView emblemArt = createEndBannerPixelArt(victory);
-
-        Label leftSign = new Label(victory ? "+" : "-");
-        leftSign.getStyleClass().add("polarity-badge");
-        leftSign.getStyleClass().add(victory ? "polarity-positive" : "polarity-negative");
-
-        Label title = new Label(victory ? "EQUILIBRIO RESTAURADO" : "COLAPSO DE EQUILIBRIO");
+        Label title = new Label(victory ? "VITÓRIA!" : "DERROTA!");
         title.getStyleClass().add(victory ? "end-title-victory" : "end-title-defeat");
 
-        Label rightSign = new Label(victory ? "+" : "-");
-        rightSign.getStyleClass().add("polarity-badge");
-        rightSign.getStyleClass().add(victory ? "polarity-positive" : "polarity-negative");
+        double boxWidth = 280.0;
+        double boxHeight = 76.0;
 
-        HBox headerRow = new HBox(14, leftSign, title, rightSign);
-        headerRow.setAlignment(Pos.CENTER);
+        StackPane quickBanner = new StackPane(title);
+        quickBanner.setAlignment(Pos.CENTER);
+        quickBanner.getStyleClass().add(victory ? "end-banner-victory" : "end-banner-defeat");
+        quickBanner.setBackground(victory
+                ? createGoldMenuTexture((int) boxWidth, (int) boxHeight)
+                : createCrimsonDefeatTexture((int) boxWidth, (int) boxHeight));
+        quickBanner.setPrefSize(boxWidth, boxHeight);
+        quickBanner.setLayoutX((LOGICAL_WIDTH - boxWidth) / 2.0);
+        quickBanner.setLayoutY((LOGICAL_HEIGHT - boxHeight) / 2.0 - 20.0);
 
-        Label subtitle = new Label(victory
-                ? "O campo eletrostatico local foi estabilizado com sucesso."
-                : "A sobrecarga eletrica superou a resistencia do Heroi.");
-        subtitle.getStyleClass().add("telegraph-text");
+        quickBanner.setOpacity(0.0);
+        quickBanner.setScaleX(0.85);
+        quickBanner.setScaleY(0.85);
 
-        Label targetStat = new Label("ALVO: " + enemy.getName().toUpperCase()
-                + (victory ? " [NEUTRALIZADO]" : " [ATIVO]"));
-        targetStat.getStyleClass().add("command-hint-text");
+        gameRoot.getChildren().add(quickBanner);
 
-        Label heroStat = new Label("HP HEROI: " + Math.round(Math.max(0.0f, hero.getHealth()))
-                + " / " + Math.round(maxHeroHealth)
-                + "  |  RODADAS: " + (battleController.getCompletedRounds() + 1));
-        heroStat.getStyleClass().add("hp-text");
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(140), quickBanner);
+        fadeIn.setToValue(1.0);
 
-        VBox statsBox = new VBox(4, targetStat, heroStat);
-        statsBox.setAlignment(Pos.CENTER);
-        statsBox.getStyleClass().add("end-stat-row");
-        statsBox.setBackground(createDarkInsetTexture(460, 52));
+        ScaleTransition popIn = new ScaleTransition(Duration.millis(140), quickBanner);
+        popIn.setToX(1.0);
+        popIn.setToY(1.0);
 
-        Label footerBadge = new Label(victory
-                ? ">> RETORNANDO A EXPLORACAO DO MAPA <<"
-                : ">> RETORNANDO AO ULTIMO CHECKPOINT <<");
-        footerBadge.getStyleClass().add("end-footer-badge");
-
-        VBox banner = new VBox(8, emblemArt, headerRow, subtitle, statsBox, footerBadge);
-        banner.setAlignment(Pos.CENTER);
-        banner.getStyleClass().add(victory ? "end-banner-victory" : "end-banner-defeat");
-        banner.setBackground(victory
-                ? createGoldMenuTexture(540, 248)
-                : createCrimsonDefeatTexture(540, 248));
-        banner.setLayoutX((LOGICAL_WIDTH - 540) / 2.0);
-        banner.setLayoutY(134);
-        banner.setPrefWidth(540);
-
-        gameRoot.getChildren().add(banner);
+        new ParallelTransition(fadeIn, popIn).play();
 
         if (victory) {
-            if (enemy instanceof BossEnemy) {
-                try {
-                    resourceManager.getAudioClip(Soundtrack.VICTORY).play(0.30);
-                } catch (RuntimeException ex) {
-                    playSfxModulated(SFX_VICTORY, 0.32, 0.0, 1.0);
-                }
-            } else {
-                playSfxModulated(SFX_VICTORY, 0.32, 0.0, 1.0);
-            }
+            if (battleController.getEnemy() instanceof BossEnemy) {
+                try { resourceManager.getAudioClip(Soundtrack.VICTORY).play(0.30); }
+                catch (RuntimeException ex) { playSfxModulated(SFX_VICTORY, 0.24, 0.0, 1.0); }
+            } else playSfxModulated(SFX_VICTORY, 0.24, 0.0, 1.0);
         } else {
-            playSfxModulated(SFX_THUNDER, 0.24, 0.0, 0.85);
-            playSfxModulated(SFX_SHOCK, 0.18, 0.0, 0.78);
+            playSfxModulated(SFX_THUNDER, 0.18, 0.0, 0.90);
         }
+        onResultShown.run();
+    }
+
+    public void setOnResultShown(Runnable callback) {
+        onResultShown = Objects.requireNonNull(callback);
     }
 
     public Scene getScene() {

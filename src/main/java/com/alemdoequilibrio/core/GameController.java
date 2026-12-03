@@ -26,7 +26,7 @@ import javafx.stage.Stage;
 
 public class GameController {
 
-    private static final double BATTLE_RESULT_SCREEN_DURATION_MILLIS = 4000.0;
+    private static final double BATTLE_RESULT_SCREEN_DURATION_MILLIS = 1800.0;
 
     private final Stage stage;
 
@@ -413,7 +413,7 @@ public class GameController {
 
                         enemy,
 
-                        this::finishBattle
+                        () -> {}
                 );
 
         battleResultTransitionScheduled = false;
@@ -422,8 +422,9 @@ public class GameController {
                 new BattleView(
                         currentBattleController,
                         resourceManager,
-                        explorationController.getScene()
+                        explorationController.getCurrentZone()
                 );
+        currentBattleView.setOnResultShown(this::finishBattle);
 
         changeState(
                 GameState.BATTLE
