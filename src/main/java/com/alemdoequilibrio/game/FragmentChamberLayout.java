@@ -23,7 +23,7 @@ final class FragmentChamberLayout {
             return new Rectangle2D(x - width / 2.0 + 4, foot - depth, width - 8, depth);
         }
     }
-    static final Fixture SAVE_STONE = new Fixture(Kind.MONOLITH, 350, 1510, 66, 110);
+    static final Fixture SAVE_STONE = new Fixture(Kind.MONOLITH, 350, 1510, 128, 185);
     static final List<Fixture> FIXTURES = List.of(SAVE_STONE,
             column(135, 1482), column(135, 1680), column(489, 1422), column(610, 1548),
             column(530, 526), column(1270, 526), column(402, 804), column(1398, 804),

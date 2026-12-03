@@ -14,13 +14,11 @@ final class PlateauFieldView extends Canvas {
     private static final Color ICE = Color.web("#80cee9");
     private static final Color SHADOW = Color.web("#16393e", 0.85);
     private final PlanaltoFieldMechanics.Vector field;
-    private final java.util.List<PlanaltoFieldMechanics.Vector> components;
 
     PlateauFieldView(PlanaltoFieldMechanics.Sector sector) {
         super(sector.active().width(), sector.active().height());
         // A +1 test charge exposes E in the model's world coordinates.
         field = sector.force(ChargeType.POSITIVE);
-        components = java.util.List.copyOf(sector.fields());
         relocate(sector.active().x(), sector.active().y());
         setMouseTransparent(true);
         draw(0);
@@ -90,23 +88,6 @@ final class PlateauFieldView extends Canvas {
             }
         }
         g.restore();
-        if (components.size() > 1) {
-            // Separate sample vectors, not extra physical forces or streamlines.
-            for (double x : new double[]{w * 0.25, w * 0.75}) {
-                for (int i = 0; i < components.size(); i++) {
-                    var v = components.get(i);
-                    g.save();
-                    g.translate(x, h * 0.72);
-                    g.rotate(Math.toDegrees(Math.atan2(v.y(), v.x())));
-                    g.setStroke(i == 0 ? COPPER : ICE);
-                    g.setLineWidth(2.5);
-                    double length = 58 * Math.hypot(v.x(), v.y());
-                    g.strokeLine(0, 0, length, 0);
-                    arrow(g, length, 0);
-                    g.restore();
-                }
-            }
-        }
     }
 
     private static void arrow(GraphicsContext g, double x, double y) {

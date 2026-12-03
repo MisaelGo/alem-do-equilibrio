@@ -26,6 +26,7 @@ final class FragmentChamberView extends Group {
     static final String GEM = "/images/coulomb_obelisk_neg.png", MONOLITH_ART = "/images/monolito_isolante.png";
     private static final Color GOLD = Color.web("#ad925c"), DARK = Color.web("#241d30");
     static final String TOWER_ART = "/images/torrer_boss.png";
+    static final String GATE_ART = "/images/barreira_fragmento.png";
     record ElevatedFixture(ImageView sprite, Fixture fixture, double visualHeight) {}
     private final java.util.List<ElevatedFixture> elevated = new java.util.ArrayList<>();
     private final java.util.Map<String, Rectangle2D> spriteBounds = new java.util.HashMap<>();
@@ -62,10 +63,16 @@ final class FragmentChamberView extends Group {
             inscription.setRotate(Math.toDegrees(angle));
             runes.getChildren().add(inscription);
         }
-        Rectangle gate = new Rectangle(1756, EAST_GATE_TOP, 26, EAST_GATE_HEIGHT);
-        gate.setFill(Color.web("#a769ec", .7));
-        gate.setStroke(Color.web("#e3c6ff"));
-        gate.setStrokeWidth(3);
+        Image gateImage = rm.getImage(GATE_ART);
+        ImageView gate = new ImageView(gateImage);
+        // Mantém a borda direita original e cobre toda a abertura sem deformar a arte.
+        double gateWidth = EAST_GATE_HEIGHT * gateImage.getWidth() / gateImage.getHeight();
+        gate.setX(1782 - gateWidth);
+        gate.setY(EAST_GATE_TOP);
+        gate.setFitWidth(gateWidth);
+        gate.setFitHeight(EAST_GATE_HEIGHT);
+        gate.setPreserveRatio(true);
+        gate.setSmooth(false);
         gate.setVisible(!defeated.getAsBoolean());
         getChildren().add(gate);
         AnimationTimer animation = new AnimationTimer() {

@@ -82,6 +82,20 @@ class FragmentChamberScenarioChecks {
         assertEquals("/images/boss_capitulo1_dialogue.png", DialogueController.getPortraitPath("Guardião"));
     }
 
+    @Test void guardianGateArtworkFitsOpeningWithoutDistortion() throws Exception {
+        try (var stream = getClass().getResourceAsStream(FragmentChamberView.GATE_ART)) {
+            assertNotNull(stream);
+            var art = javax.imageio.ImageIO.read(stream);
+            assertNotNull(art);
+            assertEquals(604, art.getWidth());
+            assertEquals(922, art.getHeight());
+            assertTrue(art.getColorModel().hasAlpha());
+            double width = EAST_GATE_HEIGHT * (double) art.getWidth() / art.getHeight();
+            assertTrue(1782 - width >= 1200);
+            assertEquals(900, EAST_GATE_TOP + EAST_GATE_HEIGHT);
+        }
+    }
+
     @Test void chamberTexturesAndGuardianSpriteAreInTheGame() {
         for (String path : List.of(FragmentChamberView.STONE, FragmentChamberView.SIGIL,
                 FragmentChamberView.GEM, FragmentChamberView.MONOLITH_ART, "/images/tile_chamber_obsidian.png",

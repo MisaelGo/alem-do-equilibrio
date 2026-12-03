@@ -100,10 +100,7 @@ public class GameController {
                 new SaveManager();
 
         chapterCompleteView =
-                new ChapterCompleteView(
-                        () -> changeState(GameState.EXPLORATION),
-                        () -> changeState(GameState.MENU), resourceManager
-                );
+                new ChapterCompleteView();
 
         prologueController =
                 new PrologueController(
@@ -329,7 +326,10 @@ public class GameController {
                 }
             }
 
-            case CHAPTER_COMPLETE -> endingSoundtrack.stop();
+            case CHAPTER_COMPLETE -> {
+                chapterCompleteView.stop();
+                endingSoundtrack.stop();
+            }
             case MENU,
                  PAUSED -> {
             }
@@ -352,8 +352,19 @@ public class GameController {
 
             case CHAPTER_COMPLETE -> {
                 explorationController.stopZoneMusic();
+                // Captura a última imagem da exploração para escurecê-la suavemente.
+                var snapshot = stage.getScene() == explorationController.getScene()
+                        ? explorationController.getScene().getRoot().snapshot(null, null) : null;
                 sceneRouter.show(chapterCompleteView.getScene());
-                endingSoundtrack.play(Soundtrack.ENDING, Soundtrack.OLD_POSITIVE, 0.30, true);
+                chapterCompleteView.start(snapshot, chapterProgress.getEndingDialoguesCompleted(),
+                        () -> endingSoundtrack.play(Soundtrack.ENDING, Soundtrack.OLD_POSITIVE, 0.30, true),
+                        index -> {
+                            if (chapterProgress.completeEndingDialogue(index)) saveProgress();
+                        },
+                        () -> {
+                            if (chapterProgress.completeChapter()) saveProgress();
+                            changeState(GameState.MENU);
+                        });
             }
 
             case MENU -> {

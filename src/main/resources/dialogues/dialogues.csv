@@ -181,11 +181,15 @@ VECTOR_COULOMB;Vetor;Mantendo as cargas fixas em valor, quanto mais próximas es
 VECTOR_COULOMB;Herói;Então posso diminuir a força elétrica afastando os obeliscos?
 VECTOR_COULOMB;Vetor;Exatamente! Esse comportamento é descrito pela Lei de Coulomb. Se dobrarmos a distância entre duas cargas, a força elétrica será reduzida a um quarto do valor original.
 VECTOR_COULOMB;Herói;E como isso vai ajudar a consertar os equipamentos?
-VECTOR_COULOMB;Vetor;O tremor deslocou os obeliscos para posições em que as forças elétricas ultrapassam os limites seguros. Por isso, o sistema de segurança foi acionado.
-VECTOR_COULOMB;Herói;Então preciso afastá-los até que as forças diminuam?
-VECTOR_COULOMB;Vetor;Isso mesmo. Observe os indicadores dos trilhos. Quando estiverem verdes, os equipamentos estarão em condições seguras de funcionamento.
+VECTOR_COULOMB;Vetor;Está vendo aquela barreira elétrica? Ela está bloqueando a passagem para o Planalto do Campo.
+VECTOR_COULOMB;Herói;O que os obeliscos têm a ver com ela?
+VECTOR_COULOMB;Vetor;O tremor aproximou os obeliscos das cargas fixas, aumentando a intensidade das forças elétricas. O sistema de segurança detectou esse perigo e ativou a barreira.
+VECTOR_COULOMB;Herói;Então, se eu afastar os obeliscos, as forças elétricas vão diminuir?
+VECTOR_COULOMB;Vetor;Exatamente! Quando as forças atingirem níveis seguros, a barreira será desativada e poderemos atravessar.
+VECTOR_COULOMB;Herói;Como vou saber se afastei o suficiente?
+VECTOR_COULOMB;Vetor;Observe os indicadores dos trilhos. Quando os dois estiverem verdes, a barreira será desativada.
 VECTOR_COULOMB;Herói;Entendi. Vou tentar.
-VECTOR_COULOMB;Vetor;Aproxime-se de cada obelisco e pressione E para afastá-lo.
+VECTOR_COULOMB;Vetor;Aproxime-se de cada obelisco e pressione E para afastá-lo. Quando terminar, volte aqui para analisarmos os registros.
 VECTOR_COULOMB;Vetor;E cuidado com os Condutores Instáveis. Eles acumulam energia antes de descarregar. Uma descarga pode deixá-lo instável, aumentando o dano dos próximos dois golpes que receber.
 VECTOR_COULOMB;Vetor;O Aterramento remove a instabilidade, mas outra descarga pode provocá-la novamente.
 VECTOR_CORRIDOR_HINT;Vetor;Afaste o obelisco cujo indicador ainda não está verde. Mantidas as cargas, quanto maior a distância, menor a força.
@@ -198,35 +202,31 @@ VECTOR_CORRIDOR_COMPLETE;Herói;Consegue localizar essa fonte?
 VECTOR_CORRIDOR_COMPLETE;Vetor;Ainda não. Mas as medições apontam para o Planalto do Campo. Precisamos continuar a investigação por lá.
 VECTOR_FIELD;Vetor;Viajante! Conseguiu chegar!
 VECTOR_FIELD;Herói;Vetor! Encontrou alguma coisa?
-VECTOR_FIELD;Vetor;Sim. Os registros do Vale apontavam para cá, mas encontrei algo ainda mais estranho.
-VECTOR_FIELD;Herói;O que aconteceu?
-VECTOR_FIELD;Vetor;Alguém parece ter alterado a disposição dos campos elétricos desta região.
-VECTOR_FIELD;Herói;Então as perturbações podem estar sendo provocadas de propósito?
-VECTOR_FIELD;Vetor;Cada vez mais acredito nisso. Mas precisamos atravessar o Planalto para descobrir.
-VECTOR_FIELD;Herói;O que está impedindo a passagem?
-VECTOR_FIELD;Vetor;Veja aqueles obeliscos. Eles produzem campos elétricos. O campo indica a força por unidade de carga positiva de prova.
-VECTOR_FIELD;Herói;E aquelas setas?
-VECTOR_FIELD;Vetor;Elas indicam o sentido do campo elétrico. Se sua carga for positiva, você será empurrado no sentido das setas. Se for negativa, será empurrado no sentido contrário.
-VECTOR_FIELD;Herói;E se minha carga for neutra?
-VECTOR_FIELD;Vetor;Neste modelo, você não será empurrado pelo campo. O campo dos obeliscos continua existindo.
-VECTOR_FIELD;Herói;Então posso utilizar essas forças para atravessar?
-VECTOR_FIELD;Vetor;Exatamente! Em Eletéria, você pode mudar seu estado de carga: tecla 1 para positiva, 2 para negativa e 3 para neutra.
+VECTOR_FIELD;Vetor;Sim. Alguém parece ter alterado os campos elétricos desta região.
+VECTOR_FIELD;Herói;Conseguiu descobrir por quê?
+VECTOR_FIELD;Vetor;Ainda não. Precisamos investigar como as cargas se comportam nesses campos. Você pode me ajudar?
+VECTOR_FIELD;Herói;Claro! O que preciso fazer?
+VECTOR_FIELD;Vetor;Veja aqueles obeliscos. Eles produzem campos elétricos, e aquelas setas indicam seus sentidos. O campo indica a força por unidade de carga positiva de prova.
+VECTOR_FIELD;Herói;Como esses campos afetam minha carga?
+VECTOR_FIELD;Vetor;Se sua carga for positiva, você será empurrado no sentido das setas. Se for negativa, será empurrado no sentido contrário.
+VECTOR_FIELD;Herói;E se eu permanecer neutro?
+VECTOR_FIELD;Vetor;Você não será empurrado pelo campo. Mas, nas duas primeiras faixas, preciso que utilize a força elétrica para avançar. Assim, poderemos descobrir para onde essas cargas estão sendo direcionadas.
 VECTOR_FIELD;Herói;Entendi. Preciso escolher a carga que favoreça minha passagem.
-VECTOR_FIELD;Vetor;Isso mesmo. Mas cuidado com a última faixa. Nela, dois campos elétricos atuam ao mesmo tempo.
-VECTOR_FIELD;Herói;E o que acontece nesse caso?
-VECTOR_FIELD;Vetor;Os campos se somam considerando seus sentidos e intensidades. A força depende do campo resultante e da sua carga. Observe as setas.
-VECTOR_FIELD;Herói;Certo. Vou tentar.
-VECTOR_FIELD_HINT_1;Vetor;Observe as setas. Qual carga fará você ser empurrado na direção da saída?
-VECTOR_FIELD_HINT_2;Vetor;Percebeu que as setas mudaram de direção? Experimente utilizar uma carga diferente.
-VECTOR_FIELD_HINT_3;Vetor;Dois campos atuam nessa faixa. Pense em qual carga permitirá atravessar sem ser empurrado.
-VECTOR_FIELD_DONE;Vetor;Muito bem, viajante! Conseguiu atravessar todas as faixas.
-VECTOR_FIELD_DONE;Herói;E agora? Descobriu alguma coisa?
-VECTOR_FIELD_DONE;Vetor;Sim. Esses campos não foram alterados por acaso. Eles parecem ter sido reorganizados para direcionar energia elétrica a um mesmo lugar.
-VECTOR_FIELD_DONE;Herói;Então alguém está fazendo isso intencionalmente?
-VECTOR_FIELD_DONE;Vetor;Tudo indica que sim.
-VECTOR_FIELD_DONE;Herói;Mas por que alguém faria isso?
-VECTOR_FIELD_DONE;Vetor;Ainda não sei. Talvez alguém esteja tentando utilizar toda essa instabilidade em benefício próprio.
-VECTOR_FIELD_DONE;Herói;Precisamos descobrir quem está fazendo isso.
+VECTOR_FIELD;Vetor;Exatamente! Pressione 1 para assumir uma carga positiva, 2 para negativa e 3 para neutra.
+VECTOR_FIELD;Herói;E a última faixa?
+VECTOR_FIELD;Vetor;Nela, dois campos elétricos atuam ao mesmo tempo. Eles se somam considerando seus sentidos e intensidades.
+VECTOR_FIELD;Herói;Então posso acabar sendo desviado?
+VECTOR_FIELD;Vetor;Sim. Nessa faixa, quero que você atravesse sem sofrer a ação da força elétrica.
+VECTOR_FIELD;Herói;Certo. Vou começar os testes!
+VECTOR_FIELD_HINT_1;Vetor;Para o primeiro teste, observe as setas. Qual carga fará a força elétrica favorecer seu avanço?
+VECTOR_FIELD_HINT_2;Vetor;O campo mudou de sentido. Qual carga fará a força elétrica favorecer seu avanço agora?
+VECTOR_FIELD_HINT_3;Vetor;Dois campos atuam nesta faixa. Qual estado de carga permite atravessar sem sofrer desvios elétricos?
+VECTOR_FIELD_DONE;Vetor;Excelente, viajante! Suas travessias confirmaram minhas suspeitas.
+VECTOR_FIELD_DONE;Herói;O que descobriu?
+VECTOR_FIELD_DONE;Vetor;Os campos foram reorganizados para conduzir cargas elétricas a uma mesma região.
+VECTOR_FIELD_DONE;Herói;Alguém está tentando acumular energia?
+VECTOR_FIELD_DONE;Vetor;É possível. Talvez estejam utilizando essas cargas para alimentar algum equipamento.
+VECTOR_FIELD_DONE;Herói;Precisamos descobrir quem está por trás disso.
 VECTOR_FIELD_DONE;Vetor;Concordo. Converse com Íon antes de continuar. Ele poderá prepará-lo para o que nos espera.
 ION_FIELD_WAIT;Íon;Ainda não atravessou os campos do Planalto? Procure Vetor. Quando conseguir atravessá-los, volte aqui.
 ION_INTRO_II;Íon;Vejo que aprendeu a utilizar os campos elétricos a seu favor.
@@ -250,7 +250,7 @@ ION_FIELD_DONE;Herói;Talvez exista alguma ligação com o que está acontecendo
 ION_FIELD_DONE;Íon;É possível. Procure Sera. Ela conhece aquelas estruturas melhor do que ninguém.
 ION_FIELD_DONE;Herói;Espero que ela consiga descobrir para onde toda essa energia está sendo direcionada.
 ION_FIELD_DONE;Íon;Tenha cuidado, viajante. Se alguém realmente estiver utilizando as anomalias em benefício próprio, provavelmente não ficará satisfeito com a sua investigação.
-FIELD_EXIT_NEED_SECTORS;Herói;Ainda preciso alcançar as três margens indicadas por Vetor.
+FIELD_EXIT_NEED_SECTORS;Herói;Ainda preciso concluir os três testes que Vetor pediu.
 SERA_POTENTIAL;Herói;Com licença. Você é Sera?
 SERA_POTENTIAL;Sera;Sim. Quem deseja saber?
 SERA_POTENTIAL;Herói;Íon me enviou. Estamos investigando as anomalias que estão afetando Eletéria.
@@ -360,21 +360,30 @@ GUARDIAN_INTRO;Guardião;Vocês chamam isso de desequilíbrio. Eu chamo de liber
 GUARDIAN_INTRO;Herói;Você está colocando toda uma região em perigo só para manter seu poder.
 GUARDIAN_INTRO;Guardião;E você acredita que pode tirar isso de mim?
 GUARDIAN_INTRO;Herói;Vou recuperar o Fragmento. Não vou deixar que continue usando as anomalias contra os habitantes.
-GUARDIAN_INTRO;Guardião;Então venha, viajante. Vamos descobrir se tudo o que aprendeu será suficiente para me deter.
-GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia. O fluxo de energia que alimentava seu poder começa a enfraquecer.
-GUARDIAN_DEFEATED;Herói;Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso encontrar o primeiro fragmento.
+GUARDIAN_INTRO;Guardião;Está vendo aquela barreira? Ela protege a passagem para o Fragmento e é sustentada pelo meu poder.
+GUARDIAN_INTRO;Herói;Então, para chegar ao Fragmento, preciso derrotar você.
+GUARDIAN_INTRO;Guardião;Exatamente, viajante. Vamos descobrir se tudo o que aprendeu será suficiente para me deter.
+GUARDIAN_DEFEATED;Narração;O Guardião cai. Pela primeira vez, a Câmara silencia. O fluxo de energia que alimentava seu poder começa a enfraquecer, e a barreira desaparece.
+GUARDIAN_DEFEATED;Herói;A passagem está livre! Ele se aproveitou da ruptura, mas ainda não sei quem destruiu o Núcleo. Preciso recuperar o primeiro Fragmento.
 FRAGMENT_LOCKED;Herói;A passagem continua bloqueada. Preciso enfrentar quem está protegendo o Fragmento.
-FRAGMENT_RECOVERED;Narração;O primeiro fragmento do Núcleo repousa nas mãos do viajante. Seu brilho lembra a luz daquela noite.
-FRAGMENT_RECOVERED;Herói;Talvez exista uma ligação com minha chegada. Ainda preciso descobrir.
+FRAGMENT_RECOVERED;Narração;Ao tocar o Fragmento, uma intensa luz envolve o viajante. Por um instante, tudo ao seu redor parece entrar em equilíbrio.
+FRAGMENT_RECOVERED;Herói;Essa luz... É a mesma que vi naquela noite, antes de chegar a Eletéria!
+FRAGMENT_RECOVERED;Herói;Será que a destruição do Núcleo tem alguma relação com a minha chegada?
+FRAGMENT_RECOVERED;Narração;O Fragmento repousa nas mãos do viajante, enquanto seu brilho se torna mais suave.
+FRAGMENT_RECOVERED;Herói;Nilo tinha razão. Talvez restaurar o Núcleo seja a maneira de voltar para casa.
+FRAGMENT_RECOVERED;Herói;Ainda preciso encontrar os outros dois Fragmentos. Mas agora tenho outro motivo para continuar essa jornada.
+FRAGMENT_RECOVERED;Herói;Depois de conhecer os habitantes de Eletéria, também quero ajudá-los a restaurar o equilíbrio deste mundo.
+FRAGMENT_RECOVERED;Herói;Preciso descobrir quem destruiu o Núcleo e impedir que isso aconteça novamente.
 CHAMBER_MONOLITH_INTERACTION;Herói;Um lugar seguro. No primeiro uso, este monólito restaura toda a minha vida e registra meu progresso.
 CHAMBER_MONOLITH_REPEAT;Herói;Vou registrar meu progresso antes de continuar.
 
-FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o ar repousa. Uma luz serena envolve o antigo santuário.
-FRAGMENT_SANCTUARY_INTRO;Herói;Finalmente... o primeiro fragmento deve estar aqui.
-FINAL_WHITE_EXIT;Herói;Essa luz... não sei aonde leva. Mas não posso parar agora.
-CHAPTER_EPILOGUE;Narração;A primeira região de Eletéria começa a recuperar seu equilíbrio. A investigação revelou um inimigo, mas não o responsável pela ruptura do Núcleo.
-CHAPTER_EPILOGUE;Narração;Dois fragmentos ainda estão perdidos. E o caminho de volta permanece um mistério.
-NEXT_CHAPTER_MESSAGE;Narração;O primeiro fragmento foi encontrado. A jornada continua.
+FRAGMENT_SANCTUARY_INTRO;Narração;Além da arena, o silêncio toma conta do ambiente. Uma luz serena envolve o antigo santuário.
+FRAGMENT_SANCTUARY_INTRO;Herói;Finalmente... Depois de tudo o que aconteceu, cheguei até aqui.
+FRAGMENT_SANCTUARY_INTRO;Herói;Aquele brilho... Deve ser o primeiro Fragmento do Núcleo.
+FINAL_WHITE_EXIT;Narração;Com a derrota do Guardião da Ruptura, a Terra das Cargas começa a recuperar seu equilíbrio.
+CHAPTER_EPILOGUE;Narração;O viajante compreendeu que o conhecimento pode transformar aquilo que antes parecia uma ameaça em uma ferramenta para superar obstáculos.
+CHAPTER_EPILOGUE;Narração;Entretanto, o verdadeiro responsável pela destruição do Núcleo permanece desconhecido.
+NEXT_CHAPTER_MESSAGE;Narração;Dois Fragmentos. Duas regiões. Um mistério ainda sem resposta.
 SANCTUARY_EXIT_NEED_FRAGMENT;Herói;Ainda não. O Fragmento está aqui. Não posso partir sem ele.
 
 ELIA_REPEAT_BRIDGE_COMPLETE;Élia;Continue pela cerâmica, viajante.
@@ -432,7 +441,7 @@ ENEMY_DIPOLE_INTRO;Dipolo Corrompido;Há lugares que não devem ser investigados
 
 ELIA_CROSSROADS_REMINDER;Élia;Os registros apontam para uma perturbação externa. Se encontrar um soldado, conte a ele o que descobrimos.
 VECTOR_CORRIDOR_REPEAT;Vetor;Os registros do Vale nos deram uma pista importante sobre a origem das perturbações.
-VECTOR_FIELD_REPEAT;Vetor;A investigação mostrou que os campos foram reorganizados para concentrar energia. Espero que essa pista ajude você.
+VECTOR_FIELD_REPEAT;Vetor;Os testes indicaram que os campos foram reorganizados para conduzir cargas a uma mesma região. Espero que essa pista ajude você.
 ION_FIELD_NEED_DISCOVERY;Íon;Você conseguiu atravessar as faixas! Converse novamente com Vetor antes de fazermos o teste.
 ION_CROSSROADS_REPEAT;Íon;Lembre-se de observar o sinal das cargas antes de usar o Pulso de Repulsão. Boa sorte, viajante!
 CROSSROADS_EXIT_NEED_REWARD_DIALOGUE;Herói;Preciso terminar de conversar com Íon sobre a habilidade antes de seguir.

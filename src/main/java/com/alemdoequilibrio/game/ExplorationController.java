@@ -58,7 +58,9 @@ public class ExplorationController {
                     "/audio/ceramics_sound.mp3";
 
     private final RuinsSealMechanics ruinsAttempt = new RuinsSealMechanics();
-    private final javafx.scene.layout.VBox ruinsPanel = new javafx.scene.layout.VBox(5);
+    static final String RUINS_HUD_ART = "/images/hud_ruinas_equipotenciais.png";
+    static final double RUINS_HUD_WIDTH = 326;
+    private final javafx.scene.layout.VBox ruinsPanel = new javafx.scene.layout.VBox(4);
     private final javafx.scene.control.Label ruinsProgress = new javafx.scene.control.Label();
     private final javafx.scene.control.Label ruinsStatus = new javafx.scene.control.Label();
     private final javafx.scene.control.Label ruinsPotential = new javafx.scene.control.Label();
@@ -135,7 +137,6 @@ public class ExplorationController {
     private final Runnable
             onProgressChanged;
 
-    private boolean endingJustCompleted;
     private Enemy pendingGuardian;
     private EnemyIntroEncounter pendingEnemyIntro;
     private boolean guardianIntroFinished;
@@ -281,13 +282,25 @@ public class ExplorationController {
         fieldStatus.relocate(LOGICAL_WIDTH - PlateauHud.WIDTH - 14, 8);
         fieldStatus.setVisible(false);
         hudLayer.getChildren().add(fieldStatus);
-        ruinsPanel.relocate(930, 14);
-        ruinsPanel.setPrefWidth(326);
+        var ruinsArt = resourceManager.getImage(RUINS_HUD_ART);
+        double ruinsHeight = RUINS_HUD_WIDTH * ruinsArt.getHeight() / ruinsArt.getWidth();
+        ruinsPanel.relocate(LOGICAL_WIDTH - RUINS_HUD_WIDTH - 24, 14);
+        ruinsPanel.setMinSize(RUINS_HUD_WIDTH, ruinsHeight);
+        ruinsPanel.setPrefSize(RUINS_HUD_WIDTH, ruinsHeight);
+        ruinsPanel.setMaxSize(RUINS_HUD_WIDTH, ruinsHeight);
         ruinsPanel.setMouseTransparent(true);
-        ruinsPanel.setStyle("-fx-background-color: #162431; -fx-border-color: #72c7d5; -fx-padding: 9;");
+        ruinsPanel.setPadding(new javafx.geometry.Insets(9, 13, 9, 13));
+        ruinsPanel.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        ruinsPanel.setBackground(new javafx.scene.layout.Background(
+                new javafx.scene.layout.BackgroundImage(ruinsArt,
+                        javafx.scene.layout.BackgroundRepeat.NO_REPEAT,
+                        javafx.scene.layout.BackgroundRepeat.NO_REPEAT,
+                        javafx.scene.layout.BackgroundPosition.CENTER,
+                        new javafx.scene.layout.BackgroundSize(100, 100, true, true, false, false))));
         for (var label : java.util.List.of(ruinsProgress, ruinsStatus, ruinsPotential)) {
             label.setWrapText(true);
-            label.setStyle("-fx-text-fill: #f9e6ae;");
+            label.setMaxWidth(Double.MAX_VALUE);
+            label.setStyle("-fx-font-size: 12px; -fx-text-fill: #f9e6ae;");
             ruinsPanel.getChildren().add(label);
         }
         ruinsPanel.setVisible(false);
@@ -488,7 +501,8 @@ public class ExplorationController {
     
     private void updateZoneMusic(ExplorationZone zone) {
         if (zone == ExplorationZone.FRAGMENT_VAULT || (zone == ExplorationZone.FRAGMENT_CHAMBER && chapterProgress.isBossDefeated())) {
-            soundtrack.play(Soundtrack.ENDING, Soundtrack.OLD_POSITIVE, 0.28, true);
+            // A trilha de encerramento começa apenas quando a tela ficar preta.
+            soundtrack.play(Soundtrack.VICTORY, Soundtrack.CHAMBER, 0.28, true);
             return;
         }
         soundtrack.play(Soundtrack.forZone(zone), Soundtrack.fallbackForZone(zone), 0.30, true);
@@ -703,12 +717,6 @@ public class ExplorationController {
                             .advanceDialogue();
 
             if (!stillOpen) {
-                if (chapterProgress.isChapterCompleted() && zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
-                        && endingJustCompleted) {
-                    endingJustCompleted = false;
-                    onChapterCompleted.run();
-                    return;
-                }
                 if (dialogueController.isOpen()) return;
                 // A batalha começa na soltura de E, não no pressionamento que encerra o diálogo.
                 if (pendingEnemyIntro != null || pendingGuardian != null && guardianIntroFinished) return;
@@ -1400,27 +1408,6 @@ public class ExplorationController {
         else hud.showCeramicAction("Diálogo narrativo indisponível nesta versão.");
     }
 
-    /** Nunca pula uma etapa obrigatória quando o conteúdo está ausente. */
-    private void advanceSanctuaryEnding(String id) {
-        startChamberDialogue(id);
-    }
-
-    private void resumeSanctuaryEnding() {
-        switch (chapterProgress.getEndingDialoguesCompleted()) {
-            case 0 -> advanceSanctuaryEnding("FINAL_WHITE_EXIT");
-            case 1 -> advanceSanctuaryEnding("CHAPTER_EPILOGUE");
-            case 2 -> advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE");
-            default -> finishSanctuaryEnding();
-        }
-    }
-
-    private void finishSanctuaryEnding() {
-        if (chapterProgress.completeChapter()) {
-            onProgressChanged.run();
-            endingJustCompleted = true;
-        }
-    }
-
     private boolean startSanctuaryIntro() {
         if (zoneManager.getCurrentZone() != ExplorationZone.FRAGMENT_VAULT
                 || chapterProgress.hasSeenSanctuaryIntro() || chapterProgress.hasFragmentObtained()) return false;
@@ -1457,15 +1444,12 @@ public class ExplorationController {
         }
         if (chapterProgress.crossFinalWhiteExit()) onProgressChanged.run();
         resetKeys();
-        resumeSanctuaryEnding();
-        if (dialogueController.isOpen()) onDialogueStarted.run();
-        else if (chapterProgress.isChapterCompleted()) {
-            endingJustCompleted = false;
-            onChapterCompleted.run();
-        }
+        hud.hideInteractionPrompt();
+        onChapterCompleted.run();
         return true;
     }
 
+    /** Solicita a cena cinematográfica após a saída branca ou ao retomar um final pendente. */
     public void setOnChapterCompleted(Runnable callback) { onChapterCompleted = Objects.requireNonNull(callback); }
 
     public void showGuardianDefeated() {
@@ -1644,18 +1628,6 @@ public class ExplorationController {
                     onProgressChanged.run();
                     return;
                 }
-                case "FINAL_WHITE_EXIT" -> {
-                    if (chapterProgress.completeEndingDialogue(0)) onProgressChanged.run();
-                    advanceSanctuaryEnding("CHAPTER_EPILOGUE"); return;
-                }
-                case "CHAPTER_EPILOGUE" -> {
-                    if (chapterProgress.completeEndingDialogue(1)) onProgressChanged.run();
-                    advanceSanctuaryEnding("NEXT_CHAPTER_MESSAGE"); return;
-                }
-                case "NEXT_CHAPTER_MESSAGE" -> {
-                    if (chapterProgress.completeEndingDialogue(2)) onProgressChanged.run();
-                    finishSanctuaryEnding(); return;
-                }
                 case "CHAMBER_MONOLITH_INTERACTION", "CHAMBER_MONOLITH_REPEAT" -> {
                     if (chapterProgress.activateChamberMonolith()) {
                         hero.restoreHealth();
@@ -1821,6 +1793,7 @@ public class ExplorationController {
 
             if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU
                     && topic == KnowledgeTopic.KNOW_FIELD) {
+                hero.setChargeType(ChargeType.NEGATIVE);
                 chapterProgress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
             }
             hud.showConceptLearned(
@@ -2916,14 +2889,9 @@ public class ExplorationController {
         }
         if (zoneManager.getCurrentZone() == ExplorationZone.FRAGMENT_VAULT
                 && chapterProgress.hasCrossedFinalWhiteExit() && !chapterProgress.isChapterCompleted()) {
-            resumeSanctuaryEnding();
-            if (dialogueController.isOpen()) { onDialogueStarted.run(); return; }
-            if (chapterProgress.isChapterCompleted()) {
-                endingJustCompleted = false;
-                onChapterCompleted.run();
-                return;
-            }
-            // Sem o conteúdo obrigatório, mantém exploração disponível e a etapa pendente.
+            hud.hideInteractionPrompt();
+            onChapterCompleted.run();
+            return;
         }
         if (startSanctuaryIntro()) return;
         gameLoop.start();

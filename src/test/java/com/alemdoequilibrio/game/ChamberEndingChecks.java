@@ -96,6 +96,23 @@ class ChamberEndingChecks {
     }
 
     @Test
+    void cinematicNarrationUsesThreeSavedStagesAndNoDialogueBoxSpeakers() {
+        var repo = new DialogueRepository();
+        assertEquals(java.util.List.of(
+                "Com a derrota do Guardião da Ruptura, a Terra das Cargas começa a recuperar seu equilíbrio."),
+                ChapterCompleteView.narrationForStage(repo, 0));
+        assertEquals(2, ChapterCompleteView.narrationForStage(repo, 1).size());
+        assertEquals(java.util.List.of("Dois Fragmentos. Duas regiões. Um mistério ainda sem resposta."),
+                ChapterCompleteView.narrationForStage(repo, 2));
+        for (String id : java.util.List.of("FINAL_WHITE_EXIT", "CHAPTER_EPILOGUE", "NEXT_CHAPTER_MESSAGE"))
+            assertTrue(repo.getDialogue(id).stream().allMatch(line -> line.getSpeaker().equals("Narração")));
+        assertEquals(8, repo.getDialogue("FRAGMENT_RECOVERED").size());
+        assertTrue(repo.getDialogue("FRAGMENT_RECOVERED").stream()
+                .anyMatch(line -> line.getText().contains("outros dois Fragmentos")));
+        assertEquals(3, repo.getDialogue("FRAGMENT_SANCTUARY_INTRO").size());
+    }
+
+    @Test
     void endingDialoguesExist() {
         var repo = new DialogueRepository();
         for (String id : java.util.List.of("GUARDIAN_INTRO", "GUARDIAN_DEFEATED", "FRAGMENT_LOCKED",
