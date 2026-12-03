@@ -8,7 +8,7 @@ public class FieldImpulse extends Ability {
     public FieldImpulse() {
         super(
                 "Impulso de Campo",
-                "Emissor de campo: 22 com acoplamento oposto; 14 normal."
+                "Campo próprio: 22 com sinais opostos, 14 normal. Chefe: siga o campo."
         );
     }
 
