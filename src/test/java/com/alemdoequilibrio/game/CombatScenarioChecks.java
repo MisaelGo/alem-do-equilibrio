@@ -37,6 +37,9 @@ public final class CombatScenarioChecks {
         battle.performPlayerAbility();
         check(!boss.isMechanicDemonstrated(), "Neutro não produz repulsão.");
         battle.performEnemyTurn();
+        check(!battle.performPlayerAbility(), "Pulso em recarga não consome turno.");
+        battle.performGrounding();
+        battle.performEnemyTurn();
         battle.setHeroChargeType(boss.getChargeType());
         battle.performPlayerAbility();
         check(boss.getPhase() == BossEnemy.Phase.FIELD, "Pulso correto libera campo.");
@@ -48,6 +51,9 @@ public final class CombatScenarioChecks {
         battle.setHeroChargeType(ChargeType.NEUTRAL);
         battle.performPlayerAbility();
         check(!boss.isMechanicDemonstrated(), "Carga neutra não recebe força.");
+        battle.performEnemyTurn();
+        check(!battle.performPlayerAbility(), "Impulso em recarga não consome turno.");
+        battle.performGrounding();
         battle.performEnemyTurn();
         battle.setHeroChargeType(boss.getFieldDirection() == BossEnemy.FieldDirection.LEFT
                 ? ChargeType.NEGATIVE : ChargeType.POSITIVE);
@@ -87,7 +93,8 @@ public final class CombatScenarioChecks {
                         && battle.wasLastEnemyTurnInterrupted(),
                 "A mesma polaridade deve interromper o ataque.");
 
-        battle.performPlayerAbility();
+        check(!battle.performPlayerAbility(), "Pulso deve aguardar uma rodada.");
+        battle.performPlayerAttack();
         battle.performEnemyTurn();
         check(hero.getHealth() == 93.0f
                         && !battle.wasLastEnemyTurnInterrupted(),
