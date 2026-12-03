@@ -55,7 +55,7 @@ public final class PersistenceScenarioChecks {
             manager.save(progress, hero);
             var legacy = Files.readAllLines(path).stream()
                     .filter(line -> !line.startsWith("coulomb"))
-                    .map(line -> line.replace("saveVersion=3", "saveVersion=1")).toList();
+                    .map(line -> line.replace("saveVersion=4", "saveVersion=1")).toList();
             Files.write(path, legacy);
             manager.load(progress, hero);
             assertEquals(zone == ExplorationZone.FIELD_PLATEAU,
@@ -100,7 +100,7 @@ public final class PersistenceScenarioChecks {
             manager.save(progress, hero);
             Files.write(file, Files.readAllLines(file).stream()
                     .filter(line -> !line.startsWith("plateauLastSector="))
-                    .map(line -> line.replace("saveVersion=3", "saveVersion=2")).toList());
+                    .map(line -> line.replace("saveVersion=4", "saveVersion=2")).toList());
             manager.load(progress, hero);
             assertEquals(zone == ExplorationZone.EQUIPOTENTIAL_RUINS, progress.crossedPlateau());
         }
