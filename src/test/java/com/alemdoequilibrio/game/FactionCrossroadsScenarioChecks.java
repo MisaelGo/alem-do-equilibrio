@@ -61,11 +61,11 @@ public final class FactionCrossroadsScenarioChecks {
             List<DialogueLine> lines = dialogues.getDialogue(id);
             assertFalse(lines.isEmpty(), id + " não pode estar vazio.");
             int maxLines = "MARA_CROSSROADS".equals(id) ? 15
-                    : "ELIA_CROSSROADS".equals(id) ? 8 : 3;
+                    : "ELIA_CROSSROADS".equals(id) ? 11 : 3;
             assertTrue(lines.size() <= maxLines, id + " deve ser direto ao ponto.");
         }
 
-        assertEquals(8, dialogues.getDialogue("ELIA_CROSSROADS").size());
+        assertEquals(11, dialogues.getDialogue("ELIA_CROSSROADS").size());
         assertTrue(dialogues.getDialogue("MARA_CROSSROADS").stream()
                 .anyMatch(line -> line.getSpeaker().equals("Mara")
                         && line.getText().contains("algum lugar da Encruzilhada")));
@@ -73,7 +73,7 @@ public final class FactionCrossroadsScenarioChecks {
                 .anyMatch(line -> line.getText().contains("ao norte")));
         assertTrue(dialogues.getDialogue("ELIA_CROSSROADS").stream()
                 .anyMatch(line -> line.getSpeaker().equals("Herói")
-                        && line.getText().contains("neutralizar os três dispositivos")));
+                        && line.getText().contains("Todos os recipientes estão neutros")));
         assertThrows(IllegalArgumentException.class,
                 () -> dialogues.getDialogue("ELIA_CROSSROADS_AFTER_MARA"),
                 "A região não deve ter uma segunda versão da conversa com Élia.");
