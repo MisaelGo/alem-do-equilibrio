@@ -141,16 +141,20 @@ public class GameController {
                 );
     }
 
-    /** Nesta branch, cada execução abre uma sessão de teste do Vale. */
+    /** A prévia isolada do Vale pode ser iniciada com -Dalem.preview.coulomb=true. */
     public void startGame() {
         sceneRouter.setTitle("Além do Equilíbrio");
         try {
             sceneRouter.setIcon(resourceManager.getImage("/images/game_icon.png"));
         } catch (Exception ignored) {
         }
-        coulombPreview = true;
-        explorationController.prepareCoulombPreview();
-        changeState(GameState.EXPLORATION);
+        coulombPreview = Boolean.getBoolean("alem.preview.coulomb");
+        if (coulombPreview) {
+            explorationController.prepareCoulombPreview();
+            changeState(GameState.EXPLORATION);
+        } else {
+            enterState(GameState.MENU);
+        }
     }
 
     /** Continua o progresso salvo ou inicia o prólogo na primeira partida. */

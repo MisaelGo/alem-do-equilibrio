@@ -55,13 +55,54 @@ public final class PersistenceScenarioChecks {
             manager.save(progress, hero);
             var legacy = Files.readAllLines(path).stream()
                     .filter(line -> !line.startsWith("coulomb"))
-                    .map(line -> line.replace("saveVersion=2", "saveVersion=1")).toList();
+                    .map(line -> line.replace("saveVersion=3", "saveVersion=1")).toList();
             Files.write(path, legacy);
             manager.load(progress, hero);
             assertEquals(zone == ExplorationZone.FIELD_PLATEAU,
                     progress.getCorridor().briefed());
             assertEquals(zone == ExplorationZone.FIELD_PLATEAU,
                     progress.getCorridor().stabilized());
+        }
+    }
+
+    @Test
+    void plateauResumesEachBankAndRejectsUnknownSector(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("planalto.txt");
+        var manager = new SaveManager(file);
+        var hero = new Hero(0, 0, 200);
+        var progress = new ChapterProgress();
+        progress.learn(KnowledgeTopic.KNOW_FIELD);
+        progress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
+        for (var sector : PlanaltoSectors.ALL) {
+            check(progress.completeFieldSector(sector.id()), "Deve registrar a margem em ordem.");
+            manager.save(progress, hero);
+            progress = new ChapterProgress();
+            manager.load(progress, hero);
+            assertEquals(sector.id().ordinal() + 1, progress.getFieldSectorsCompleted());
+            assertEquals(ExplorationZone.FIELD_PLATEAU, progress.getCheckpoint());
+            check(!progress.completeFieldSector(sector.id()), "A margem não pode contar duas vezes.");
+        }
+        check(progress.hasLearned(KnowledgeTopic.KNOW_SUPERPOSITION), "Deve registrar a superposição.");
+        Files.writeString(file, Files.readString(file).replace("plateauLastSector=FIELD_3", "plateauLastSector=BAD"));
+        var current = progress;
+        assertThrows(SaveFormatException.class, () -> manager.load(current, hero));
+        assertEquals(3, current.getFieldSectorsCompleted());
+    }
+
+    @Test
+    void v2PreservesPassageBeyondPlateau(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("v2.txt");
+        var manager = new SaveManager(file);
+        var progress = new ChapterProgress();
+        var hero = new Hero(0, 0, 200);
+        for (var zone : new ExplorationZone[]{ExplorationZone.FIELD_PLATEAU, ExplorationZone.EQUIPOTENTIAL_RUINS}) {
+            progress.reachCheckpoint(zone);
+            manager.save(progress, hero);
+            Files.write(file, Files.readAllLines(file).stream()
+                    .filter(line -> !line.startsWith("plateauLastSector="))
+                    .map(line -> line.replace("saveVersion=3", "saveVersion=2")).toList());
+            manager.load(progress, hero);
+            assertEquals(zone == ExplorationZone.EQUIPOTENTIAL_RUINS, progress.crossedPlateau());
         }
     }
 

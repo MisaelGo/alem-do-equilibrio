@@ -159,17 +159,20 @@ public class MapEnemySpawner {
             }
 
             case FIELD_PLATEAU -> {
+                spawnEnemy(new WanderingSpark(503), FieldPlateauLayout.SPARK_X, FieldPlateauLayout.SPARK_Y);
                 spawnEnemy(
                         new CorruptedDipole(501, ChargeType.NEGATIVE),
-                        1400,
-                        1250
+                        FieldPlateauLayout.DIPOLE_X,
+                        FieldPlateauLayout.DIPOLE_Y
                 );
 
                 spawnEnemy(
                         new UnstableConductor(502),
-                        2350,
-                        1000
+                        FieldPlateauLayout.CONDUCTOR_X,
+                        FieldPlateauLayout.CONDUCTOR_Y
                 );
+                spawnEnemy(new UncontrolledCharge(504, ChargeType.POSITIVE),
+                        FieldPlateauLayout.CHARGE_X, FieldPlateauLayout.CHARGE_Y);
             }
 
             case EQUIPOTENTIAL_RUINS -> {

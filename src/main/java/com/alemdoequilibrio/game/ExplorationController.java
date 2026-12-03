@@ -57,6 +57,13 @@ public class ExplorationController {
             CERAMIC_SFX =
                     "/audio/ceramics_sound.mp3";
 
+    private final PlanaltoFieldMechanics fieldAttempt = new PlanaltoFieldMechanics();
+    private final javafx.scene.layout.VBox fieldStatus = new javafx.scene.layout.VBox(5);
+    private final javafx.scene.control.Label fieldGoal = new javafx.scene.control.Label();
+    private final javafx.scene.control.Label fieldVectors = new javafx.scene.control.Label();
+    private final javafx.scene.control.Label[] fieldSteps = new javafx.scene.control.Label[3];
+    private final javafx.scene.control.Label[] fieldCharges = new javafx.scene.control.Label[3];
+
     private final Hero hero;
 
     private final HeroView heroView;
@@ -262,6 +269,26 @@ public class ExplorationController {
                 hero.getMaxHealth()
         );
 
+        fieldStatus.relocate(930, 14);
+        fieldStatus.setMouseTransparent(true);
+        fieldStatus.setStyle("-fx-background-color: #162431; -fx-border-color: #72c7d5; -fx-padding: 9;");
+        fieldStatus.setPrefWidth(326);
+        var steps = new javafx.scene.layout.HBox(6);
+        var charges = new javafx.scene.layout.HBox(6);
+        String[] names = {"1  (+)", "2  (−)", "3  (0)"};
+        for (int i = 0; i < 3; i++) {
+            fieldSteps[i] = new javafx.scene.control.Label();
+            fieldCharges[i] = new javafx.scene.control.Label(names[i]);
+            steps.getChildren().add(fieldSteps[i]);
+            charges.getChildren().add(fieldCharges[i]);
+        }
+        fieldGoal.setStyle("-fx-text-fill: #f9e6ae; -fx-font-weight: bold;");
+        fieldVectors.setStyle("-fx-text-fill: white;");
+        fieldGoal.setWrapText(true);
+        fieldVectors.setWrapText(true);
+        fieldStatus.getChildren().addAll(steps, charges, fieldGoal, fieldVectors);
+        hudLayer.getChildren().add(fieldStatus);
+
         DialogueRepository
                 dialogueRepository =
                 new DialogueRepository();
@@ -384,6 +411,8 @@ public class ExplorationController {
     private void loadZone(
             ExplorationZone zone) {
 
+        fieldAttempt.reset();
+        fieldStatus.setVisible(zone == ExplorationZone.FIELD_PLATEAU);
         mapEnemySpawner.clear();
 
         zoneManager.loadZone(
@@ -521,6 +550,21 @@ public class ExplorationController {
                 return;
             }
 
+            if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU
+                    && chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD)
+                    && !dialogueController.isOpen() && !quizController.isOpen()) {
+                ChargeType selected = switch (event.getCode()) {
+                    case DIGIT1, NUMPAD1 -> ChargeType.POSITIVE;
+                    case DIGIT2, NUMPAD2 -> ChargeType.NEGATIVE;
+                    case DIGIT3, NUMPAD3 -> ChargeType.NEUTRAL;
+                    default -> null;
+                };
+                if (selected != null) {
+                    hero.setChargeType(selected);
+                    event.consume();
+                    return;
+                }
+            }
             if (event.getCode()
                     == KeyCode.W
                     || event.getCode()
@@ -838,6 +882,26 @@ public class ExplorationController {
     private void startInteractionDialogue(
             Interactable interactable) {
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
+            if (interactable instanceof Merchant) {
+                if (!chapterProgress.crossedPlateau()) {
+                    dialogueController.startDialogue("ION_FIELD_WAIT");
+                    return;
+                }
+                if (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)) {
+                    dialogueController.startDialogue("ION_FIELD_DONE");
+                    return;
+                }
+            }
+            if ("VECTOR_FIELD".equals(interactable.getDialogueId())
+                    && chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD)) {
+                dialogueController.startDialogue(chapterProgress.crossedPlateau() ? "VECTOR_FIELD_DONE"
+                        : "VECTOR_FIELD_HINT_" + (chapterProgress.getFieldSectorsCompleted() + 1));
+                return;
+            }
+        }
+
+
         if (zoneManager.getCurrentZone()
                 == ExplorationZone.NEUTRAL_BORDER
                 && interactable
@@ -1051,6 +1115,9 @@ public class ExplorationController {
                         : merchant
                                 .getFailureDialogueId();
 
+        if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
+            resultDialogueId = success ? "ION_FIELD_DONE" : "ION_FIELD_RETRY";
+        }
         if (resultDialogueId != null
                 && !resultDialogueId.isBlank()) {
 
@@ -1331,6 +1398,10 @@ public class ExplorationController {
         // Só o primeiro diálogo concluído registra e notifica o conceito.
         if (recordNewKnowledge(chapterProgress, topic)) {
 
+            if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU
+                    && topic == KnowledgeTopic.KNOW_FIELD) {
+                chapterProgress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
+            }
             hud.showConceptLearned(
                     topic
             );
@@ -1401,11 +1472,11 @@ public class ExplorationController {
                     directionX += 1;
                 }
 
-                moveHeroWithCollisions(
-                        directionX,
-                        directionY,
-                        deltaTime
-                );
+                if (zoneManager.getCurrentZone() == ExplorationZone.FIELD_PLATEAU) {
+                    moveOnPlateau(directionX, directionY, Math.min(deltaTime, 0.05));
+                } else {
+                    moveHeroWithCollisions(directionX, directionY, deltaTime);
+                }
 
                 heroView.update(
                         directionX,
@@ -1449,6 +1520,76 @@ public class ExplorationController {
      * Isso permite que o Hero deslize ao longo
      * de uma parede sem atravessa-la.
      */
+    private void moveOnPlateau(double dx, double dy, double dt) {
+        int index = chapterProgress.getFieldSectorsCompleted();
+        boolean briefed = chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD);
+        var sector = index < PlanaltoSectors.ALL.size() ? PlanaltoSectors.ALL.get(index) : null;
+        double x = hero.getX() + TILE_SIZE / 2, y = hero.getY() + TILE_SIZE / 2;
+        var charge = hero.getChargeType();
+        var local = PlanaltoFieldMechanics.localForce(PlanaltoSectors.ALL, charge, x, y);
+        double walk = Math.max(1, Math.hypot(dx, dy));
+        dx = dx / walk + local.x();
+        dy = dy / walk + local.y();
+        moveHeroWithCollisions(dx, dy, dt * Math.hypot(dx, dy));
+        if (briefed && sector != null && fieldAttempt.advance(sector, charge, x, y,
+                hero.getX() + TILE_SIZE / 2, hero.getY() + TILE_SIZE / 2)
+                && chapterProgress.completeFieldSector(sector.id())) {
+            fieldAttempt.reset();
+            if (chapterProgress.crossedPlateau()) {
+                hud.showConceptLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
+            } else {
+                hud.playCompletionSound();
+            }
+            chapterProgress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
+            onProgressChanged.run();
+        }
+        updateFieldStatus();
+    }
+
+    private void updateFieldStatus() {
+        int index = chapterProgress.getFieldSectorsCompleted();
+        var charge = hero.getChargeType();
+        ChargeType[] types = {ChargeType.POSITIVE, ChargeType.NEGATIVE, ChargeType.NEUTRAL};
+        for (int i = 0; i < 3; i++) {
+            fieldSteps[i].setText("Setor " + (i + 1) + (i < index ? " ✓" : i == index ? " ▸" : " ·"));
+            fieldSteps[i].setStyle("-fx-padding: 4; -fx-text-fill: "
+                    + (i < index ? "#8de1a4" : i == index ? "#f9e6ae" : "#a4b5c0") + ";");
+            fieldCharges[i].setStyle("-fx-padding: 4 9; -fx-text-fill: white; -fx-border-color: "
+                    + (types[i] == charge ? "#f9e6ae; -fx-background-color: #355567;" : "#526470;"));
+        }
+        double x = hero.getX() + TILE_SIZE / 2, y = hero.getY() + TILE_SIZE / 2;
+        var active = PlanaltoSectors.ALL.stream().filter(s -> s.active().contains(x, y)).findFirst().orElse(null);
+        fieldVectors.setText(active == null ? "Fora do campo · F = 0"
+                : fieldDescription(active) + "   |   F " + arrow(active.force(charge)));
+        if (!chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD)) {
+            fieldGoal.setText("Procure Vetor para liberar a seleção de carga");
+        } else if (chapterProgress.crossedPlateau()) {
+            fieldGoal.setText(chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)
+                    ? "Travessia concluída · siga para as Ruínas" : "Travessia concluída · procure Íon");
+        } else {
+            var targetSector = PlanaltoSectors.ALL.get(index);
+            boolean entered = fieldAttempt.entered();
+            var target = (entered ? targetSector.arrival() : targetSector.entry()).center();
+            String direction = (target.x() > x + 20 ? "→" : target.x() < x - 20 ? "←" : "")
+                    + (target.y() > y + 20 ? "↓" : target.y() < y - 20 ? "↑" : "");
+            fieldGoal.setText("Setor " + (index + 1) + " · "
+                    + (targetSector.arrival().contains(x, y) ? "Retorne à entrada e tente outra carga"
+                    : (entered ? "Chegada " : "Entrada ") + direction));
+        }
+    }
+
+    private static String fieldDescription(PlanaltoFieldMechanics.Sector sector) {
+        var fields = sector.fields();
+        String sum = fields.size() == 2 ? arrow(fields.get(0)) + " + " + arrow(fields.get(1)) + " = " : "";
+        return "E " + sum + arrow(sector.force(ChargeType.POSITIVE));
+    }
+
+    private static String arrow(PlanaltoFieldMechanics.Vector v) {
+        if (v.x() == 0 && v.y() == 0) return "= 0";
+        return (v.x() > 0 ? "→" : v.x() < 0 ? "←" : "")
+                + (v.y() > 0 ? "↓" : v.y() < 0 ? "↑" : "");
+    }
+
     private void moveHeroWithCollisions(
             double directionX,
             double directionY,
@@ -1855,7 +1996,8 @@ public class ExplorationController {
                 yield corridor.stabilized() ? null : "COULOMB_EXIT_NEED_CORRIDOR";
             }
             case FIELD_PLATEAU -> !progress.hasLearned(KnowledgeTopic.KNOW_FIELD)
-                    ? "FIELD_EXIT_NEED_VETOR" : hasQuizAndReward(progress, hero,
+                    ? "FIELD_EXIT_NEED_VETOR" : !progress.crossedPlateau()
+                    ? "FIELD_EXIT_NEED_SECTORS" : hasQuizAndReward(progress, hero,
                             KnowledgeTopic.KNOW_FIELD, AbilityRegistry.FIELD_IMPULSE_ID)
                     ? null : "FIELD_EXIT_NEED_ION";
             case EQUIPOTENTIAL_RUINS -> !progress.hasLearned(KnowledgeTopic.KNOW_POTENTIAL)
@@ -2260,6 +2402,14 @@ public class ExplorationController {
 
     /** Reaparece ao lado do monólito ativado, não no início da zona. */
     private void positionHeroAtCheckpoint() {
+        if (chapterProgress.getCheckpoint() == ExplorationZone.FIELD_PLATEAU
+                && chapterProgress.getFieldSectorsCompleted() > 0) {
+            var last = PlanaltoSectors.ALL.get(chapterProgress.getFieldSectorsCompleted() - 1);
+            hero.setPosition(last.safeCenter().x() - TILE_SIZE / 2, last.safeCenter().y() - TILE_SIZE / 2);
+            heroView.setPosition(hero.getX(), hero.getY());
+            updateCamera();
+            return;
+        }
         if (chapterProgress.getCheckpoint() == ExplorationZone.INSULATOR_TRAIL
                 && chapterProgress.isMonolithActivated()) {
             hero.setPosition(
