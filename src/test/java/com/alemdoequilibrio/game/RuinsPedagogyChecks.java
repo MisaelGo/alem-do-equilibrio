@@ -13,18 +13,44 @@ class RuinsPedagogyChecks {
         for (String id : List.of("SERA_POTENTIAL", "SERA_RUINS_HINT", "SERA_RUINS_DONE",
                 "ION_RUINS_WAIT", "ION_INTRO_III", "ION_RUINS_SUCCESS", "ION_RUINS_RETRY",
                 "RUINS_EXIT_NEED_SERA", "RUINS_EXIT_NEED_SEALS", "RUINS_EXIT_NEED_ION",
-                "RUINS_MONOLITH_INTERACTION", "RUINS_MONOLITH_REPEAT")) {
+                "RUINS_MONOLITH_INTERACTION", "RUINS_MONOLITH_REPEAT",
+                "RUINS_CENTRAL_OBELISK_BEFORE", "RUINS_CENTRAL_OBELISK_AFTER",
+                "RUINS_CENTRAL_OBELISK_RESOLVED", "SERA_RUINS_REPEAT",
+                "ION_RUINS_NEED_DISCOVERY", "ION_RUINS_REPEAT", "RUINS_EXIT_NEED_DISCOVERY")) {
             assertFalse(repository.getDialogue(id).isEmpty(), id);
         }
         String teaching = repository.getDialogue("SERA_POTENTIAL").stream()
                 .map(DialogueLine::getText).collect(Collectors.joining(" "));
-        for (String concept : List.of("escalar", "por unidade de carga", "U = qV",
-                "ΔV = V final − V inicial", "volts", "coulombs", "joules",
-                "pontos de mesmo potencial", "W = q(V inicial − V final)",
-                "perpendicular", "potenciais menores", "trabalho total depende apenas",
-                "exigência do mecanismo")) {
+        for (String concept : List.of("por unidade de carga", "mesmo potencial", "equipotenciais",
+                "sua energia potencial elétrica também permanecerá constante",
+                "a força elétrica não realiza trabalho", "campo elétrico", "perpendicularmente",
+                "potenciais menores", "mecanismo de segurança", "exigência do santuário")) {
             assertTrue(teaching.contains(concept), "Missing teaching: " + concept);
         }
+    }
+
+    @Test
+    void approvedScriptKeepsNarrativeOrderAndNoPrematureReveal() {
+        var repo = new DialogueRepository();
+        var intro = repo.getDialogue("SERA_POTENTIAL");
+        assertEquals(26, intro.size());
+        assertEquals("Com licença. Você é Sera?", intro.getFirst().getText());
+        assertEquals("Certo. Vou tentar.", intro.getLast().getText());
+        var done = repo.getDialogue("SERA_RUINS_DONE");
+        assertEquals(13, done.size());
+        assertEquals("Você conseguiu! O santuário voltou a funcionar.", done.getFirst().getText());
+        assertEquals("Converse com Íon antes de partir. Você precisa estar preparado para o que encontrará naquela câmara.", done.getLast().getText());
+        assertEquals(6, repo.getDialogue("ION_INTRO_III").size());
+        var reward = repo.getDialogue("ION_RUINS_SUCCESS");
+        assertEquals(14, reward.size());
+        assertEquals("Boa sorte, viajante. Que o equilíbrio esteja com você.", reward.getLast().getText());
+        for (String id : List.of("SERA_POTENTIAL", "SERA_RUINS_DONE", "ION_INTRO_III",
+                "ION_RUINS_SUCCESS", "ION_RUINS_RETRY", "RUINS_MONOLITH_INTERACTION", "RUINS_MONOLITH_REPEAT")) {
+            assertFalse(repo.getDialogue(id).stream().anyMatch(l -> l.getText().contains("Guardião")), id);
+        }
+        var teaching = intro.stream().map(DialogueLine::getText).collect(Collectors.joining(" "));
+        for (String obsolete : List.of("U = qV", "W = q", "ΔV =")) assertFalse(teaching.contains(obsolete));
+        assertTrue(repo.getDialogue("GUARDIAN_INTRO").stream().anyMatch(l -> l.getText().startsWith("Não fui eu.")));
     }
 
     @Test
