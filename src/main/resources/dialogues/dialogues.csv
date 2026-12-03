@@ -83,25 +83,24 @@ INSULATOR_MONOLITH_INTERACTION;Herói;Vou ativá-lo. É bom ter um ponto seguro 
 INSULATOR_MONOLITH_REPEAT;Herói;O monólito já me fortaleceu uma vez. Sua luz continua firme. Posso registrar meu progresso aqui.
 INSULATOR_EXIT_NEED_ELIA;Herói;Antes de deixar esta trilha, preciso conversar com Élia. Ela deve entender melhor as anomalias elétricas.
 MARA_CROSSROADS;Mara;Alto lá! Veio com os Elétrons?
-MARA_CROSSROADS;Herói;Não faço parte de nenhuma facção. Estou procurando o primeiro fragmento do Núcleo.
+MARA_CROSSROADS;Herói;Não faço parte de nenhuma facção. Nilo e Élia me falaram das anomalias. Procuro o primeiro fragmento do Núcleo.
 MARA_CROSSROADS;Mara;Sou Mara, dos Prótons. Construímos uma máquina junto com os Elétrons para investigar as anomalias. Uma perturbação elétrica desestabilizou seus três dispositivos e interrompeu a pesquisa.
 MARA_CROSSROADS;Herói;E vocês sabem quem provocou isso?
 MARA_CROSSROADS;Mara;Cada lado acusa o outro de sabotagem. Mas não temos provas. Pode tentar restaurar a máquina?
 MARA_CROSSROADS;Herói;Como faço isso?
-MARA_CROSSROADS;Mara;Transfira elétrons entre os dispositivos até neutralizar cada um. A carga total já é 0e e não muda: os elétrons apenas passam de um dispositivo para outro.
+MARA_CROSSROADS;Mara;Transfira elétrons entre os dispositivos até neutralizar cada um. A máquina é um sistema isolado durante o reparo. A carga total já é 0e e não muda: os elétrons apenas passam de um dispositivo para outro.
 MARA_CROSSROADS;Herói;Então o objetivo é zerar cada dispositivo, não a soma.
-MARA_CROSSROADS;Mara;Isso. A carga total se conserva. Quando terminar, procure Élia para analisar os registros recuperados.
+MARA_CROSSROADS;Mara;Isso. A carga total se conserva. A máquina está em algum lugar da Encruzilhada. Quando terminar, procure Élia para analisar os registros.
 MARA_CROSSROADS_REPEAT;Mara;Neutralize cada um dos três dispositivos. A carga total permanece 0e porque os elétrons só mudam de lugar.
 MARA_CROSSROADS_COMPLETE;Mara;A máquina voltou a funcionar! Procure Élia. Ela pode recuperar os registros anteriores à falha.
-ELIA_CROSSROADS;Herói;Consegui estabilizar a máquina. Todos os dispositivos estão neutros.
+ELIA_CROSSROADS;Herói;Consegui neutralizar os três dispositivos. A máquina voltou a funcionar.
 ELIA_CROSSROADS;Élia;Ótimo! Agora podemos acessar os registros anteriores à falha.
 ELIA_CROSSROADS;Herói;Encontrou alguma coisa?
 ELIA_CROSSROADS;Élia;Estranho... Pouco antes de parar, a máquina registrou uma intensa perturbação vinda da direção do Vale de Coulomb.
 ELIA_CROSSROADS;Herói;Então não foram os Prótons nem os Elétrons?
 ELIA_CROSSROADS;Élia;A origem parece externa. E aconteceu justamente quando avançávamos na investigação.
 ELIA_CROSSROADS;Herói;Será que alguém quer impedir a pesquisa e colocar as facções umas contra as outras?
-ELIA_CROSSROADS;Élia;Se essa era a intenção, quase conseguiram. Procure Vetor no Vale. Seus instrumentos podem localizar a perturbação.
-ELIA_CROSSROADS;Élia;Antes de partir, conte aos soldados o que descobrimos. Não podemos continuar nos acusando sem provas.
+ELIA_CROSSROADS;Élia;Quase conseguiram. Procure Vetor no Vale: seus instrumentos podem localizar a perturbação. Antes, conte aos soldados o que descobrimos.
 ELIA_CROSSROADS_PENDING;Élia;Mara me falou da máquina. Restaure os três dispositivos para podermos ler os registros da falha.
 CROSSROADS_EXIT_NEED_MARA;Herói;Ainda não conversei com Mara. Preciso entender o que está acontecendo nesta região.
 CROSSROADS_EXIT_NEED_MACHINE;Herói;Ainda preciso encontrar a máquina e neutralizar os três dispositivos.
@@ -180,10 +179,10 @@ SERA_POTENTIAL;Sera;Cuidado! As anomalias romperam a conexão entre dois pares d
 SERA_POTENTIAL;Herói;Vetor rastreou a energia até aqui. Podemos descobrir para onde ela vai?
 SERA_POTENTIAL;Sera;Se restaurarmos os selos, talvez. Aqui estudamos o potencial elétrico V: energia potencial por unidade de carga. É um valor escalar, sem direção.
 SERA_POTENTIAL;Herói;Então potencial e energia não são a mesma coisa?
-SERA_POTENTIAL;Sera;Não. Para uma carga q, U = qV. V se mede em volts, q em coulombs e U em joules. A diferença ΔV é o potencial final menos o inicial.
+SERA_POTENTIAL;Sera;Não. Para uma carga q, U = qV. V se mede em volts, q em coulombs e U em joules. A diferença é ΔV = V final − V inicial.
 SERA_POTENTIAL;Sera;Veja os círculos. Cada equipotencial reúne pontos de mesmo potencial. Mantendo a carga fixa, U permanece constante ao longo dela.
 SERA_POTENTIAL;Herói;E o trabalho da força elétrica?
-SERA_POTENTIAL;Sera;Na eletrostática, W = q(V inicial − V final). Entre pontos de mesmo potencial, o trabalho total é zero, qualquer que seja o caminho.
+SERA_POTENTIAL;Sera;Na eletrostática, W = q(V inicial − V final). Para carga fixa, o trabalho total depende apenas dos pontos inicial e final. Entre pontos de mesmo potencial, ele é zero.
 SERA_POTENTIAL;Herói;Mesmo se houver campo elétrico?
 SERA_POTENTIAL;Sera;Sim. Onde não é nulo, o campo é perpendicular à equipotencial e aponta para potenciais menores.
 SERA_POTENTIAL;Herói;Como restauro os selos?
