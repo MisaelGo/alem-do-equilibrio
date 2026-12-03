@@ -629,27 +629,27 @@ public class HUD {
         return switch (topic) {
 
             case KNOW_CHARGE_SIGNS ->
-                    "Sinais das Cargas Elétricas (+ e −)";
+                    "Sinais das cargas (+ e −)";
 
             case KNOW_ELECTRIZATION ->
                     "Processos de Eletrização";
 
             case KNOW_FACTION_CONFLICT ->
-                    "Conflito das Facções e Propriedades da Carga";
+                    "Facções e propriedades da carga";
 
             case KNOW_CHARGE_CONSERVATION ->
                     "Conservação da carga elétrica";
 
             case KNOW_COULOMB ->
-                    "Lei de Coulomb e Força Eletrostática";
+                    "Lei de Coulomb e força elétrica";
 
             case KNOW_FIELD ->
-                    "Campo Elétrico e Linhas de Força";
+                    "Campo elétrico e linhas de força";
 
             case KNOW_SUPERPOSITION -> "Superposição dos campos elétricos";
 
             case KNOW_POTENTIAL ->
-                    "Potencial Elétrico e Superfícies Equipotenciais";
+                    "Potencial e equipotenciais";
         };
     }
 }
