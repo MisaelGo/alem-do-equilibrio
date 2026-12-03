@@ -921,7 +921,8 @@ public class ZoneManager {
         if (currentZone == ExplorationZone.FRAGMENT_CHAMBER) {
             for (var object : chamberFixtures) {
                 boolean behind = chamberFixtureOccludes(heroX, heroY, object.fixture(), object.visualHeight());
-                object.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder() + 1);
+                // Na ordem normal, o objeto vem depois do piso e antes do herói.
+                object.sprite().setViewOrder(behind ? hero.getViewOrder() - 1 : hero.getViewOrder());
             }
             return;
         }
