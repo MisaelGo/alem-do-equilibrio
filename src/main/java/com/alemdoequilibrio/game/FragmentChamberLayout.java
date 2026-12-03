@@ -37,6 +37,7 @@ final class FragmentChamberLayout {
     static boolean wall(int col, int row) {
         int x = col * TILE + TILE / 2, y = row * TILE + TILE / 2;
         if (col == 0) return y < GATE_TOP || y >= GATE_TOP + GATE_HEIGHT;
+        if (col == COUNT - 1) return y < EAST_GATE_TOP || y >= EAST_GATE_TOP + EAST_GATE_HEIGHT;
         if (x >= 1200 && y >= EAST_GATE_TOP && y < EAST_GATE_TOP + EAST_GATE_HEIGHT) return false;
         if (Math.hypot(x - CENTER_X, y - CENTER_Y) <= RADIUS) return false;
         // Vestíbulo largo seguido de uma subida diagonal até a boca sudoeste da arena.
