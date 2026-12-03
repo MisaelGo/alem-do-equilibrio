@@ -36,8 +36,8 @@ final class FieldPlateauLayout {
     static final int VETOR_X = 520, VETOR_Y = 1480;
     static final int ION_X = 2780, ION_Y = 1490;
     static final int SPARK_X = 680, SPARK_Y = 1680;
-    static final int DIPOLE_X = 1280, DIPOLE_Y = 1320;
-    static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1320;
+    static final int DIPOLE_X = 1280, DIPOLE_Y = 1360;
+    static final int CONDUCTOR_X = 1880, CONDUCTOR_Y = 1360;
     static final int CHARGE_X = 2540, CHARGE_Y = 1400;
 
     static final int BENCH_X = 400, BENCH_Y = 1360;
