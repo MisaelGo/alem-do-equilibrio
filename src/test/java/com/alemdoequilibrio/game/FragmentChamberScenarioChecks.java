@@ -24,13 +24,13 @@ class FragmentChamberScenarioChecks {
         for (int r = 0; r < COUNT; r++) {
             for (int c = 0; c < COUNT; c++) {
                 int x = c*TILE + TILE/2, y = r*TILE + TILE/2;
-                boolean solid = wall(c, r) || FIXTURES.stream().anyMatch(f -> f != SAVE_STONE && f.base().intersects(x, y, 1, 1));
+                boolean solid = wall(c, r) || FIXTURES.stream().anyMatch(f -> f.base().intersects(x, y, 1, 1));
                 assertEquals(solid, collisions.collides(x, y, 1, 1));
             }
         }
         for (int y = 0; y < SIZE; y++) {
             assertEquals(y < 1480 || y >= 1680, collisions.collides(0, y, 1, 1));
-            assertEquals(y < EAST_GATE_TOP || y >= EAST_GATE_TOP + EAST_GATE_HEIGHT, collisions.collides(SIZE - 1, y, 1, 1));
+            assertEquals(y + 1 <= EAST_GATE_TOP || y >= EAST_GATE_TOP + EAST_GATE_HEIGHT, collisions.collides(SIZE - 1, y, 1, 1));
         }
     }
 
