@@ -58,7 +58,9 @@ public class ExplorationController {
                     "/audio/ceramics_sound.mp3";
 
     private final RuinsSealMechanics ruinsAttempt = new RuinsSealMechanics();
-    private final javafx.scene.layout.VBox ruinsPanel = new javafx.scene.layout.VBox(5);
+    static final String RUINS_HUD_ART = "/images/hud_ruinas_equipotenciais.png";
+    static final double RUINS_HUD_WIDTH = 326;
+    private final javafx.scene.layout.VBox ruinsPanel = new javafx.scene.layout.VBox(4);
     private final javafx.scene.control.Label ruinsProgress = new javafx.scene.control.Label();
     private final javafx.scene.control.Label ruinsStatus = new javafx.scene.control.Label();
     private final javafx.scene.control.Label ruinsPotential = new javafx.scene.control.Label();
@@ -280,13 +282,25 @@ public class ExplorationController {
         fieldStatus.relocate(LOGICAL_WIDTH - PlateauHud.WIDTH - 14, 8);
         fieldStatus.setVisible(false);
         hudLayer.getChildren().add(fieldStatus);
-        ruinsPanel.relocate(930, 14);
-        ruinsPanel.setPrefWidth(326);
+        var ruinsArt = resourceManager.getImage(RUINS_HUD_ART);
+        double ruinsHeight = RUINS_HUD_WIDTH * ruinsArt.getHeight() / ruinsArt.getWidth();
+        ruinsPanel.relocate(LOGICAL_WIDTH - RUINS_HUD_WIDTH - 24, 14);
+        ruinsPanel.setMinSize(RUINS_HUD_WIDTH, ruinsHeight);
+        ruinsPanel.setPrefSize(RUINS_HUD_WIDTH, ruinsHeight);
+        ruinsPanel.setMaxSize(RUINS_HUD_WIDTH, ruinsHeight);
         ruinsPanel.setMouseTransparent(true);
-        ruinsPanel.setStyle("-fx-background-color: #162431; -fx-border-color: #72c7d5; -fx-padding: 9;");
+        ruinsPanel.setPadding(new javafx.geometry.Insets(9, 13, 9, 13));
+        ruinsPanel.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        ruinsPanel.setBackground(new javafx.scene.layout.Background(
+                new javafx.scene.layout.BackgroundImage(ruinsArt,
+                        javafx.scene.layout.BackgroundRepeat.NO_REPEAT,
+                        javafx.scene.layout.BackgroundRepeat.NO_REPEAT,
+                        javafx.scene.layout.BackgroundPosition.CENTER,
+                        new javafx.scene.layout.BackgroundSize(100, 100, true, true, false, false))));
         for (var label : java.util.List.of(ruinsProgress, ruinsStatus, ruinsPotential)) {
             label.setWrapText(true);
-            label.setStyle("-fx-text-fill: #f9e6ae;");
+            label.setMaxWidth(Double.MAX_VALUE);
+            label.setStyle("-fx-font-size: 12px; -fx-text-fill: #f9e6ae;");
             ruinsPanel.getChildren().add(label);
         }
         ruinsPanel.setVisible(false);

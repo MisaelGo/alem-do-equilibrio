@@ -28,6 +28,19 @@ class PlateauHudArtChecks {
         assertNotEquals(DialogueController.getPortraitPath("Vetor"), path);
     }
 
+    @Test void ruinsHudUsesOriginalTransparentArtworkAndAspectRatio() throws Exception {
+        try (var stream = getClass().getResourceAsStream(ExplorationController.RUINS_HUD_ART)) {
+            assertNotNull(stream);
+            var art = ImageIO.read(stream);
+            assertNotNull(art);
+            assertEquals(2048, art.getWidth());
+            assertEquals(552, art.getHeight());
+            assertTrue(art.getColorModel().hasAlpha());
+            assertEquals(87.8671875,
+                    ExplorationController.RUINS_HUD_WIDTH * art.getHeight() / art.getWidth(), .001);
+        }
+    }
+
     @Test void overlayRegionsFitArtworkWithoutIntersecting() {
         var panel = new Rectangle2D(0, 0, PlateauHud.WIDTH, PlateauHud.HEIGHT);
         var boxes = new ArrayList<Rectangle2D>();
