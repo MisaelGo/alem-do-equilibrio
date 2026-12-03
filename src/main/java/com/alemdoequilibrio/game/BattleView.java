@@ -1940,6 +1940,7 @@ public class BattleView {
         if (enemy instanceof BossEnemy boss) {
             telegraphTextLabel.setText(boss.getFeedback() + (damageTaken > 0 ? " Dano recebido: " + Math.round(damageTaken) : ""));
         }
+        groundingActiveThisRound = false;
         updateView();
 
         if (!battleController.isBattleFinished()) {
@@ -1980,7 +1981,7 @@ public class BattleView {
     }
 
     private void handleGroundingAction() {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
 
