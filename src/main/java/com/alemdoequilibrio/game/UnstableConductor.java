@@ -8,7 +8,7 @@ public class UnstableConductor extends Enemy {
     private static final String NAME = "Condutor Instavel";
     private static final int LEVEL = 3;
     private static final float INITIAL_HEALTH = 50.0f;
-    private static final float DISCHARGE_MULTIPLIER = 2.0f;
+    private static final float DISCHARGE_DAMAGE = 14.0f;
 
     private boolean energyStored;
 
@@ -41,7 +41,7 @@ public class UnstableConductor extends Enemy {
         }
 
         float dischargeDamage =
-                calculateTurnDamage() * DISCHARGE_MULTIPLIER;
+                hero.getChargeType() == ChargeType.NEUTRAL ? 10 : DISCHARGE_DAMAGE;
 
         boolean shielded = hero.isEquipotentialShieldActive();
         hero.takeDamage(dischargeDamage);
