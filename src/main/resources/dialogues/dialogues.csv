@@ -8,13 +8,10 @@ INTRO_NEUTRAL_BORDER;Narração;Ao longe, ele percebe uma pessoa.
 INTRO_NEUTRAL_BORDER;Herói;Tem alguém ali.
 INTRO_NEUTRAL_BORDER;Herói;Talvez essa pessoa saiba onde estamos.
 INTRO_NEUTRAL_BORDER;Herói;Preciso descobrir o que aconteceu.
-
 HOUSE_NEUTRAL_INTERACTION;Herói;Estranho... alguma coisa está me repelindo. Essa casa deve estar carregada com o mesmo sinal que eu.
 TREE_NEUTRAL_INTERACTION;Herói;Que árvore estranha... Quanto mais tento me aproximar, mais parece que alguma coisa me empurra para longe. Deve estar carregada com o mesmo sinal que eu.
-
 NEUTRAL_EXIT_NEED_NILO;Herói;Antes de seguir, eu deveria conversar com aquela pessoa que vi quando cheguei. Talvez ela saiba mais sobre este lugar.
 NEUTRAL_EXIT_NEED_ION;Herói;Aquele sujeito mais adiante parece saber bastante sobre este mundo. Melhor falar com ele antes de seguir.
-
 NILO_CHARGE_SIGNS;Herói;Ei... com licença.
 NILO_CHARGE_SIGNS;Nilo;Hm? Quem é você?
 NILO_CHARGE_SIGNS;Herói;Eu ia perguntar praticamente a mesma coisa. Você pode me dizer onde eu estou?
@@ -73,14 +70,11 @@ NILO_CHARGE_SIGNS;Herói;Você acha que encontrarei respostas lá?
 NILO_CHARGE_SIGNS;Nilo;Acho que encontrará mais perguntas.
 NILO_CHARGE_SIGNS;Herói;Ótimo...
 NILO_CHARGE_SIGNS;Nilo;Mas cada resposta começa por alguma delas.
-
 NILO_REPEAT;Nilo;Boa sorte na sua viagem. E lembre-se: observe bem como as cargas ao seu redor se comportam.
-
 INTRO_INSULATOR_TRAIL;Élia;Ei! Você aí! Não saia da trilha de cerâmica!
 INTRO_INSULATOR_TRAIL;Herói;O quê? Quem está falando?
 INTRO_INSULATOR_TRAIL;Élia;Aqui! E não pise nessa madeira, a menos que queira descobrir como é levar uma descarga elétrica.
 INTRO_INSULATOR_TRAIL;Herói;Deve ser aquela pessoa ali adiante. Melhor falar com ela antes de continuar.
-
 ELIA_ELECTRIZATION;Herói;O chão de madeira está eletrificado?
 ELIA_ELECTRIZATION;Élia;Não exatamente. Está completamente encharcado. As tempestades não param há dias, e a água acumulada, junto às anomalias elétricas, tornou o solo perigoso.
 ELIA_ELECTRIZATION;Herói;Então é por isso que existe esse caminho de cerâmica...
@@ -116,14 +110,11 @@ ELIA_ELECTRIZATION;Herói;Então vou investigar.
 ELIA_ELECTRIZATION;Élia;Faça isso. E, viajante...
 ELIA_ELECTRIZATION;Herói;Sim?
 ELIA_ELECTRIZATION;Élia;Se descobrir o que está provocando essas descargas, volte e me conte. Há perguntas demais e respostas de menos por aqui.
-
 ELIA_REPEAT;Élia;Continue pela cerâmica, viajante. O metal da passarela está energizado e a madeira está encharcada. Se encontrar algo no monólito, venha me contar.
-
 INSULATOR_DEPOT_INTERACTION;Herói;Um depósito de isolantes... Parece que guardavam materiais para proteger as estruturas desta região.
 INSULATOR_DEPOT_INTERACTION;Herói;Há caixas de madeira e peças de cerâmica por toda parte.
 INSULATOR_DEPOT_INTERACTION;Herói;Talvez seja daqui que vieram as placas acumuladas perto da entrada da trilha.
 INSULATOR_DEPOT_INTERACTION;Herói;É estranho... O depósito parece abandonado há pouco tempo. O que aconteceu com as pessoas que trabalhavam aqui?
-
 INSULATOR_MONOLITH_INTERACTION;Herói;Que estrutura impressionante...
 INSULATOR_MONOLITH_INTERACTION;Herói;Parece feita de materiais isolantes, mas há um símbolo brilhando no centro.
 INSULATOR_MONOLITH_INTERACTION;Herói;Estranho... Mesmo com toda a instabilidade elétrica desta região, o monólito parece intacto.
@@ -133,11 +124,8 @@ INSULATOR_MONOLITH_INTERACTION;Herói;Ao aproximar a mão do símbolo, sinto uma
 INSULATOR_MONOLITH_INTERACTION;Herói;A luz parece capaz de recuperar parte das minhas forças... Mas tenho a impressão de que isso só acontecerá uma vez.
 INSULATOR_MONOLITH_INTERACTION;Herói;As inscrições também parecem guardar o caminho que percorri. Se eu cair, talvez consiga retornar a este lugar.
 INSULATOR_MONOLITH_INTERACTION;Herói;Vou ativá-lo. É bom ter um ponto seguro nesta região.
-
 INSULATOR_MONOLITH_REPEAT;Herói;O monólito já me fortaleceu uma vez. Sua luz continua firme. Posso registrar meu progresso aqui.
-
 INSULATOR_EXIT_NEED_ELIA;Herói;Antes de deixar esta trilha, preciso conversar com Élia. Ela deve entender melhor as anomalias elétricas.
-
 MARA_CROSSROADS;Mara;Alto lá! Não reconheço você. Veio com os Elétrons?
 MARA_CROSSROADS;Herói;Não faço parte de nenhuma facção. Quem é você?
 MARA_CROSSROADS;Mara;Mara, dos Prótons. E você? Parece perdido.
@@ -153,13 +141,10 @@ MARA_CROSSROADS;Herói;Então, se um dispositivo ganha elétrons, outro precisa 
 MARA_CROSSROADS;Mara;Exato. Se neutralizar os três dispositivos transferindo elétrons, verá como as cargas se redistribuem sem alterar o total.
 MARA_CROSSROADS;Herói;Onde posso encontrar essa máquina?
 MARA_CROSSROADS;Mara;Ela está em algum lugar da Encruzilhada. Procure por ela, restaure o equilíbrio e depois converse com Élia. Talvez isso nos ajude a entender as anomalias.
-
 MARA_CROSSROADS_REPEAT;Mara;A máquina está em algum lugar da Encruzilhada. Continue procurando.
 MARA_CROSSROADS_REPEAT;Mara;Transfira um elétron por vez até neutralizar os três dispositivos. Lembre-se: a carga total se conserva.
-
 MARA_CROSSROADS_COMPLETE;Mara;Você estabilizou a máquina! As cargas mudaram de lugar, mas o total permaneceu o mesmo.
 MARA_CROSSROADS_COMPLETE;Mara;Ainda precisamos descobrir a causa das anomalias. Élia pode ajudá-lo.
-
 ELIA_CROSSROADS;Élia;Viajante! Vejo que conseguiu atravessar a trilha. Encontrou alguma pista sobre as anomalias?
 ELIA_CROSSROADS;Herói;Conversei com Mara e consegui neutralizar os três dispositivos da máquina.
 ELIA_CROSSROADS;Élia;Conseguiu? Então a carga total permaneceu a mesma durante as transferências?
@@ -168,14 +153,11 @@ ELIA_CROSSROADS;Élia;Isso confirma que o desequilíbrio pode resultar de uma re
 ELIA_CROSSROADS;Herói;Então o Fragmento ainda pode ter relação com as anomalias?
 ELIA_CROSSROADS;Élia;Talvez. No Vale de Coulomb há instrumentos que podem nos ajudar a descobrir a origem do distúrbio.
 ELIA_CROSSROADS;Herói;Vou seguir para o Vale. Precisamos encontrar esse Fragmento.
-
 ELIA_CROSSROADS_PENDING;Élia;Mara me falou da máquina. Tente estabilizá-la antes de seguirmos com a investigação.
 ELIA_CROSSROADS_PENDING;Élia;Quando conseguir, volte aqui. Precisamos entender o que essas transferências nos mostram.
-
 CROSSROADS_EXIT_NEED_MARA;Herói;Ainda não conversei com Mara. Preciso entender o que está acontecendo nesta região.
 CROSSROADS_EXIT_NEED_MACHINE;Herói;Ainda preciso encontrar a máquina e neutralizar os três dispositivos.
 CROSSROADS_EXIT_NEED_ELIA;Herói;Já estabilizei a máquina, mas preciso conversar com Élia antes de seguir.
-
 ION_FIRST_MEETING;Íon;Ora, ora... não é todo dia que alguém aparece por aqui com essa cara de quem caiu no lugar errado.
 ION_FIRST_MEETING;Herói;Dá para perceber tão fácil assim?
 ION_FIRST_MEETING;Íon;Para quem sabe observar, sim. Você olha para tudo como se estivesse vendo este lugar pela primeira vez.
@@ -191,9 +173,7 @@ ION_FIRST_MEETING;Herói;Ainda?
 ION_FIRST_MEETING;Íon;Continue seu caminho. Se aprender o suficiente, é bem provável que nos encontremos novamente.
 ION_FIRST_MEETING;Herói;Você fala como se já soubesse disso.
 ION_FIRST_MEETING;Íon;Eu disse que sei observar.
-
 ION_NEUTRAL_REPEAT;Íon;Continue seu caminho. Quando tiver aprendido o suficiente, nos encontraremos novamente.
-
 ION_QUIZ_I;Íon;Olha só... nos encontramos até que enfim.
 ION_QUIZ_I;Herói;Então você realmente sabia que eu chegaria até aqui.
 ION_QUIZ_I;Íon;Eu tinha um bom palpite.
@@ -209,7 +189,6 @@ ION_QUIZ_I;Herói;E se eu errar?
 ION_QUIZ_I;Íon;Você aprende mais, volta e tenta novamente.
 ION_QUIZ_I;Herói;Certo. Pode começar.
 ION_QUIZ_I;Íon;Então vamos ver se você estava mesmo prestando atenção.
-
 ION_SUCCESS_I;Íon;Brilhante! Parece que você realmente entendeu.
 ION_SUCCESS_I;Herói;Então eu passei?
 ION_SUCCESS_I;Íon;Passou. E acordo é acordo.
@@ -220,13 +199,11 @@ ION_SUCCESS_I;Íon;Uma técnica capaz de usar a repulsão eletrostática a seu f
 ION_SUCCESS_I;Herói;Isso vai ser útil.
 ION_SUCCESS_I;Íon;Vai, se souber quando usar.
 ION_SUCCESS_I;Íon;Continue aprendendo. Se voltar até mim com novos conhecimentos, talvez eu tenha outras técnicas para lhe ensinar.
-
 ION_FAILURE_I;Íon;Hm... ainda não.
 ION_FAILURE_I;Herói;Fui tão mal assim?
 ION_FAILURE_I;Íon;Conhecer uma regra é diferente de entendê-la.
 ION_FAILURE_I;Íon;Volte quando estiver mais preparado. Eu estarei por aqui.
 ION_FAILURE_I;Herói;Certo. Vou tentar de novo.
-
 VECTOR_COULOMB;Herói;Com licença. Vim da Encruzilhada. É você quem trabalha aqui?
 VECTOR_COULOMB;Vetor;Sou eu. Me chamo Vetor. Cuido dos instrumentos deste posto.
 VECTOR_COULOMB;Herói;Élia falou de um vale com instrumentos de medição. Foi aqui que eu vim parar?
@@ -242,7 +219,6 @@ VECTOR_COULOMB;Vetor;Olhe a luz de cada trilho. Ela fica verde quando a força c
 VECTOR_CORRIDOR_HINT;Vetor;Qual luz ainda está laranja? Afaste a torre daquele trilho mais um encaixe.
 VECTOR_CORRIDOR_HINT;Vetor;Olhe as cargas das torres: +1 na laranja e −2 na azul, na mesma unidade. O menos indica atração pelo quadradinho positivo. O 2 explica por que a azul sente o dobro da força à mesma distância.
 VECTOR_CORRIDOR_COMPLETE;Vetor;Ouviu o clique? Os freios prenderam as torres e o circuito desligou a barreira. O caminho para o Planalto está livre.
-
 VECTOR_FIELD;Vetor;Você conseguiu liberar o Vale! Mas o tremor também afetou os equipamentos daqui.
 VECTOR_FIELD;Herói;O que aconteceu com a passagem?
 VECTOR_FIELD;Vetor;Os obeliscos mantêm três faixas de campo elétrico. A força pode ajudar ou dificultar a travessia.
@@ -263,26 +239,26 @@ ION_FIELD_DONE;Íon;Você conquistou o Impulso de Campo. Nas Ruínas Equipotenci
 ION_FIELD_DONE;Herói;Outra maneira?
 ION_FIELD_DONE;Íon;Até aqui você observou forças e direções. Lá, vai investigar a energia. Boa viagem!
 FIELD_EXIT_NEED_SECTORS;Herói;Ainda preciso alcançar as três margens indicadas por Vetor.
-SERA_POTENTIAL;Sera;Pare. Não dê mais nenhum passo, a menos que saiba exatamente onde está pisando, viajante.
-SERA_POTENTIAL;Herói;O chão deste santuário... está marcado por anéis e arcos concêntricos de luz.
-SERA_POTENTIAL;Sera;Aproxime-se com reverência. Esta é a malha da estabilidade. As antigas superfícies equipotenciais.
-SERA_POTENTIAL;Herói;Equipotenciais? O Vetor acabou de me ensinar sobre os vetores do campo elétrico. Isso é mais uma corrente com direção?
-SERA_POTENTIAL;Sera;Não. As setas do campo elétrico contam uma história de direção. Mas o potencial elétrico conta outra: ele é uma grandeza escalar, um valor puramente energético, sem direção.
-SERA_POTENTIAL;Herói;Então essas curvas indicam o nível de energia?
-SERA_POTENTIAL;Sera;Elas marcam os lugares no espaço onde o potencial elétrico é exatamente o mesmo em todos os pontos. Por isso o nome 'equipotencial'.
-SERA_POTENTIAL;Herói;Isso significa que, se eu caminhar pisando sempre em cima da mesma linha ininterrupta...
-SERA_POTENTIAL;Sera;O seu potencial não muda. Mover-se ao longo de uma mesma equipotencial não exige nenhum trabalho da força elétrica do campo. É andar em perfeito equilíbrio.
-SERA_POTENTIAL;Herói;Mas essas luzes estão distorcidas ali no centro. Cheias de fissuras e faíscas violetas.
-SERA_POTENTIAL;Sera;A distorção do Fragmento corrompido está rasgando as equipotenciais. O Guardião da Ruptura aguarda você logo adiante, envolto no caos.
-SERA_POTENTIAL;Herói;Vou ter que enfrentá-lo se quiser recuperar o Fragmento e consertar o equilíbrio.
-SERA_POTENTIAL;Sera;Lembre-se disto na batalha final: nem toda defesa exige rebater o impacto com força bruta. Criar um escudo que estabilize a diferença de potencial ao seu redor pode neutralizar os piores ataques.
-
-ION_INTRO_III;Íon;Chegamos ao coração da instabilidade, viajante. A tensão no ar é quase sufocante.
-ION_INTRO_III;Herói;O Fragmento e o Guardião estão logo além daquelas portas. O Guardião não vai me deixar passar só porque vou pedir com educação.
-ION_INTRO_III;Íon;Por isso mesmo, vamos fazer a nossa última troca.
-ION_INTRO_III;Herói;Se eu dominar as leis do potencial que a Sera ensinou, você tem a última técnica?
-ION_INTRO_III;Íon;Você aprende rápido. E vai precisar dela para não ser despedaçado lá dentro. Vamos às perguntas.
-
+SERA_POTENTIAL;Sera;Cuidado, viajante. O Fragmento corrompido abalou este santuário. Dois pares de selos perderam a conexão.
+SERA_POTENTIAL;Herói;Íon disse que eu encontraria você. Os campos do Planalto também estavam instáveis.
+SERA_POTENTIAL;Sera;Aqui precisamos observar outra coisa: o potencial elétrico V. Ele indica a energia potencial elétrica por unidade de carga e é escalar, ou seja, não tem direção.
+SERA_POTENTIAL;Herói;Então potencial e energia são a mesma coisa?
+SERA_POTENTIAL;Sera;Não. A energia potencial U de uma carga q depende dos dois: U = qV. O potencial pertence ao ponto do espaço, enquanto U depende também da carga.
+SERA_POTENTIAL;Sera;A diferença de potencial entre dois pontos é ΔV = V final − V inicial. Veja os três círculos: cada um reúne pontos de mesmo potencial.
+SERA_POTENTIAL;Herói;E se eu andar sobre um deles?
+SERA_POTENTIAL;Sera;Mantendo sua carga, sua energia potencial não muda. O trabalho da força eletrostática é W = q(V inicial − V final). Entre pontos de mesmo potencial, ele é zero.
+SERA_POTENTIAL;Herói;Mesmo que o campo elétrico ainda exista?
+SERA_POTENTIAL;Sera;Sim. Onde o campo não é nulo, ele é perpendicular às equipotenciais e aponta para potenciais menores. Ao andar contra ele, você vai para potenciais maiores.
+SERA_POTENTIAL;Herói;Como isso ajuda a restaurar os selos?
+SERA_POTENTIAL;Sera;Cada par fica no mesmo círculo. Ative o selo inicial, siga pela faixa daquele círculo e ative o selo final. Repita com o outro par.
+SERA_POTENTIAL;Sera;Se sair da faixa, o mecanismo de segurança interrompe a conexão. Volte ao selo inicial e tente novamente.
+SERA_POTENTIAL;Herói;Mas os dois selos continuam no mesmo potencial, mesmo se eu fizer um desvio, certo?
+SERA_POTENTIAL;Sera;Exato. Na eletrostática, o trabalho total depende apenas dos pontos inicial e final, para uma carga fixa. Seguir a faixa é uma exigência do mecanismo deste santuário, não uma lei da Física.
+SERA_POTENTIAL;Sera;Restaure os dois pares. O que nos espera além destas ruínas é mais perigoso que qualquer campo do Planalto.
+ION_INTRO_III;Íon;O santuário voltou a se estabilizar. Você chegou mais longe do que muitos imaginavam.
+ION_INTRO_III;Herói;E ainda falta o Guardião.
+ION_INTRO_III;Íon;Por isso nossa última troca importa tanto. Quero saber se você entendeu o potencial, o trabalho elétrico e os caminhos que percorreu.
+ION_INTRO_III;Íon;São quatro perguntas. Acerte pelo menos três e eu lhe ensino minha última técnica. Preparado?
 POST_BOSS_ENDING;Herói;Acabou. O Guardião tombou e o núcleo corrompido se acalmou.
 POST_BOSS_ENDING;Élia;Minhas ferramentas confirmam! O campo anômalo e as descargas desapareceram completamente.
 POST_BOSS_ENDING;Mara;Então o epicentro era mesmo este Fragmento. Os nossos registros batiam porque fomos todos atingidos pela mesma fonte externa.
@@ -294,45 +270,52 @@ POST_BOSS_ENDING;Élia;Mas a anomalia se foi. Você salvou Eletéria, viajante.
 POST_BOSS_ENDING;Herói;Salvei apenas a Fronteira. A luz que me trouxe aqui emanava essa mesma energia. Este é apenas o primeiro Fragmento do Núcleo do Equilíbrio.
 POST_BOSS_ENDING;Mara;Isso significa que há outros espalhados pelo mundo?
 POST_BOSS_ENDING;Herói;Provavelmente. E eu vou guardá-lo comigo até encontrar o próximo. Há muito mais a ser descoberto... e consertado, se eu quiser voltar para casa.
-
 COULOMB_MONOLITH_INTERACTION;Herói;Tem um desenho dos trilhos na pedra. Cada torre e seu quadradinho formam um par. O desenho trata as cargas como pontos e despreza a influência do outro trilho.
 COULOMB_MONOLITH_INTERACTION;Herói;Aqui está a conta do sensor: F = k · |q₁q₂| / r². O r é a distância entre as cargas do par. Se eu dobrar essa distância, a força cai para um quarto.
 COULOMB_MONOLITH_INTERACTION;Herói;Reconheço esse símbolo. Posso registrar aqui o caminho que percorri.
 COULOMB_MONOLITH_REPEAT;Herói;Reconheço a inscrição. Vou registrar meu progresso aqui.
-
 COULOMB_RESEARCH_BENCH;Herói;Tem um caderno aberto na mesa. Alguém desenhou a torre laranja em duas posições no trilho.
 COULOMB_RESEARCH_BENCH;Herói;A um metro do quadradinho, anotaram 9 mN. A dois metros, 2,25 mN. A legenda diz que mN significa milinewton, uma unidade usada para medir forças pequenas.
 COULOMB_RESEARCH_BENCH;Herói;Agora entendi o desenho. A torre tem a mesma carga nas duas medidas. Só mudaram a distância e o empurrão ficou quatro vezes mais fraco.
-
 COULOMB_TORSION_BALANCE;Herói;Uma das esferas está presa. A outra fica na ponta de uma haste pendurada por um fio fino.
 COULOMB_TORSION_BALANCE;Herói;Quando as esferas se repelem, a haste gira e torce o fio. Pelo ângulo de equilíbrio, dá para medir até uma força elétrica bem pequena. É uma balança de torção!
-
 COULOMB_MARKER_D;Herói;A placa chama de d a distância de um metro entre os centros das cargas. É o encaixe mais próximo do quadradinho.
 COULOMB_MARKER_D;Herói;Aqui a torre laranja sentiria 9 mN de repulsão. A azul sentiria 18 mN de atração no primeiro encaixe do trilho dela.
-
 COULOMB_MARKER_2D;Herói;Dois metros. Se eu trouxer a torre laranja até aqui, a distância dobra. A repulsão cai de 9 para 2,25 mN.
 COULOMB_MARKER_2D;Herói;Entendi. A dois metros do quadradinho, o campo elétrico dele tem um quarto da intensidade que tinha a um metro.
 COULOMB_MARKER_2D;Herói;Na mesma distância, o quadradinho do outro trilho produz um campo de mesma intensidade. Mas a torre azul tem o dobro da carga em módulo. Ela sente 4,5 mN de atração.
-
 COULOMB_MARKER_3D;Herói;Três metros. Aqui a torre sente um nono da força que sentiria no primeiro encaixe. Para a laranja dá 1 mN. Para a azul, no trilho dela, dá 2 mN.
-
 COULOMB_PYLON_POS;Herói;A torre laranja leva +1 µC. O quadrado fixo também. A força elétrica empurra a torre para longe dele.
-
 COULOMB_PYLON_NEG;Herói;A torre azul leva −2 µC. O quadrado fixo tem +1 µC e atrai a torre.
-
 PROTON_HOUSE;Herói;Uma casa dos Prótons. Parece estar fechada.
 ELECTRON_HOUSE;Herói;Uma casa dos Elétrons. Parece estar fechada.
 PROTON_BARRACKS;Herói;O quartel dos Prótons. Eles estão se preparando para lutar.
 ELECTRON_BARRACKS;Herói;O quartel dos Elétrons. Eles estão se preparando para lutar.
 PROTON_SOLDIER;Soldado Próton;A culpa é dos Elétrons! Matem os Elétrons!
 ELECTRON_SOLDIER;Soldado Elétron;A culpa é dos Prótons! Matem os Prótons!
-
 CROSSROADS_EXIT_NEED_ION;Herói;Antes de seguir ao Vale de Coulomb, preciso passar no teste do Íon e aprender o Pulso de Repulsão.
 COULOMB_EXIT_NEED_CONCEPT;Herói;Tem uma descarga atravessando a passagem. Vi um acampamento a oeste. Talvez alguém lá saiba como desligar isso.
 COULOMB_EXIT_NEED_CORRIDOR;Herói;O arco continua ligado. Preciso conferir os sensores dos dois trilhos.
 FIELD_EXIT_NEED_VETOR;Herói;Antes de seguir às ruínas, preciso conversar com Vetor e compreender o campo elétrico.
 FIELD_EXIT_NEED_ION;Herói;Ainda preciso passar no segundo teste do Íon e aprender o Impulso de Campo.
-RUINS_EXIT_NEED_SERA;Herói;Antes de enfrentar o Guardião, preciso conversar com Sera e compreender o potencial elétrico.
-RUINS_EXIT_NEED_ION;Herói;Preciso passar no último teste do Íon e aprender o Escudo Equipotencial antes de enfrentar o Guardião.
+RUINS_EXIT_NEED_SERA;Herói;Preciso conversar com Sera antes de tentar restaurar o santuário.
+RUINS_EXIT_NEED_ION;Herói;Ainda preciso passar no último teste de Íon e aprender o Escudo Equipotencial.
 PLATEAU_MONOLITH_INTERACTION;Herói;Um monólito como o do Vale. Este terraço fica fora dos campos.
 PLATEAU_MONOLITH_REPEAT;Herói;Aqui posso descansar antes de seguir às ruínas.
+SERA_RUINS_HINT;Sera;Observe o círculo que une os dois selos do par. Ative o inicial e permaneça na mesma faixa até o final.
+SERA_RUINS_HINT;Sera;Se a conexão se romper, volte ao início daquele par. É o mecanismo de segurança que exige esse percurso.
+SERA_RUINS_DONE;Sera;Os dois pares voltaram a funcionar. O santuário está mais estável, mas a origem da corrupção continua adiante.
+SERA_RUINS_DONE;Herói;A Câmara do Fragmento?
+SERA_RUINS_DONE;Sera;Sim. Procure Íon perto da saída, na parte superior direita das ruínas. Ele tem algo que poderá ajudar você contra o Guardião.
+ION_RUINS_WAIT;Íon;Ainda sinto a instabilidade dos selos. Converse com Sera e restaure os dois pares antes de fazer nosso último teste.
+ION_RUINS_WAIT;Íon;Não quero mandar você para aquela câmara sem preparo.
+ION_RUINS_SUCCESS;Íon;Muito bem. Você conquistou o Escudo Equipotencial.
+ION_RUINS_SUCCESS;Herói;Como ele funciona?
+ION_RUINS_SUCCESS;Íon;É uma técnica de Eletéria, inspirada na ideia de equilíbrio do santuário. Ela ajuda a proteger você em combate, mas uma equipotencial real não cria um escudo por si só.
+ION_RUINS_SUCCESS;Íon;Além daquelas portas está o Guardião da Ruptura. A corrupção do Fragmento o tornou perigoso. Observe seus ataques e escolha bem suas técnicas.
+ION_RUINS_SUCCESS;Herói;Cheguei até aqui para recuperar o Fragmento. Não vou voltar agora.
+ION_RUINS_RETRY;Íon;Ainda não. Relembre o que Sera explicou e o que aconteceu entre os selos. Não precisa enfrentar o Guardião despreparado.
+ION_RUINS_RETRY;Herói;Vou rever o que aprendi e tentar novamente.
+RUINS_EXIT_NEED_SEALS;Herói;Os dois pares de selos precisam estar restaurados antes que eu siga para a Câmara.
+RUINS_MONOLITH_INTERACTION;Herói;Um monólito. É um bom lugar para recuperar as forças antes de enfrentar o Guardião.
+RUINS_MONOLITH_REPEAT;Herói;O monólito continua aqui. Preciso estar preparado para o que vem a seguir.
