@@ -154,6 +154,8 @@ public class BattleView {
     private final Rectangle damageFlash;
     private final MediaPlayer battleMusicPlayer;
     private final EventHandler<KeyEvent> battleKeyFilter;
+    private final java.util.Set<KeyCode> heldBattleKeys = java.util.EnumSet.noneOf(KeyCode.class);
+    private final EventHandler<KeyEvent> battleKeyReleaseFilter = event -> heldBattleKeys.remove(event.getCode());
     private float maxEnemyHealth = 50.0f;
     private final float maxHeroHealth;
     private boolean groundingActiveThisRound;
@@ -463,6 +465,7 @@ public class BattleView {
         }
 
         this.scene.addEventFilter(KeyEvent.KEY_PRESSED, battleKeyFilter);
+        this.scene.addEventFilter(KeyEvent.KEY_RELEASED, battleKeyReleaseFilter);
         applyStylesheet();
         battleMusicPlayer = initBattleMusic();
         updateView();
@@ -1463,6 +1466,8 @@ public class BattleView {
     private void cleanupMapOverlay() {
         if (scene != null && battleKeyFilter != null) {
             scene.removeEventFilter(KeyEvent.KEY_PRESSED, battleKeyFilter);
+            scene.removeEventFilter(KeyEvent.KEY_RELEASED, battleKeyReleaseFilter);
+            heldBattleKeys.clear();
         }
 
         if (!overlayAttached) {
@@ -1497,6 +1502,10 @@ public class BattleView {
     }
 
     private void handleKeyPressed(KeyEvent event) {
+        if (!heldBattleKeys.add(event.getCode())) {
+            event.consume();
+            return;
+        }
         if (battleController.isBattleFinished()
                 || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             event.consume();
@@ -1829,7 +1838,7 @@ public class BattleView {
     }
 
     private void handlePlayerAbility(Ability ability) {
-        if (battleController.isBattleFinished()) {
+        if (battleController.isBattleFinished() || battleController.getCurrentTurn() != BattleController.BattleTurn.PLAYER_TURN) {
             return;
         }
 
@@ -1838,10 +1847,10 @@ public class BattleView {
 
         setButtonsDisabled(true);
 
+        boolean isBonusHit = ability instanceof FieldImpulse && CombatBalance.impulseFavorable(battleController.getHero(), battleController.getEnemy());
         float enemyHpBefore = battleController.getEnemy().getHealth();
         battleController.performPlayerAbility();
         float damageDealt = Math.max(0.0f, enemyHpBefore - battleController.getEnemy().getHealth());
-        boolean isBonusHit = damageDealt >= 20.0f;
 
         if (ability instanceof EquipotentialShield) {
             playShieldAnimation();
