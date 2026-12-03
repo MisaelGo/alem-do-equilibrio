@@ -8,7 +8,7 @@ public final class PlanaltoSectors {
     private PlanaltoSectors() {}
 
     public static final List<Sector> ALL = List.of(
-            eastbound(Id.FIELD_1, 800, 1500, new Vector(1.1, 0)),
+            eastbound(Id.FIELD_1, 800, 1500, new Vector(0.8, 0)),
             eastbound(Id.FIELD_2, 1420, 1500, new Vector(-0.8, 0)),
             eastbound(Id.FIELD_3, 2020, 1500, new Vector(0.6, -0.5), new Vector(-0.6, -0.5)));
 
