@@ -5,6 +5,20 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BossPreviewChecks {
     @Test
+    void finalLevelPreviewStartsAfterBossBeforeFragment() {
+        ChapterProgress progress = new ChapterProgress();
+        Hero hero = new Hero(0, 0, 200);
+        ExplorationController.prepareFinalLevelPreviewProgress(progress, hero);
+        assertEquals(ExplorationZone.FRAGMENT_VAULT, progress.getCheckpoint());
+        assertTrue(progress.isBossDefeated());
+        assertTrue(progress.getDefeatedEnemyIds().contains(701));
+        assertFalse(progress.hasFragmentObtained());
+        assertFalse(progress.hasCrossedFinalWhiteExit());
+        assertFalse(progress.isChapterCompleted());
+        assertEquals(hero.getMaxHealth(), hero.getHealth());
+    }
+
+    @Test
     void previewStartsBeforeBossWithAllPrerequisites() {
         ChapterProgress progress = new ChapterProgress();
         Hero hero = new Hero(0, 0, 200);

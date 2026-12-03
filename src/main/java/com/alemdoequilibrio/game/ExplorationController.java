@@ -2776,6 +2776,20 @@ public class ExplorationController {
         hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
     }
 
+    /** Prévia isolada do último nível: Guardião vencido, Fragmento ainda não recolhido. */
+    public void prepareFinalLevelPreview() {
+        prepareFinalLevelPreviewProgress(chapterProgress, hero);
+        loadZone(ExplorationZone.FRAGMENT_VAULT);
+        hud.updateHealth(hero.getHealth(), hero.getMaxHealth());
+    }
+
+    static void prepareFinalLevelPreviewProgress(ChapterProgress progress, Hero hero) {
+        prepareBossPreviewProgress(progress, hero);
+        progress.markBossDefeated();
+        progress.markEnemyDefeated(701);
+        progress.reachCheckpoint(ExplorationZone.FRAGMENT_VAULT);
+    }
+
     static void prepareBossPreviewProgress(ChapterProgress progress, Hero hero) {
         progress.restoreFromSave(ExplorationZone.FRAGMENT_CHAMBER,
                 java.util.EnumSet.allOf(KnowledgeTopic.class),

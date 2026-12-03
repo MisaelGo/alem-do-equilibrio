@@ -150,10 +150,10 @@ public class GameController {
         } catch (Exception ignored) {
         }
         coulombPreview = Boolean.getBoolean("alem.preview.coulomb");
-        // Temporário: iniciar diretamente na Câmara para testar a batalha final.
+        // Temporário: iniciar no Santuário do Fragmento, depois do Guardião.
         bossPreview = true;
         if (bossPreview) {
-            explorationController.prepareBossPreview();
+            explorationController.prepareFinalLevelPreview();
             changeState(GameState.EXPLORATION);
         } else if (coulombPreview) {
             explorationController.prepareCoulombPreview();
