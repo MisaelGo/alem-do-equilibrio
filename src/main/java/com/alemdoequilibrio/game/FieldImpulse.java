@@ -8,7 +8,7 @@ public class FieldImpulse extends Ability {
     public FieldImpulse() {
         super(
                 "Impulso de Campo",
-                "Causa 12 de dano, ou 26 contra carga negativa ou campo favorável."
+                "Emissor de campo: 22 com acoplamento oposto; 14 normal."
         );
     }
 
@@ -19,19 +19,8 @@ public class FieldImpulse extends Ability {
             boss.receiveImpulse(battle.getHero().getChargeType());
             return;
         }
-        double damage = 12.0;
-
-        if (enemy instanceof ChargedEnemy chargedEnemy
-                && chargedEnemy.getChargeType() == ChargeType.NEGATIVE) {
-            damage = 26.0;
-        } else if (enemy instanceof BossEnemy bossEnemy
-                && bossEnemy.getPhase() == BossEnemy.Phase.FIELD
-                && bossEnemy.getFieldDirection()
-                        == BossEnemy.FieldDirection.RIGHT) {
-            damage = 26.0;
-        }
-
-        // POO - Coercao explicita: o calculo em double vira o float do dano.
-        enemy.takeDamage((float) damage);
+        boolean favorable = CombatBalance.impulseFavorable(battle.getHero(), enemy);
+        enemy.takeDamage(favorable ? CombatBalance.IMPULSE_MATCH : CombatBalance.IMPULSE_OTHER);
+        battle.setActionFeedback(favorable ? "Campo do emissor favorece o impulso." : "Impulso sem bônus de campo.");
     }
 }
