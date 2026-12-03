@@ -58,7 +58,11 @@ public class ExplorationController {
                     "/audio/ceramics_sound.mp3";
 
     private final PlanaltoFieldMechanics fieldAttempt = new PlanaltoFieldMechanics();
-    private final javafx.scene.control.Label fieldStatus = new javafx.scene.control.Label();
+    private final javafx.scene.layout.VBox fieldStatus = new javafx.scene.layout.VBox(5);
+    private final javafx.scene.control.Label fieldGoal = new javafx.scene.control.Label();
+    private final javafx.scene.control.Label fieldVectors = new javafx.scene.control.Label();
+    private final javafx.scene.control.Label[] fieldSteps = new javafx.scene.control.Label[3];
+    private final javafx.scene.control.Label[] fieldCharges = new javafx.scene.control.Label[3];
 
     private final Hero hero;
 
@@ -265,9 +269,24 @@ public class ExplorationController {
                 hero.getMaxHealth()
         );
 
-        fieldStatus.relocate(400, 14);
+        fieldStatus.relocate(930, 14);
         fieldStatus.setMouseTransparent(true);
-        fieldStatus.setStyle("-fx-background-color: #162431; -fx-text-fill: white; -fx-padding: 8;");
+        fieldStatus.setStyle("-fx-background-color: #162431; -fx-border-color: #72c7d5; -fx-padding: 9;");
+        fieldStatus.setPrefWidth(326);
+        var steps = new javafx.scene.layout.HBox(6);
+        var charges = new javafx.scene.layout.HBox(6);
+        String[] names = {"1  (+)", "2  (−)", "3  (0)"};
+        for (int i = 0; i < 3; i++) {
+            fieldSteps[i] = new javafx.scene.control.Label();
+            fieldCharges[i] = new javafx.scene.control.Label(names[i]);
+            steps.getChildren().add(fieldSteps[i]);
+            charges.getChildren().add(fieldCharges[i]);
+        }
+        fieldGoal.setStyle("-fx-text-fill: #f9e6ae; -fx-font-weight: bold;");
+        fieldVectors.setStyle("-fx-text-fill: white;");
+        fieldGoal.setWrapText(true);
+        fieldVectors.setWrapText(true);
+        fieldStatus.getChildren().addAll(steps, charges, fieldGoal, fieldVectors);
         hudLayer.getChildren().add(fieldStatus);
 
         DialogueRepository
@@ -1502,43 +1521,60 @@ public class ExplorationController {
      * de uma parede sem atravessa-la.
      */
     private void moveOnPlateau(double dx, double dy, double dt) {
-        if (!chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD) || chapterProgress.crossedPlateau()) {
-            fieldStatus.setText(chapterProgress.crossedPlateau() ? (chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)
-                    ? "Passagem livre · siga a leste para as Ruínas" : "Travessia concluída · procure Íon no posto")
-                    : "Posto do Planalto · procure Vetor");
-            moveHeroWithCollisions(dx, dy, dt);
-            return;
-        }
         int index = chapterProgress.getFieldSectorsCompleted();
-        var sector = PlanaltoSectors.ALL.get(index);
+        boolean briefed = chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD);
+        var sector = index < PlanaltoSectors.ALL.size() ? PlanaltoSectors.ALL.get(index) : null;
         double x = hero.getX() + TILE_SIZE / 2, y = hero.getY() + TILE_SIZE / 2;
         var charge = hero.getChargeType();
-        boolean inside = sector.active().contains(x, y);
-        boolean headingToArrival = inside && fieldAttempt.entered();
-        var target = (headingToArrival ? sector.arrival() : sector.entry()).center();
-        String horizontal = target.x() > x + 20 ? "→" : target.x() < x - 20 ? "←" : "";
-        String vertical = target.y() > y + 20 ? "↓" : target.y() < y - 20 ? "↑" : "";
-        var force = sector.force(charge);
-        String effect = headingToArrival ? "Chegada" : "Entrada";
-        if (sector.arrival().contains(x, y)) effect = "Volte à entrada e use o impulso";
-        fieldStatus.setText("Setor " + (index + 1) + "/3 · " + effect + " " + horizontal + vertical
-                + "   |   1 (+)  2 (−)  3 (0)   Carga: " + charge.getDescription()
-                + (inside ? "   " + fieldDescription(sector) + "   F " + arrow(force) : ""));
-        if (inside) {
-            // Mobilidade constante sob atrito: a deriva é proporcional à força qE.
-            double walk = Math.max(1, Math.hypot(dx, dy));
-            dx = dx / walk + force.x();
-            dy = dy / walk + force.y();
-            dt *= Math.hypot(dx, dy);
-        }
-        moveHeroWithCollisions(dx, dy, dt);
-        if (fieldAttempt.advance(sector, charge, x, y, hero.getX() + TILE_SIZE / 2,
-                hero.getY() + TILE_SIZE / 2) && chapterProgress.completeFieldSector(sector.id())) {
+        var local = PlanaltoFieldMechanics.localForce(PlanaltoSectors.ALL, charge, x, y);
+        double walk = Math.max(1, Math.hypot(dx, dy));
+        dx = dx / walk + local.x();
+        dy = dy / walk + local.y();
+        moveHeroWithCollisions(dx, dy, dt * Math.hypot(dx, dy));
+        if (briefed && sector != null && fieldAttempt.advance(sector, charge, x, y,
+                hero.getX() + TILE_SIZE / 2, hero.getY() + TILE_SIZE / 2)
+                && chapterProgress.completeFieldSector(sector.id())) {
             fieldAttempt.reset();
-            if (chapterProgress.crossedPlateau()) hud.showConceptLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
+            if (chapterProgress.crossedPlateau()) {
+                hud.showConceptLearned(KnowledgeTopic.KNOW_SUPERPOSITION);
+            } else {
+                hud.playCompletionSound();
+            }
             chapterProgress.reachCheckpoint(ExplorationZone.FIELD_PLATEAU);
-            hud.playCompletionSound();
             onProgressChanged.run();
+        }
+        updateFieldStatus();
+    }
+
+    private void updateFieldStatus() {
+        int index = chapterProgress.getFieldSectorsCompleted();
+        var charge = hero.getChargeType();
+        ChargeType[] types = {ChargeType.POSITIVE, ChargeType.NEGATIVE, ChargeType.NEUTRAL};
+        for (int i = 0; i < 3; i++) {
+            fieldSteps[i].setText("Setor " + (i + 1) + (i < index ? " ✓" : i == index ? " ▸" : " ·"));
+            fieldSteps[i].setStyle("-fx-padding: 4; -fx-text-fill: "
+                    + (i < index ? "#8de1a4" : i == index ? "#f9e6ae" : "#a4b5c0") + ";");
+            fieldCharges[i].setStyle("-fx-padding: 4 9; -fx-text-fill: white; -fx-border-color: "
+                    + (types[i] == charge ? "#f9e6ae; -fx-background-color: #355567;" : "#526470;"));
+        }
+        double x = hero.getX() + TILE_SIZE / 2, y = hero.getY() + TILE_SIZE / 2;
+        var active = PlanaltoSectors.ALL.stream().filter(s -> s.active().contains(x, y)).findFirst().orElse(null);
+        fieldVectors.setText(active == null ? "Fora do campo · F = 0"
+                : fieldDescription(active) + "   |   F " + arrow(active.force(charge)));
+        if (!chapterProgress.hasLearned(KnowledgeTopic.KNOW_FIELD)) {
+            fieldGoal.setText("Procure Vetor para liberar a seleção de carga");
+        } else if (chapterProgress.crossedPlateau()) {
+            fieldGoal.setText(chapterProgress.hasCompletedQuiz(KnowledgeTopic.KNOW_FIELD)
+                    ? "Travessia concluída · siga para as Ruínas" : "Travessia concluída · procure Íon");
+        } else {
+            var targetSector = PlanaltoSectors.ALL.get(index);
+            boolean entered = fieldAttempt.entered();
+            var target = (entered ? targetSector.arrival() : targetSector.entry()).center();
+            String direction = (target.x() > x + 20 ? "→" : target.x() < x - 20 ? "←" : "")
+                    + (target.y() > y + 20 ? "↓" : target.y() < y - 20 ? "↑" : "");
+            fieldGoal.setText("Setor " + (index + 1) + " · "
+                    + (targetSector.arrival().contains(x, y) ? "Retorne à entrada e tente outra carga"
+                    : (entered ? "Chegada " : "Entrada ") + direction));
         }
     }
 
