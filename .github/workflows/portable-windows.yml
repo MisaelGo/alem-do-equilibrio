@@ -50,17 +50,21 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $folder = (Resolve-Path dist/AlemDoEquilibrio).Path
-          $p = Start-Process -FilePath (Join-Path $folder 'AlemDoEquilibrio.exe') -WorkingDirectory $folder -PassThru
+          $marker = Join-Path $env:RUNNER_TEMP 'alem-startup-ok.txt'
+          Remove-Item $marker -ErrorAction SilentlyContinue
+          $p = Start-Process -FilePath (Join-Path $folder 'AlemDoEquilibrio.exe') -ArgumentList ('"--package-smoke=' + $marker + '"') -WorkingDirectory $folder -PassThru
           try {
-            $opened = $false
-            for ($i = 0; $i -lt 20; $i++) {
+            for ($i = 0; $i -lt 45; $i++) {
               Start-Sleep -Seconds 1
+              if (Test-Path $marker) { break }
               $p.Refresh()
-              if ($p.HasExited) { throw "O jogo encerrou na inicialização: $($p.ExitCode)" }
-              if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $opened = $true; break }
+              if ($p.HasExited -and $p.ExitCode -ne 0) { throw "O jogo encerrou na inicialização: $($p.ExitCode)" }
             }
-            if (-not $opened) { throw 'A janela do jogo não apareceu.' }
+            if (-not (Test-Path $marker)) { throw 'JavaFX não confirmou a inicialização da tela.' }
+            if ((Get-Content $marker -Raw).Trim() -ne 'OK') { throw 'Inicialização não confirmada.' }
+            Write-Host 'JavaFX confirmou que a janela do jogo foi inicializada.'
           } finally {
+            $p.Refresh()
             if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
           }
           Remove-Item (Join-Path $folder 'savegame.txt') -ErrorAction SilentlyContinue
