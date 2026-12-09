@@ -25,6 +25,24 @@ public class Main extends Application {
         GameController gameController = new GameController(stage);
         
         gameController.startGame();
+
+        // Somente no teste de empacotamento: confirma a inicialização e encerra.
+        getParameters().getRaw().stream()
+                .filter(arg -> arg.startsWith("--package-smoke="))
+                .findFirst()
+                .ifPresent(arg -> javafx.application.Platform.runLater(() -> {
+                    if (!stage.isShowing() || stage.getScene() == null) {
+                        throw new IllegalStateException("Janela do jogo não inicializada.");
+                    }
+                    try {
+                        java.nio.file.Files.writeString(
+                                java.nio.file.Path.of(arg.substring("--package-smoke=".length())), "OK");
+                    } catch (java.io.IOException e) {
+                        throw new java.io.UncheckedIOException(e);
+                    } finally {
+                        javafx.application.Platform.exit();
+                    }
+                }));
         
     }
     
