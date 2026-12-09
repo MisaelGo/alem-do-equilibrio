@@ -2,7 +2,7 @@ name: Publicar jogo portátil para Windows
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/executavel-portatil]
     paths:
       - '.github/workflows/portable-windows.yml'
   workflow_dispatch:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   portable:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/executavel-portatil'
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
